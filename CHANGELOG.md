@@ -2,24 +2,64 @@
 
 All notable changes to the simulation environment.
 
-## [Unreleased] — 2026-11-28 — benchmark phase: plan, benchmark sheet, traditional baselines
+## [Unreleased] — 2026-11-28 — Phase 2 (benchmark): paper analysed, v3 worlds, objectives, README rewritten
 
-Documentation and teammate deliverables only. No simulation code, scenario, world, result or evidence file changed.
+No existing simulation code, scenario, world or result changed: `dns/`, `protos/`, `config/scenarios/`, the `DNS_*` worlds and `results/v2_S6/` are untouched. Everything below is either added, or documentation.
 
 ### Added
-- **`docs/benchmark/BENCHMARK_TVT2025.md`.** The team's benchmark: Wang, Zhou & Wu, *IEEE Transactions on Vehicular Technology*, 2026. It holds:
-  - the verified citation and an abstract-level summary;
-  - an extraction sheet to fill from the full text, which has not been read yet;
-  - a side-by-side with our verified setting;
-  - eleven gap hypotheses;
-  - the fair-comparison rule: no "better than the benchmark" claim unless both methods ran under the same protocol.
-- **`docs/RESEARCH_PLAN.md`.** The pipeline (Webots for evaluation, a fast surrogate for training), v3 contracts, work packages per teammate (ENV, SENS, PPO, BASE, EVAL), experiments E1–E6, decision gates D1–D4, a relative timeline and the paper outline.
-- **`baselines/traditional/`.** Ariana's A\*/RRT prototype, as received:
-  - her notebook, progress report and slides, unmodified;
-  - a README with her results, notes on reading them, and the plan to port the planners into the Webots arena.
+- **The benchmark, read in full** (`docs/benchmark/BENCHMARK_TVT2025.md`): Wang, Zhou & Wu, *IEEE TVT* 2026. It holds:
+  - a page-referenced extraction sheet;
+  - their four worlds next to ours;
+  - their protocol and results;
+  - a re-analysis of their published success rates;
+  - 19 confirmed gaps;
+  - the status of our earlier hypotheses;
+  - decision D1, where we recommend a protocol-matched comparison.
+- **Re-analysis of the benchmark's numbers** (`scripts/benchmark_reanalysis.py` → `results/benchmark_tvt2025/`). It attaches Wilson intervals and tests 28 comparisons with Newcombe intervals and a Holm correction. Findings:
+  - the Park lead over NavRL and Navdream does not survive the correction;
+  - α = 0.1 is indistinguishable from α = 0.05;
+  - the intrinsic-reward gain survives the correction in Factory only;
+  - 17 of 28 static cells are saturated;
+  - two printed rates are not reproducible as counts.
+- **Benchmark worlds v3, preview** (`benchworlds/`, `worlds/BENCH3_*.wbt`, `config/benchmark_v3/`, `controllers/dns_scene_director/`):
+  - Webots versions of the benchmark's Factory, Room, T and Park, in `static`, `dynamic` and `hard` tiers;
+  - every seed draws a new layout, start, goal and set of walkers;
+  - walkers emerge from cover or come from behind; carts and vans move;
+  - all Webots assets and fields were checked against the R2025a source;
+  - the *band rule* keeps every world fair to a single-plane LiDAR.
+
+  Twelve worlds (seed 1) are committed with manifests and top-down maps (`assets/figures/benchmark_v3/`). They have **not yet been opened in Webots**; see the first-run checklist W1–W6 in `docs/benchmark/WORLDS_V3.md`.
+- **`tests/test_benchworlds.py`.** 16 checks, all passing, no Webots needed:
+  - band rule;
+  - start and goal rules;
+  - agent separation, checked with the v2 geometry;
+  - determinism across processes;
+  - committed files match the generator;
+  - `.wbt` structure and EXTERNPROTO declarations;
+  - pedestrian trajectories parsed the way Webots' controller parses them;
+  - scene-director kinematics;
+  - the asset table against the Webots source, when `WEBOTS_SRC` is set.
+- **`evidence/CLAIMS_EVIDENCE_PHASE2.csv`** via `scripts/make_claims_phase2.py`: the Phase 2 claims, read from the data files.
+- **`docs/archive/`**: the full Phase 1 README, links re-rooted, and the 27 Nov GitHub notes, moved from the repository root with `git mv`.
+- **`docs/RESEARCH_PLAN.md`** (first version, earlier on 28 Nov): pipeline, contracts, work packages, experiments, gates, timeline, paper outline.
+- **`baselines/traditional/`**: Ariana's A\*/RRT prototype (notebook, report, slides), unmodified, with a README.
 
 ### Changed
-- **README.** A *Research direction* section, team rows and next steps for each work package, entry points for the baselines and the plan, and a repository-map entry for `baselines/`.
+- **README rewritten for Phase 2.** It is shorter and team-first:
+  - numbered objectives O1–O7, each tied to a confirmed gap, with a measurable *done when* and an owner;
+  - the benchmark comparison and its main gaps;
+  - the four v3 worlds;
+  - the team and work packages, the plan and the gates;
+  - a compact Phase 1 summary that keeps the qualified reproducibility and Wilson wording;
+  - quick start, repository map and archive.
+  The repository is now described as **public**, by the team's decision.
+- **`docs/RESEARCH_PLAN.md`** updated after reading the paper:
+  - the v3 manifest is the draft scenario contract;
+  - the benchmark protocol is adopted (300 episodes, 150 steps, 1 m and 0.4 m success, speed near obstacles, Holm);
+  - new hypothesis H-e and experiment E7, a forward-only LiDAR mask that tests the benchmark's from-behind failure;
+  - the W1–W6 gate; updated timeline and risks.
+- **`scripts/check_docs.py`** now also checks `docs/benchmark/`, `docs/archive/`, `benchworlds/README.md` and `baselines/traditional/README.md`.
+- **Link fixes only:** `evidence/RELEASE_STATE.md` (one link follows the archived GitHub notes); `docs/README.md`, `worlds/README.md` and `baselines/traditional/README.md` point to the new material.
 
 ## [Unreleased] — 2026-11-27 — documentation sync with the final meeting deck
 

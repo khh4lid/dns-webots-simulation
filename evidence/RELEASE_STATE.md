@@ -4,7 +4,7 @@
 > **Frozen 26 Nov 2026, 20:46 +0800 at commit `f246099`, tag
 > `meeting-2026-11-27`.** No code or data changes until after the meeting.
 > Build manifest with hashes: [`MEETING_BUILD.txt`](MEETING_BUILD.txt).
-> Remaining GitHub actions are browser-only: [`../GITHUB_WEB_STEPS.md`](../GITHUB_WEB_STEPS.md).
+> Remaining GitHub actions are browser-only: [`GITHUB_WEB_STEPS.md`](../docs/archive/GITHUB_WEB_STEPS_2026-11-27.md) (archived).
 
 ## The one rule this build keeps
 
