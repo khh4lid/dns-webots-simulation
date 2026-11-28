@@ -1,0 +1,792 @@
+{
+ "agents": [],
+ "arena": {
+  "high_xy": [
+   12.0,
+   4.5
+  ],
+  "low_xy": [
+   0.0,
+   -4.5
+  ],
+  "wall_height_m": 2.5
+ },
+ "band_rule_m": {
+  "collider_min_top": 1.2400000000000002,
+  "decor_max_top": 0.7,
+  "lowest_airframe_point_at_tilt_limit": 0.89,
+  "overhead_min_bottom": 2.0
+ },
+ "benchmark_scene": "Room: rooms joined by doors and windows, 2 pedestrians (TVT 2026, Fig. 10b)",
+ "checks": {
+  "agents": [],
+  "astar_length_m": 7.5,
+  "goal_static_clearance_m": 0.79,
+  "goal_visible_from_start": false,
+  "problems": [],
+  "start_static_clearance_m": 0.95,
+  "straight_line_blocked": true,
+  "straight_line_m": 5.22,
+  "tortuosity": 1.437
+ },
+ "decor": [
+  {
+   "asset": "lintel",
+   "id": "door_n1_lintel",
+   "xy": [
+    2.4736,
+    1.0
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_n2_lintel",
+   "xy": [
+    6.426,
+    1.0
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_n3_lintel",
+   "xy": [
+    9.6466,
+    1.0
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_s1_lintel",
+   "xy": [
+    2.559,
+    -1.0
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_s2_lintel",
+   "xy": [
+    5.4505,
+    -1.0
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_4n_lintel",
+   "xy": [
+    4.0,
+    1.984
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "window_4s_lintel",
+   "xy": [
+    4.0,
+    -3.7294
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "sill",
+   "id": "window_4s_sill",
+   "xy": [
+    4.0,
+    -3.7294
+   ],
+   "z_range_m": [
+    0.0,
+    0.6
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_8n_lintel",
+   "xy": [
+    8.0,
+    2.4175
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "carpet",
+   "id": "carpet_1",
+   "xy": [
+    2.0,
+    2.75
+   ],
+   "z_range_m": [
+    0.0,
+    0.02
+   ]
+  },
+  {
+   "asset": "carpet",
+   "id": "carpet_2",
+   "xy": [
+    2.0,
+    -2.75
+   ],
+   "z_range_m": [
+    0.0,
+    0.02
+   ]
+  },
+  {
+   "asset": "coffee_table",
+   "id": "coffee_table_2",
+   "xy": [
+    2.316,
+    -2.5681
+   ],
+   "z_range_m": [
+    0.0,
+    0.45
+   ]
+  },
+  {
+   "asset": "carpet",
+   "id": "carpet_3",
+   "xy": [
+    6.0,
+    2.75
+   ],
+   "z_range_m": [
+    0.0,
+    0.02
+   ]
+  },
+  {
+   "asset": "carpet",
+   "id": "carpet_5",
+   "xy": [
+    10.0,
+    2.75
+   ],
+   "z_range_m": [
+    0.0,
+    0.02
+   ]
+  },
+  {
+   "asset": "coffee_table",
+   "id": "coffee_table_6",
+   "xy": [
+    10.0797,
+    -2.9528
+   ],
+   "z_range_m": [
+    0.0,
+    0.45
+   ]
+  }
+ ],
+ "drone": {
+  "altitude_m": 1.0,
+  "collision_radius_m": 0.18,
+  "fixed_yaw_rad": 0.0,
+  "lidar_range_m": 5.0,
+  "scan_plane_m": 1.1400000000000001
+ },
+ "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
+ "goal_xy": [
+  7.15,
+  -2.65
+ ],
+ "layout_attempt": 0,
+ "manifest_path": "config/benchmark_v3/BENCH3_Room_static_s001.json",
+ "protocol": {
+  "agent_check_window_s": 40.0,
+  "agent_time_origin": "simulation time 0",
+  "benchmark_goal_tolerance_m": 1.0,
+  "command_period_s": 0.2,
+  "goal_tolerance_m": 0.4,
+  "horizon_steps": 150
+ },
+ "route_waypoints": [
+  [
+   8.95,
+   2.25
+  ],
+  [
+   7.85,
+   2.15
+  ],
+  [
+   6.65,
+   1.15
+  ],
+  [
+   5.65,
+   -0.85
+  ],
+  [
+   5.65,
+   -1.15
+  ],
+  [
+   7.15,
+   -2.65
+  ]
+ ],
+ "schema": "dns-bench-world-v3-preview",
+ "seed": 1,
+ "sha256": "47608feb54dd8ac5832bf057415cfc5c914da1ab09d3e40edfc17e32f7a05932",
+ "start_xy": [
+  8.95,
+  2.25
+ ],
+ "static_colliders": [
+  {
+   "asset": "wall",
+   "id": "wall_cn_1",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    1.9736,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    0.9868,
+    1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cn_2",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    2.9524,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.4498,
+    1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cn_3",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    2.2206,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0363,
+    1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cn_4",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    1.8534,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    11.0733,
+    1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cs_1",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    2.059,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    1.0295,
+    -1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cs_2",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    1.8915,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0047,
+    -1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cs_3",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    3.5208,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    7.7108,
+    -1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "door",
+   "id": "door_s3",
+   "kind": "door",
+   "shape": "box",
+   "size_xy": [
+    1.0,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    9.9712,
+    -1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_cs_4",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    1.5288,
+    0.12
+   ],
+   "top_m": 2.5,
+   "xy": [
+    11.2356,
+    -1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d4n_1",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.424
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0,
+    1.272
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d4n_2",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    2.016
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0,
+    3.492
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d4s_1",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.1706
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0,
+    -4.4147
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d4s_2",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.5483
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0,
+    -2.8553
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "door",
+   "id": "door_4s",
+   "kind": "door",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    1.0
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0,
+    -2.0811
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d4s_3",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.5211
+   ],
+   "top_m": 2.5,
+   "xy": [
+    4.0,
+    -1.3206
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d8n_1",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.8575
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0,
+    1.4887
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d8n_2",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    1.5825
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0,
+    3.7087
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d8s_1",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.8463
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0,
+    -4.0768
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "door",
+   "id": "door_8s",
+   "kind": "door",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    1.0
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0,
+    -3.1537
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d8s_2",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    1.5937
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0,
+    -1.8568
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "bookcase_1",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.35,
+    0.9
+   ],
+   "top_m": 1.9,
+   "xy": [
+    0.325,
+    2.0893
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "filing_cabinet_2",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.5,
+    0.6
+   ],
+   "top_m": 1.35,
+   "xy": [
+    2.5059,
+    4.05
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "filing_cabinet_3",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    0.5
+   ],
+   "top_m": 1.35,
+   "xy": [
+    0.45,
+    4.0057
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "filing_cabinet_4",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    0.5
+   ],
+   "top_m": 1.35,
+   "xy": [
+    0.45,
+    -3.6781
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_5",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.7,
+    0.7
+   ],
+   "top_m": 1.8,
+   "xy": [
+    0.5,
+    -2.1398
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "wardrobe_6",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    1.2
+   ],
+   "top_m": 2.0,
+   "xy": [
+    4.45,
+    3.2675
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_7",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.7,
+    0.7
+   ],
+   "top_m": 1.8,
+   "xy": [
+    6.328,
+    4.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "wardrobe_8",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    1.2,
+    0.6
+   ],
+   "top_m": 2.0,
+   "xy": [
+    6.054,
+    -4.05
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "wardrobe_9",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    1.2,
+    0.6
+   ],
+   "top_m": 2.0,
+   "xy": [
+    10.7535,
+    4.05
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_10",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.7,
+    0.7
+   ],
+   "top_m": 1.8,
+   "xy": [
+    11.5,
+    1.5501
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_11",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.7,
+    0.7
+   ],
+   "top_m": 1.8,
+   "xy": [
+    8.5,
+    3.8976
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "filing_cabinet_12",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    0.5
+   ],
+   "top_m": 1.35,
+   "xy": [
+    11.55,
+    -2.85
+   ],
+   "yaw_rad": 0.0
+  }
+ ],
+ "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
+ "tier": "static",
+ "title": "Room",
+ "webots": {
+  "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "release": "R2025a",
+  "world_file": "worlds/BENCH3_Room_static_s001.wbt"
+ },
+ "world": "room"
+}

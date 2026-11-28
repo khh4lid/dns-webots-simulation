@@ -28,7 +28,15 @@ EXCLUDE = {"M0_environment_audit.md"}
 
 DOCS = [PROJECT_ROOT / "README.md",
         *(p for p in sorted((PROJECT_ROOT / "docs").glob("*.md"))
-          if p.name not in EXCLUDE)]
+          if p.name not in EXCLUDE),
+        # Phase 2 folders: the benchmark analysis, the v3 worlds and the archive.
+        *sorted((PROJECT_ROOT / "docs" / "benchmark").glob("*.md")),
+        # The archived 27 Nov GitHub notes name local video files that were
+        # never committed by design; they are a record, not a guide.
+        *(p for p in sorted((PROJECT_ROOT / "docs" / "archive").glob("*.md"))
+          if not p.name.startswith("GITHUB_")),
+        PROJECT_ROOT / "benchworlds" / "README.md",
+        PROJECT_ROOT / "baselines" / "traditional" / "README.md"]
 
 
 def anchor(text: str) -> str:

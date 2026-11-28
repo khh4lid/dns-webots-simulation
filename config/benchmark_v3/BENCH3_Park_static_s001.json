@@ -1,0 +1,544 @@
+{
+ "agents": [],
+ "arena": {
+  "high_xy": [
+   18.0,
+   9.0
+  ],
+  "low_xy": [
+   0.0,
+   -9.0
+  ],
+  "wall_height_m": 2.5
+ },
+ "band_rule_m": {
+  "collider_min_top": 1.2400000000000002,
+  "decor_max_top": 0.7,
+  "lowest_airframe_point_at_tilt_limit": 0.89,
+  "overhead_min_bottom": 2.0
+ },
+ "benchmark_scene": "Park: underground car park, parked vehicles, 3 pedestrians appearing from behind them (TVT 2026, Fig. 10d)",
+ "checks": {
+  "agents": [],
+  "astar_length_m": 16.312,
+  "goal_static_clearance_m": 1.75,
+  "goal_visible_from_start": false,
+  "problems": [],
+  "start_static_clearance_m": 1.24,
+  "straight_line_blocked": false,
+  "straight_line_m": 15.088,
+  "tortuosity": 1.081
+ },
+ "decor": [
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n0",
+   "xy": [
+    0.08,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n1",
+   "xy": [
+    3.0,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n2",
+   "xy": [
+    6.0,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n3",
+   "xy": [
+    9.0,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n4",
+   "xy": [
+    12.0,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n5",
+   "xy": [
+    15.0,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_n6",
+   "xy": [
+    17.92,
+    5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_front_n",
+   "xy": [
+    9.0,
+    2.0
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "wheel_stop",
+   "id": "wheel_stop_n5",
+   "xy": [
+    13.5,
+    8.55
+   ],
+   "z_range_m": [
+    0.0,
+    0.12
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s0",
+   "xy": [
+    0.08,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s1",
+   "xy": [
+    3.0,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s2",
+   "xy": [
+    6.0,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s3",
+   "xy": [
+    9.0,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s4",
+   "xy": [
+    12.0,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s5",
+   "xy": [
+    15.0,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_line_s6",
+   "xy": [
+    17.92,
+    -5.5
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "bay_front_s",
+   "xy": [
+    9.0,
+    -2.0
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "wheel_stop",
+   "id": "wheel_stop_s3",
+   "xy": [
+    7.5,
+    -8.55
+   ],
+   "z_range_m": [
+    0.0,
+    0.12
+   ]
+  },
+  {
+   "asset": "wheel_stop",
+   "id": "wheel_stop_s4",
+   "xy": [
+    10.5,
+    -8.55
+   ],
+   "z_range_m": [
+    0.0,
+    0.12
+   ]
+  },
+  {
+   "asset": "crate",
+   "id": "bucket_1",
+   "xy": [
+    8.3566,
+    -7.5624
+   ],
+   "z_range_m": [
+    0.0,
+    0.3
+   ]
+  },
+  {
+   "asset": "crate",
+   "id": "bucket_2",
+   "xy": [
+    6.3193,
+    -4.5497
+   ],
+   "z_range_m": [
+    0.0,
+    0.3
+   ]
+  }
+ ],
+ "drone": {
+  "altitude_m": 1.0,
+  "collision_radius_m": 0.18,
+  "fixed_yaw_rad": 0.0,
+  "lidar_range_m": 5.0,
+  "scan_plane_m": 1.1400000000000001
+ },
+ "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
+ "goal_xy": [
+  9.15,
+  -7.25
+ ],
+ "layout_attempt": 0,
+ "manifest_path": "config/benchmark_v3/BENCH3_Park_static_s001.json",
+ "protocol": {
+  "agent_check_window_s": 40.0,
+  "agent_time_origin": "simulation time 0",
+  "benchmark_goal_tolerance_m": 1.0,
+  "command_period_s": 0.2,
+  "goal_tolerance_m": 0.4,
+  "horizon_steps": 150
+ },
+ "route_waypoints": [
+  [
+   14.25,
+   6.95
+  ],
+  [
+   9.15,
+   -7.25
+  ]
+ ],
+ "schema": "dns-bench-world-v3-preview",
+ "seed": 1,
+ "sha256": "ab551ca23fe5e14b12fd1f847a61aad022ebe27977d26761b0cb10417528727a",
+ "start_xy": [
+  14.25,
+  6.95
+ ],
+ "static_colliders": [
+  {
+   "asset": "pillar",
+   "id": "pillar_n1",
+   "kind": "pillar",
+   "shape": "box",
+   "size_xy": [
+    0.5,
+    0.5
+   ],
+   "top_m": 3.0,
+   "xy": [
+    6.0,
+    2.55
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pillar",
+   "id": "pillar_s1",
+   "kind": "pillar",
+   "shape": "box",
+   "size_xy": [
+    0.5,
+    0.5
+   ],
+   "top_m": 3.0,
+   "xy": [
+    6.0,
+    -2.55
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pillar",
+   "id": "pillar_n2",
+   "kind": "pillar",
+   "shape": "box",
+   "size_xy": [
+    0.5,
+    0.5
+   ],
+   "top_m": 3.0,
+   "xy": [
+    12.0,
+    2.55
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pillar",
+   "id": "pillar_s2",
+   "kind": "pillar",
+   "shape": "box",
+   "size_xy": [
+    0.5,
+    0.5
+   ],
+   "top_m": 3.0,
+   "xy": [
+    12.0,
+    -2.55
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "van",
+   "id": "van_n1",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    1.3896,
+    5.5597
+   ],
+   "yaw_rad": -1.5427
+  },
+  {
+   "asset": "van",
+   "id": "van_n2",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    4.4044,
+    5.5461
+   ],
+   "yaw_rad": -1.5408
+  },
+  {
+   "asset": "van",
+   "id": "van_n3",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    7.5113,
+    5.5435
+   ],
+   "yaw_rad": 1.5438
+  },
+  {
+   "asset": "van",
+   "id": "van_n4",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    10.5251,
+    5.4664
+   ],
+   "yaw_rad": 1.5351
+  },
+  {
+   "asset": "van",
+   "id": "van_n6",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    16.5471,
+    5.5323
+   ],
+   "yaw_rad": 1.61
+  },
+  {
+   "asset": "van",
+   "id": "van_s1",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    1.5166,
+    -5.5
+   ],
+   "yaw_rad": -1.6025
+  },
+  {
+   "asset": "van",
+   "id": "van_s2",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    4.4003,
+    -5.5614
+   ],
+   "yaw_rad": -1.6069
+  },
+  {
+   "asset": "van",
+   "id": "van_s5",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    13.5467,
+    -5.4916
+   ],
+   "yaw_rad": -1.5574
+  },
+  {
+   "asset": "van",
+   "id": "van_s6",
+   "kind": "vehicle",
+   "shape": "box",
+   "size_xy": [
+    6.6,
+    2.0
+   ],
+   "top_m": 2.69,
+   "xy": [
+    16.4927,
+    -5.5009
+   ],
+   "yaw_rad": 1.6031
+  }
+ ],
+ "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
+ "tier": "static",
+ "title": "Park",
+ "webots": {
+  "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "release": "R2025a",
+  "world_file": "worlds/BENCH3_Park_static_s001.wbt"
+ },
+ "world": "park"
+}

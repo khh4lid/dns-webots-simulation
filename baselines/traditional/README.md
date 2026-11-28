@@ -68,7 +68,7 @@ Open the notebook in Google Colab, or in Jupyter with `numpy`, `matplotlib` and 
 
 The report names a 3D simulator and dynamic obstacles as future work. The team's simulator is **Webots R2025a** (this repository), so the port targets it. Following the [research plan](../../docs/RESEARCH_PLAN.md), WP-BASE:
 
-1. **Build the grid.** Make an occupancy grid from each scenario file (`config/scenarios/L0*_C.json`, 10 × 6 m) at 0.05 m resolution. Inflate obstacles by the drone's 0.18 m collision radius plus a safety margin.
+1. **Build the grid.** Make an occupancy grid from each scenario file (`config/scenarios/L0*_C.json`, 10 × 6 m) and from each v3 world manifest (`config/benchmark_v3/`, the four benchmark scenes) at 0.05 m resolution. Inflate obstacles by the drone's 0.18 m collision radius plus a safety margin. The v3 manifests list every static collider with its footprint, so no geometry needs to be typed in.
 2. **Plan.** Run A\* (8-connected) and RRT with 10 % goal bias, and optionally RRT\* and a reactive local planner, from the scenario's start to its goal.
 3. **Fly the plan in Webots.** Use the existing reference tracker, with the same 0.2 s command interface and 1.2 m/s limit as the PPO policy.
 4. **Two variants, so the comparison is fair.**

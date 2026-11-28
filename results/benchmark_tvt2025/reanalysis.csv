@@ -1,0 +1,73 @@
+table,method,scene,published_rate,n,count,count_reproduces_rate,wilson_low,wilson_high
+IV (static),Navdream,Factory,0.72,300,216,True,0.667,0.768
+IV (static),Navdream,Room,0.663,300,199,True,0.608,0.714
+IV (static),Navdream,T,0.94,300,282,True,0.907,0.962
+IV (static),Navdream,Park,1.0,300,300,True,0.987,1.0
+IV (static),NavRL,Factory,0.98,300,294,True,0.957,0.991
+IV (static),NavRL,Room,1.0,300,300,True,0.987,1.0
+IV (static),NavRL,T,1.0,300,300,True,0.987,1.0
+IV (static),NavRL,Park,1.0,300,300,True,0.987,1.0
+IV (static),SAC,Factory,0.317,300,95,True,0.267,0.371
+IV (static),SAC,Room,0.167,300,50,True,0.129,0.213
+IV (static),SAC,T,0.393,300,118,True,0.34,0.45
+IV (static),SAC,Park,0.777,300,233,True,0.726,0.82
+IV (static),D3QN,Factory,0.253,300,76,True,0.207,0.305
+IV (static),D3QN,Room,0.103,300,31,True,0.074,0.143
+IV (static),D3QN,T,0.297,300,89,True,0.248,0.351
+IV (static),D3QN,Park,0.083,300,25,True,0.057,0.12
+IV (static),B-spline,Factory,0.987,300,296,True,0.966,0.995
+IV (static),B-spline,Room,1.0,300,300,True,0.987,1.0
+IV (static),B-spline,T,1.0,300,300,True,0.987,1.0
+IV (static),B-spline,Park,1.0,300,300,True,0.987,1.0
+IV (static),Human,Factory,1.0,50,50,True,0.929,1.0
+IV (static),Human,Room,1.0,50,50,True,0.929,1.0
+IV (static),Human,T,1.0,50,50,True,0.929,1.0
+IV (static),Human,Park,1.0,50,50,True,0.929,1.0
+IV (static),Ours,Factory,0.993,300,298,True,0.976,0.998
+IV (static),Ours,Room,1.0,300,300,True,0.987,1.0
+IV (static),Ours,T,1.0,300,300,True,0.987,1.0
+IV (static),Ours,Park,1.0,300,300,True,0.987,1.0
+V (dynamic),Navdream,Factory,0.457,300,137,True,0.401,0.513
+V (dynamic),Navdream,Room,0.437,300,131,True,0.382,0.493
+V (dynamic),Navdream,T,0.683,300,205,True,0.629,0.733
+V (dynamic),Navdream,Park,0.85,300,255,True,0.805,0.886
+V (dynamic),NavRL,Factory,0.637,300,191,True,0.581,0.689
+V (dynamic),NavRL,Room,0.683,300,205,True,0.629,0.733
+V (dynamic),NavRL,T,0.647,300,194,True,0.591,0.699
+V (dynamic),NavRL,Park,0.843,300,253,True,0.798,0.88
+V (dynamic),SAC,Factory,0.297,300,89,True,0.248,0.351
+V (dynamic),SAC,Room,0.103,300,31,True,0.074,0.143
+V (dynamic),SAC,T,0.317,300,95,True,0.267,0.371
+V (dynamic),SAC,Park,0.654,300,196,False,0.598,0.705
+V (dynamic),D3QN,Factory,0.203,300,61,True,0.162,0.252
+V (dynamic),D3QN,Room,0.067,300,20,True,0.044,0.101
+V (dynamic),D3QN,T,0.177,300,53,True,0.138,0.224
+V (dynamic),D3QN,Park,0.133,300,40,True,0.099,0.176
+V (dynamic),B-spline,Factory,0.393,300,118,True,0.34,0.45
+V (dynamic),B-spline,Room,0.71,300,213,True,0.656,0.758
+V (dynamic),B-spline,T,0.477,300,143,True,0.421,0.533
+V (dynamic),B-spline,Park,0.643,300,193,True,0.588,0.695
+V (dynamic),Human,Factory,0.7,50,35,True,0.562,0.809
+V (dynamic),Human,Room,0.66,50,33,True,0.522,0.776
+V (dynamic),Human,T,0.74,50,37,True,0.604,0.841
+V (dynamic),Human,Park,0.76,50,38,True,0.626,0.857
+V (dynamic),Ours (a=0.5),Factory,0.723,300,217,True,0.67,0.771
+V (dynamic),Ours (a=0.5),Room,0.766,300,230,False,0.716,0.811
+V (dynamic),Ours (a=0.5),T,0.793,300,238,True,0.744,0.835
+V (dynamic),Ours (a=0.5),Park,0.853,300,256,True,0.809,0.889
+V (dynamic),Ours (a=0.2),Factory,0.76,300,228,True,0.709,0.805
+V (dynamic),Ours (a=0.2),Room,0.847,300,254,True,0.802,0.883
+V (dynamic),Ours (a=0.2),T,0.807,300,242,True,0.758,0.847
+V (dynamic),Ours (a=0.2),Park,0.877,300,263,True,0.835,0.909
+V (dynamic),Ours (a=0.1),Factory,0.85,300,255,True,0.805,0.886
+V (dynamic),Ours (a=0.1),Room,0.863,300,259,True,0.82,0.898
+V (dynamic),Ours (a=0.1),T,0.877,300,263,True,0.835,0.909
+V (dynamic),Ours (a=0.1),Park,0.907,300,272,True,0.868,0.935
+V (dynamic),Ours (a=0.05),Factory,0.823,300,247,True,0.776,0.862
+V (dynamic),Ours (a=0.05),Room,0.877,300,263,True,0.835,0.909
+V (dynamic),Ours (a=0.05),T,0.877,300,263,True,0.835,0.909
+V (dynamic),Ours (a=0.05),Park,0.877,300,263,True,0.835,0.909
+V (dynamic),Ours (a=0.0),Factory,0.683,300,205,True,0.629,0.733
+V (dynamic),Ours (a=0.0),Room,0.813,300,244,True,0.765,0.853
+V (dynamic),Ours (a=0.0),T,0.793,300,238,True,0.744,0.835
+V (dynamic),Ours (a=0.0),Park,0.84,300,252,True,0.794,0.877
