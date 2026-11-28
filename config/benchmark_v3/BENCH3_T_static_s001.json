@@ -1,0 +1,319 @@
+{
+ "agents": [],
+ "arena": {
+  "high_xy": [
+   16.0,
+   6.0
+  ],
+  "low_xy": [
+   0.0,
+   -6.0
+  ],
+  "wall_height_m": 2.5
+ },
+ "band_rule_m": {
+  "collider_min_top": 1.2400000000000002,
+  "decor_max_top": 0.7,
+  "lowest_airframe_point_at_tilt_limit": 0.89,
+  "overhead_min_bottom": 2.0
+ },
+ "benchmark_scene": "T: dispersed walls and cylinders, 4 randomly moving pedestrians (TVT 2026, Fig. 10c)",
+ "checks": {
+  "agents": [],
+  "astar_length_m": 15.401,
+  "goal_static_clearance_m": 0.95,
+  "goal_visible_from_start": false,
+  "problems": [],
+  "start_static_clearance_m": 0.85,
+  "straight_line_blocked": true,
+  "straight_line_m": 14.493,
+  "tortuosity": 1.063
+ },
+ "decor": [],
+ "drone": {
+  "altitude_m": 1.0,
+  "collision_radius_m": 0.18,
+  "fixed_yaw_rad": 0.0,
+  "lidar_range_m": 5.0,
+  "scan_plane_m": 1.1400000000000001
+ },
+ "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
+ "goal_xy": [
+  15.05,
+  -1.55
+ ],
+ "layout_attempt": 0,
+ "manifest_path": "config/benchmark_v3/BENCH3_T_static_s001.json",
+ "protocol": {
+  "agent_check_window_s": 40.0,
+  "agent_time_origin": "simulation time 0",
+  "benchmark_goal_tolerance_m": 1.0,
+  "command_period_s": 0.2,
+  "goal_tolerance_m": 0.4,
+  "horizon_steps": 150
+ },
+ "route_waypoints": [
+  [
+   0.85,
+   1.35
+  ],
+  [
+   4.75,
+   -0.35
+  ],
+  [
+   5.75,
+   -1.35
+  ],
+  [
+   7.65,
+   -1.55
+  ],
+  [
+   15.05,
+   -1.55
+  ]
+ ],
+ "schema": "dns-bench-world-v3-preview",
+ "seed": 1,
+ "sha256": "11ca0ba7acd974a24e05ef2131b8e62db43587c4cf957bfa2af9df7ea1113d13",
+ "start_xy": [
+  0.85,
+  1.35
+ ],
+ "static_colliders": [
+  {
+   "asset": "cylinder",
+   "id": "cylinder_01",
+   "kind": "pillar",
+   "radius_m": 0.3314,
+   "shape": "cylinder",
+   "top_m": 2.631,
+   "xy": [
+    5.9061,
+    -0.711
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_02",
+   "kind": "pillar",
+   "radius_m": 0.2516,
+   "shape": "cylinder",
+   "top_m": 2.6549,
+   "xy": [
+    5.0204,
+    2.4639
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_03",
+   "kind": "pillar",
+   "radius_m": 0.2901,
+   "shape": "cylinder",
+   "top_m": 2.9759,
+   "xy": [
+    7.8831,
+    -1.0259
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_04",
+   "kind": "pillar",
+   "radius_m": 0.3661,
+   "shape": "cylinder",
+   "top_m": 2.8964,
+   "xy": [
+    4.0775,
+    -1.2271
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_05",
+   "kind": "pillar",
+   "radius_m": 0.2635,
+   "shape": "cylinder",
+   "top_m": 2.4011,
+   "xy": [
+    6.8901,
+    1.008
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_06",
+   "kind": "pillar",
+   "radius_m": 0.3071,
+   "shape": "cylinder",
+   "top_m": 2.6104,
+   "xy": [
+    3.7838,
+    -3.0215
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_07",
+   "kind": "pillar",
+   "radius_m": 0.2913,
+   "shape": "cylinder",
+   "top_m": 2.8169,
+   "xy": [
+    12.8615,
+    0.0282
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_08",
+   "kind": "pillar",
+   "radius_m": 0.3611,
+   "shape": "cylinder",
+   "top_m": 2.4376,
+   "xy": [
+    2.5796,
+    -0.0645
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_09",
+   "kind": "pillar",
+   "radius_m": 0.4168,
+   "shape": "cylinder",
+   "top_m": 2.9129,
+   "xy": [
+    12.3415,
+    -2.9131
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_10",
+   "kind": "pillar",
+   "radius_m": 0.3222,
+   "shape": "cylinder",
+   "top_m": 2.3018,
+   "xy": [
+    8.4385,
+    -4.1653
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_11",
+   "kind": "pillar",
+   "radius_m": 0.2818,
+   "shape": "cylinder",
+   "top_m": 2.8589,
+   "xy": [
+    1.9292,
+    3.2546
+   ]
+  },
+  {
+   "asset": "cylinder",
+   "id": "cylinder_12",
+   "kind": "pillar",
+   "radius_m": 0.4041,
+   "shape": "cylinder",
+   "top_m": 2.5669,
+   "xy": [
+    6.1317,
+    -3.8125
+   ]
+  },
+  {
+   "asset": "panel",
+   "id": "panel_1",
+   "kind": "panel",
+   "shape": "box",
+   "size_xy": [
+    1.6259,
+    0.15
+   ],
+   "top_m": 1.6468,
+   "xy": [
+    9.097,
+    -2.7959
+   ],
+   "yaw_rad": -0.049
+  },
+  {
+   "asset": "panel",
+   "id": "panel_2",
+   "kind": "panel",
+   "shape": "box",
+   "size_xy": [
+    1.2055,
+    0.15
+   ],
+   "top_m": 1.7468,
+   "xy": [
+    1.8027,
+    4.5514
+   ],
+   "yaw_rad": 0.1671
+  },
+  {
+   "asset": "panel",
+   "id": "panel_3",
+   "kind": "panel",
+   "shape": "box",
+   "size_xy": [
+    1.211,
+    0.15
+   ],
+   "top_m": 1.9556,
+   "xy": [
+    6.8245,
+    3.9011
+   ],
+   "yaw_rad": 0.1391
+  },
+  {
+   "asset": "panel",
+   "id": "panel_4",
+   "kind": "panel",
+   "shape": "box",
+   "size_xy": [
+    1.6355,
+    0.15
+   ],
+   "top_m": 1.8046,
+   "xy": [
+    4.7181,
+    1.1552
+   ],
+   "yaw_rad": 0.0312
+  },
+  {
+   "asset": "panel",
+   "id": "panel_5",
+   "kind": "panel",
+   "shape": "box",
+   "size_xy": [
+    1.6663,
+    0.15
+   ],
+   "top_m": 1.6398,
+   "xy": [
+    10.0833,
+    -0.4471
+   ],
+   "yaw_rad": -0.0221
+  }
+ ],
+ "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
+ "tier": "static",
+ "title": "T",
+ "webots": {
+  "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "release": "R2025a",
+  "world_file": "worlds/BENCH3_T_static_s001.wbt"
+ },
+ "world": "t"
+}

@@ -1,0 +1,521 @@
+{
+ "agents": [
+  {
+   "behaviour": "crossing",
+   "id": "ped_1",
+   "kind": "pedestrian",
+   "loop_period_s": 4.8046,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.4569,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     7.2388,
+     1.0648
+    ],
+    [
+     6.8934,
+     0.9481
+    ],
+    [
+     10.2093,
+     2.0683
+    ]
+   ]
+  },
+  {
+   "behaviour": "emerging",
+   "id": "ped_2",
+   "kind": "pedestrian",
+   "loop_period_s": 10.2447,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 0.8364,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     6.15,
+     1.45
+    ],
+    [
+     10.1707,
+     2.9303
+    ]
+   ]
+  },
+  {
+   "behaviour": "wandering",
+   "id": "ped_3",
+   "kind": "pedestrian",
+   "loop_period_s": 9.5397,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.1925,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     5.363,
+     4.1141
+    ],
+    [
+     10.3331,
+     4.2477
+    ],
+    [
+     6.65,
+     4.25
+    ],
+    [
+     5.5907,
+     5.3128
+    ]
+   ]
+  }
+ ],
+ "arena": {
+  "high_xy": [
+   16.0,
+   6.0
+  ],
+  "low_xy": [
+   0.0,
+   -6.0
+  ],
+  "wall_height_m": 2.5
+ },
+ "band_rule_m": {
+  "collider_min_top": 1.2400000000000002,
+  "decor_max_top": 0.7,
+  "lowest_airframe_point_at_tilt_limit": 0.89,
+  "overhead_min_bottom": 2.0
+ },
+ "benchmark_scene": "Factory: shelves and boxes, 3 pedestrians (TVT 2026, Fig. 10a)",
+ "checks": {
+  "agents": [
+   {
+    "closest_approach_to_route_m": 0.006,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_1"
+   },
+   {
+    "closest_approach_to_route_m": 0.065,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_2"
+   },
+   {
+    "closest_approach_to_route_m": 0.011,
+    "hidden_from_start_at_t0": false,
+    "id": "ped_3"
+   }
+  ],
+  "astar_length_m": 14.448,
+  "goal_static_clearance_m": 1.805,
+  "goal_visible_from_start": false,
+  "problems": [],
+  "start_static_clearance_m": 0.85,
+  "straight_line_blocked": true,
+  "straight_line_m": 11.9,
+  "tortuosity": 1.214
+ },
+ "decor": [
+  {
+   "asset": "floor_line",
+   "id": "line_rack_01_s",
+   "xy": [
+    4.9236,
+    -4.0203
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "line_rack_01_n",
+   "xy": [
+    4.9236,
+    -2.6603
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "line_rack_02_s",
+   "xy": [
+    5.0578,
+    -0.6133
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "line_rack_02_n",
+   "xy": [
+    5.0578,
+    0.7467
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "line_rack_03_s",
+   "xy": [
+    5.2898,
+    2.4069
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "floor_line",
+   "id": "line_rack_03_n",
+   "xy": [
+    5.2898,
+    3.7669
+   ],
+   "z_range_m": [
+    0.0,
+    0.002
+   ]
+  },
+  {
+   "asset": "pallet",
+   "id": "floor_pallet_1",
+   "xy": [
+    9.2397,
+    -3.819
+   ],
+   "z_range_m": [
+    0.0,
+    0.14
+   ]
+  },
+  {
+   "asset": "pallet",
+   "id": "floor_pallet_2",
+   "xy": [
+    13.8785,
+    -0.038
+   ],
+   "z_range_m": [
+    0.0,
+    0.14
+   ]
+  },
+  {
+   "asset": "pallet",
+   "id": "floor_pallet_3",
+   "xy": [
+    1.6727,
+    1.5774
+   ],
+   "z_range_m": [
+    0.0,
+    0.14
+   ]
+  },
+  {
+   "asset": "pallet",
+   "id": "floor_pallet_4",
+   "xy": [
+    7.4255,
+    5.1695
+   ],
+   "z_range_m": [
+    0.0,
+    0.14
+   ]
+  },
+  {
+   "asset": "crate",
+   "id": "crate_1",
+   "xy": [
+    8.1328,
+    -0.4451
+   ],
+   "z_range_m": [
+    0.0,
+    0.3
+   ]
+  },
+  {
+   "asset": "crate",
+   "id": "crate_2",
+   "xy": [
+    10.662,
+    -0.783
+   ],
+   "z_range_m": [
+    0.0,
+    0.3
+   ]
+  },
+  {
+   "asset": "crate",
+   "id": "crate_3",
+   "xy": [
+    1.5373,
+    -3.8205
+   ],
+   "z_range_m": [
+    0.0,
+    0.3
+   ]
+  }
+ ],
+ "drone": {
+  "altitude_m": 1.0,
+  "collision_radius_m": 0.18,
+  "fixed_yaw_rad": 0.0,
+  "lidar_range_m": 5.0,
+  "scan_plane_m": 1.1400000000000001
+ },
+ "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
+ "goal_xy": [
+  10.75,
+  -3.75
+ ],
+ "layout_attempt": 0,
+ "manifest_path": "config/benchmark_v3/BENCH3_Factory_dynamic_s001.json",
+ "protocol": {
+  "agent_check_window_s": 40.0,
+  "agent_time_origin": "simulation time 0",
+  "benchmark_goal_tolerance_m": 1.0,
+  "command_period_s": 0.2,
+  "goal_tolerance_m": 0.4,
+  "horizon_steps": 150
+ },
+ "route_waypoints": [
+  [
+   2.85,
+   5.15
+  ],
+  [
+   8.05,
+   3.85
+  ],
+  [
+   8.25,
+   3.65
+  ],
+  [
+   10.75,
+   -3.75
+  ]
+ ],
+ "schema": "dns-bench-world-v3-preview",
+ "seed": 1,
+ "sha256": "3ac7c34cc95c7a68fea11b6bc8d7535f01ac6fc6061c8d4561d30cc1b1c59328",
+ "start_xy": [
+  2.85,
+  5.15
+ ],
+ "static_colliders": [
+  {
+   "asset": "rack",
+   "id": "rack_01",
+   "kind": "rack",
+   "shape": "box",
+   "size_xy": [
+    3.6,
+    1.0
+   ],
+   "top_m": 2.6,
+   "xy": [
+    4.9236,
+    -3.3403
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "rack",
+   "id": "rack_02",
+   "kind": "rack",
+   "shape": "box",
+   "size_xy": [
+    3.6,
+    1.0
+   ],
+   "top_m": 2.6,
+   "xy": [
+    5.0578,
+    0.0667
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "rack",
+   "id": "rack_03",
+   "kind": "rack",
+   "shape": "box",
+   "size_xy": [
+    5.4,
+    1.0
+   ],
+   "top_m": 2.6,
+   "xy": [
+    5.2898,
+    3.0869
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pallet_stack",
+   "id": "pallet_stack_1",
+   "kind": "storage",
+   "shape": "box",
+   "size_xy": [
+    1.2,
+    0.8
+   ],
+   "top_m": 1.4,
+   "xy": [
+    11.0036,
+    2.0937
+   ],
+   "yaw_rad": 1.5122
+  },
+  {
+   "asset": "pallet_stack",
+   "id": "pallet_stack_2",
+   "kind": "storage",
+   "shape": "box",
+   "size_xy": [
+    1.2,
+    0.8
+   ],
+   "top_m": 1.82,
+   "xy": [
+    13.6644,
+    -1.5738
+   ],
+   "yaw_rad": -0.0272
+  },
+  {
+   "asset": "box_stack",
+   "id": "box_stack_1",
+   "kind": "storage",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    0.6
+   ],
+   "top_m": 1.8,
+   "xy": [
+    11.5879,
+    3.927
+   ],
+   "yaw_rad": 0.0381
+  },
+  {
+   "asset": "box_stack",
+   "id": "box_stack_2",
+   "kind": "storage",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    0.6
+   ],
+   "top_m": 1.8,
+   "xy": [
+    14.2314,
+    3.0106
+   ],
+   "yaw_rad": 1.6063
+  },
+  {
+   "asset": "drum_stack",
+   "id": "drums_1",
+   "kind": "storage",
+   "radius_m": 0.305,
+   "shape": "cylinder",
+   "top_m": 1.76,
+   "xy": [
+    9.4033,
+    -2.1253
+   ]
+  },
+  {
+   "asset": "drum_stack",
+   "id": "drums_2",
+   "kind": "storage",
+   "radius_m": 0.305,
+   "shape": "cylinder",
+   "top_m": 1.76,
+   "xy": [
+    13.2567,
+    -3.2398
+   ]
+  },
+  {
+   "asset": "cabinet",
+   "id": "tool_cabinet_1",
+   "kind": "storage",
+   "shape": "box",
+   "size_xy": [
+    1.0,
+    0.5
+   ],
+   "top_m": 1.8,
+   "xy": [
+    7.0637,
+    -5.7
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pillar",
+   "id": "column_1",
+   "kind": "pillar",
+   "shape": "box",
+   "size_xy": [
+    0.45,
+    0.45
+   ],
+   "top_m": 4.0,
+   "xy": [
+    4.6726,
+    -1.6201
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pillar",
+   "id": "column_2",
+   "kind": "pillar",
+   "shape": "box",
+   "size_xy": [
+    0.45,
+    0.45
+   ],
+   "top_m": 4.0,
+   "xy": [
+    11.9656,
+    -1.6201
+   ],
+   "yaw_rad": 0.0
+  }
+ ],
+ "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
+ "tier": "dynamic",
+ "title": "Factory",
+ "webots": {
+  "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "release": "R2025a",
+  "world_file": "worlds/BENCH3_Factory_dynamic_s001.wbt"
+ },
+ "world": "factory"
+}

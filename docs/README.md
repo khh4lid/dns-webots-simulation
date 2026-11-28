@@ -2,7 +2,14 @@
 
 **What is in here.** `team/` role guides, `interfaces/` frozen contracts, `decisions/` ADRs, `verification/` reports and corrections, `results/` tables, `meetings/`, `reports/`.
 
-**Benchmark phase (from 28 Nov 2026).** [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md) holds the pipeline, contracts, work packages, experiments and timeline. [`benchmark/BENCHMARK_TVT2025.md`](benchmark/BENCHMARK_TVT2025.md) holds the benchmark paper's extraction sheet and gap hypotheses.
+**Benchmark phase (from 28 Nov 2026).**
+
+| Document | What it holds |
+|---|---|
+| [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md) | pipeline, contracts, work packages, experiments E1–E7, gates, timeline |
+| [`benchmark/BENCHMARK_TVT2025.md`](benchmark/BENCHMARK_TVT2025.md) | the benchmark read in full: extraction sheet, its four worlds, results, our re-analysis, 19 confirmed gaps |
+| [`benchmark/WORLDS_V3.md`](benchmark/WORLDS_V3.md) | the four benchmark-matched Webots worlds (preview): rules, assets, first-run checklist |
+| [`archive/`](archive/README.md) | the full Phase 1 README and other superseded notes |
 
 **How it is produced.** Partly generated (`scripts/make_adrs.py`, `scripts/make_team_docs.py`) so the numbers quoted inside track the data files.
 

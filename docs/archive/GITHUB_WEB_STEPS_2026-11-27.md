@@ -1,5 +1,8 @@
 # GITHUB_WEB_STEPS.md — click-by-click, no CLI needed
 
+> [!NOTE]
+> **Archived on 28 Nov 2026.** Operational notes from the 27 Nov 2026 build, moved here from the repository root. They are out of date: `gh` is now used, the pull requests they describe are merged, and the repository is public by the team's decision. Kept unchanged as a record.
+
 `gh` is not on PATH on this machine, so everything below is the browser route.
 Git itself works, so **the branch and both tags are already pushed** — you are
 only doing the parts that need the web UI.

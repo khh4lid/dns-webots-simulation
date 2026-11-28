@@ -1,0 +1,73 @@
+table,method,scene,published_rate,n
+IV (static),Navdream,Factory,0.72,300
+IV (static),Navdream,Room,0.663,300
+IV (static),Navdream,T,0.94,300
+IV (static),Navdream,Park,1.0,300
+IV (static),NavRL,Factory,0.98,300
+IV (static),NavRL,Room,1.0,300
+IV (static),NavRL,T,1.0,300
+IV (static),NavRL,Park,1.0,300
+IV (static),SAC,Factory,0.317,300
+IV (static),SAC,Room,0.167,300
+IV (static),SAC,T,0.393,300
+IV (static),SAC,Park,0.777,300
+IV (static),D3QN,Factory,0.253,300
+IV (static),D3QN,Room,0.103,300
+IV (static),D3QN,T,0.297,300
+IV (static),D3QN,Park,0.083,300
+IV (static),B-spline,Factory,0.987,300
+IV (static),B-spline,Room,1.0,300
+IV (static),B-spline,T,1.0,300
+IV (static),B-spline,Park,1.0,300
+IV (static),Human,Factory,1.0,50
+IV (static),Human,Room,1.0,50
+IV (static),Human,T,1.0,50
+IV (static),Human,Park,1.0,50
+IV (static),Ours,Factory,0.993,300
+IV (static),Ours,Room,1.0,300
+IV (static),Ours,T,1.0,300
+IV (static),Ours,Park,1.0,300
+V (dynamic),Navdream,Factory,0.457,300
+V (dynamic),Navdream,Room,0.437,300
+V (dynamic),Navdream,T,0.683,300
+V (dynamic),Navdream,Park,0.85,300
+V (dynamic),NavRL,Factory,0.637,300
+V (dynamic),NavRL,Room,0.683,300
+V (dynamic),NavRL,T,0.647,300
+V (dynamic),NavRL,Park,0.843,300
+V (dynamic),SAC,Factory,0.297,300
+V (dynamic),SAC,Room,0.103,300
+V (dynamic),SAC,T,0.317,300
+V (dynamic),SAC,Park,0.654,300
+V (dynamic),D3QN,Factory,0.203,300
+V (dynamic),D3QN,Room,0.067,300
+V (dynamic),D3QN,T,0.177,300
+V (dynamic),D3QN,Park,0.133,300
+V (dynamic),B-spline,Factory,0.393,300
+V (dynamic),B-spline,Room,0.71,300
+V (dynamic),B-spline,T,0.477,300
+V (dynamic),B-spline,Park,0.643,300
+V (dynamic),Human,Factory,0.7,50
+V (dynamic),Human,Room,0.66,50
+V (dynamic),Human,T,0.74,50
+V (dynamic),Human,Park,0.76,50
+V (dynamic),Ours (a=0.5),Factory,0.723,300
+V (dynamic),Ours (a=0.5),Room,0.766,300
+V (dynamic),Ours (a=0.5),T,0.793,300
+V (dynamic),Ours (a=0.5),Park,0.853,300
+V (dynamic),Ours (a=0.2),Factory,0.76,300
+V (dynamic),Ours (a=0.2),Room,0.847,300
+V (dynamic),Ours (a=0.2),T,0.807,300
+V (dynamic),Ours (a=0.2),Park,0.877,300
+V (dynamic),Ours (a=0.1),Factory,0.85,300
+V (dynamic),Ours (a=0.1),Room,0.863,300
+V (dynamic),Ours (a=0.1),T,0.877,300
+V (dynamic),Ours (a=0.1),Park,0.907,300
+V (dynamic),Ours (a=0.05),Factory,0.823,300
+V (dynamic),Ours (a=0.05),Room,0.877,300
+V (dynamic),Ours (a=0.05),T,0.877,300
+V (dynamic),Ours (a=0.05),Park,0.877,300
+V (dynamic),Ours (a=0.0),Factory,0.683,300
+V (dynamic),Ours (a=0.0),Room,0.813,300
+V (dynamic),Ours (a=0.0),T,0.793,300
+V (dynamic),Ours (a=0.0),Park,0.84,300

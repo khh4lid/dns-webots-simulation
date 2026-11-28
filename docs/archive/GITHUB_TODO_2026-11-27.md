@@ -1,5 +1,8 @@
 # GITHUB_TODO.md — the steps I could not run
 
+> [!NOTE]
+> **Archived on 28 Nov 2026.** Operational notes from the 27 Nov 2026 build, moved here from the repository root. They are out of date: `gh` is now used, the pull requests they describe are merged, and the repository is public by the team's decision. Kept unchanged as a record.
+
 `gh` is **not installed** on this machine. Checked both shells and the usual
 install locations:
 

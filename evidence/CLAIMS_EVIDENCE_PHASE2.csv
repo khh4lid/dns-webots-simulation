@@ -1,0 +1,13 @@
+claim_id,claim,value,unit,n,data_file,script,figure,run_ids,appears_in
+B-1,"Benchmark: published dynamic-scene success of its method (alpha 0.1), range",0.850-0.907,rate,300 per scene,results/benchmark_tvt2025/reanalysis.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-2,Benchmark: static-scene cells at or above 0.98 success,17/28,cells,28,results/benchmark_tvt2025/reanalysis.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-3,Benchmark: printed rates that no count out of n reproduces,2,rates,72,results/benchmark_tvt2025/reanalysis.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-4,"Benchmark, Park: lead over NavRL, Holm-adjusted p (28 comparisons)",0.1885,p,300 vs 300,results/benchmark_tvt2025/comparisons.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-5,"Benchmark, Park: lead over Navdream, Holm-adjusted p (28 comparisons)",0.27001,p,300 vs 300,results/benchmark_tvt2025/comparisons.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-6,Benchmark: scenes where alpha 0.1 and alpha 0.05 are separated at 95 %,0/4,scenes,4,results/benchmark_tvt2025/comparisons.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-7,Benchmark: scenes where the intrinsic-reward gain (alpha 0.1 vs 0) survives Holm,1/4 (Factory),scenes,4,results/benchmark_tvt2025/comparisons.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+B-8,Benchmark: scenes where 'better than humans' survives Holm,"2/4 (Room, Park)",scenes,4,results/benchmark_tvt2025/comparisons.csv,scripts/benchmark_reanalysis.py,,,"README,docs/benchmark/BENCHMARK_TVT2025.md"
+W-1,"v3 worlds committed (4 scenes x 3 tiers, seed 1)",12,worlds,12,config/benchmark_v3/,benchworlds/build.py,,,"README,docs/benchmark/WORLDS_V3.md"
+W-2,"Webots PROTOs used by v3 worlds, verified against R2025a",38,PROTOs,38,benchworlds/assets.py,verified at commit c6793d8,,,docs/benchmark/WORLDS_V3.md
+W-3,v3 worlds (seed 1): A* route length range,7.50-16.31,m,4,config/benchmark_v3/,benchworlds/build.py,,,docs/benchmark/WORLDS_V3.md
+W-4,v3 worlds (seed 1): straight start-goal line blocked,3/4,worlds,4,config/benchmark_v3/,benchworlds/build.py,,,docs/benchmark/WORLDS_V3.md
