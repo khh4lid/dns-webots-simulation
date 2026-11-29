@@ -1,0 +1,490 @@
+{
+ "check": "W8",
+ "compare": [
+  {
+   "beams_compared": 3836,
+   "max_pose_delta_m": 0.0,
+   "max_scan_delta_m": 0.0,
+   "pass": true,
+   "pose_meets_target": true,
+   "pose_pass": true,
+   "poses": 8,
+   "rtf": {
+    "detailed": 6.4969,
+    "plain": 6.5881
+   },
+   "scan_pass": true,
+   "tier": "static",
+   "world": "t"
+  },
+  {
+   "beams_compared": 4056,
+   "max_pose_delta_m": 0.0,
+   "max_scan_delta_m": 0.0,
+   "pass": true,
+   "pose_meets_target": true,
+   "pose_pass": true,
+   "poses": 8,
+   "rtf": {
+    "detailed": 5.7092,
+    "plain": 5.8336
+   },
+   "scan_pass": true,
+   "tier": "static",
+   "world": "factory"
+  }
+ ],
+ "pass": true,
+ "performance": {
+  "pass": true,
+  "tolerance": 0.05,
+  "worst_relative_change": 0.0213
+ },
+ "regression": {
+  "client_lidar_attitude.py": {
+   "byte_identical_rerun": false,
+   "exit": 0,
+   "pass": true,
+   "record": "results/lidar_attitude.json",
+   "record_restored": true,
+   "tail": ""
+  },
+  "client_spinup.py": {
+   "byte_identical_rerun": true,
+   "exit": 0,
+   "pass": true,
+   "record": "results/spinup.json",
+   "record_restored": true,
+   "tail": ""
+  }
+ },
+ "self_scan": {
+  "detailed": {
+   "cases": [
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": -0.45,
+     "returns_below_max": 0,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.45,
+     "returns_below_max": 0,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": -0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": -0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.3056,
+     "pitch_rad": -0.45,
+     "returns_below_max": 250,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": 0.0,
+     "returns_below_max": 235,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 1.8903,
+     "pitch_rad": 0.45,
+     "returns_below_max": 270,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": -0.45,
+     "returns_below_max": 235,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": 0.45,
+     "returns_below_max": 235,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 1.8903,
+     "pitch_rad": -0.45,
+     "returns_below_max": 270,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": 0.0,
+     "returns_below_max": 235,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 1.8896,
+     "pitch_rad": 0.45,
+     "returns_below_max": 270,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    }
+   ],
+   "label": "detailed",
+   "max_range_m": 5.0,
+   "pass": true,
+   "problems": [],
+   "self_hit_threshold_m": 0.3
+  },
+  "plain": {
+   "cases": [
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": -0.45,
+     "returns_below_max": 0,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.45,
+     "returns_below_max": 0,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": -0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": -0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "stabilised",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.45,
+     "returns_below_max": 0,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.3056,
+     "pitch_rad": -0.45,
+     "returns_below_max": 250,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": 0.0,
+     "returns_below_max": 235,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 1.8903,
+     "pitch_rad": 0.45,
+     "returns_below_max": 270,
+     "roll_rad": -0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": -0.45,
+     "returns_below_max": 235,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": null,
+     "pitch_rad": 0.0,
+     "returns_below_max": 0,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": 0.45,
+     "returns_below_max": 235,
+     "roll_rad": 0.0,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 1.8903,
+     "pitch_rad": -0.45,
+     "returns_below_max": 270,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 2.5803,
+     "pitch_rad": 0.0,
+     "returns_below_max": 235,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    },
+    {
+     "beams": 720,
+     "mount": "body-fixed",
+     "nearest_m": null,
+     "nearest_return_m": 1.8896,
+     "pitch_rad": 0.45,
+     "returns_below_max": 270,
+     "roll_rad": 0.45,
+     "self_hits": 0
+    }
+   ],
+   "label": "plain",
+   "max_range_m": 5.0,
+   "pass": true,
+   "problems": [],
+   "self_hit_threshold_m": 0.3
+  }
+ },
+ "static": {
+  "detailed_visual_whitelisted": true,
+  "pass": true,
+  "phase1_worlds_checked": 17,
+  "problems": [],
+  "test_generator_26_of_26": true,
+  "v3_worlds_checked": 12
+ },
+ "what": "the drone's new look is visual only (D-13)"
+}

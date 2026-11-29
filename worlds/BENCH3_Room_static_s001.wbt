@@ -588,4 +588,5 @@ DEF DNS_DRONE DnsQuadcopter {
   lidarMaxRange 5
   lidarResolution 720
   lidarHeight 0.14
+  detailedVisual TRUE
 }

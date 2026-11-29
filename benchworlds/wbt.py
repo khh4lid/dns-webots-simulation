@@ -373,8 +373,14 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
 # the world
 # ---------------------------------------------------------------------------
 def world_text(world, tier: str, manifest: dict,
-               url_form: str = DEFAULT_URL_FORM) -> str:
-    """Complete ``.wbt`` text for one world and tier."""
+               url_form: str = DEFAULT_URL_FORM,
+               detailed_visual: bool = True) -> str:
+    """Complete ``.wbt`` text for one world and tier.
+
+    ``detailed_visual`` only switches the drone's looks (D-13). The W8 suite
+    generates a matching pair of worlds that differ in nothing else, so a
+    difference in a scan or a trajectory can only come from the visual change.
+    """
     w = Writer(url_form)
     d = world.design
     (lx, ly), (hx, hy) = d.low, d.high
@@ -445,7 +451,10 @@ def world_text(world, tier: str, manifest: dict,
                         translation=(sx_w, sy_w, CRUISE_ALTITUDE_M), rotation=rot(0.0),
                         name="DnsDrone", controller="<extern>", supervisor=True,
                         collisionRadius=DRONE_RADIUS_M, lidarMaxRange=LIDAR_RANGE_M,
-                        lidarResolution=720, lidarHeight=LIDAR_MOUNT_M))
+                        lidarResolution=720, lidarHeight=LIDAR_MOUNT_M,
+                        # Visual only; the W8 suite proves the scans and the
+                        # trajectories are identical with it off (D-13).
+                        detailedVisual=detailed_visual))
 
     header = [
         "#VRML_SIM R2025a utf8",

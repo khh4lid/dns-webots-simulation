@@ -224,7 +224,10 @@ LOCAL_PROTOS: dict[str, ProtoInfo] = {
         "../protos/DnsQuadcopter.proto",
         frozenset({"translation", "rotation", "name", "controller", "supervisor",
                    "collisionRadius", "lidarMaxRange", "lidarResolution",
-                   "lidarHeight"})),
+                   "lidarHeight",
+                   # Visual only (D-13). Default FALSE keeps every frozen Phase 1
+                   # world byte-identical; the v3.1 worlds set it TRUE.
+                   "detailedVisual"})),
 }
 
 
