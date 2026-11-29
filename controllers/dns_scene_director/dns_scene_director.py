@@ -91,7 +91,12 @@ def pose_of(entry, t):
         return shuttle_position(motion["a_xy"], motion["b_xy"], motion["v_max_mps"],
                                 motion["a_max_mps2"], motion["dwell_s"],
                                 motion["phase_s"], t)
-    return loop_position(entry["waypoints"], entry["speed"], t)
+    # A coupled body (a roll cage ahead of its pusher) shares the waypoints and
+    # runs a fixed distance further along them.
+    lead = motion.get("lead_m", 0.0) or 0.0
+    speed = entry["speed"]
+    offset = (lead / speed) if speed > 0.0 else 0.0
+    return loop_position(entry["waypoints"], speed, t + offset)
 
 
 def main():

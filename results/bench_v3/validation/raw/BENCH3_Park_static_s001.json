@@ -12,10 +12,10 @@
    "DirectionalLight": 1,
    "DnsQuadcopter": 1,
    "Floor": 1,
-   "MercedesBenzSprinterSimple": 6,
+   "MercedesBenzSprinterSimple": 10,
    "PlasticCrate": 2,
    "Pose": 18,
-   "SolidBox": 10,
+   "SolidBox": 6,
    "TexturedBackground": 1,
    "TexturedBackgroundLight": 1,
    "Viewpoint": 1,
@@ -45,103 +45,103 @@
   "exempt_classes": [
    "pedestrian"
   ],
-  "mean_abs_m": 0.0292,
+  "mean_abs_m": 0.0225,
   "pass": true,
   "people_bias_note": "a person is a 0.30 m cylinder in the collision model; the Webots mesh measures 0.30 m across and 0.12 m front-to-back, so beams hitting a walker carry that known bias",
   "per_class": {
    "pillar": {
-    "beams": 158,
-    "mean_abs_m": 0.0079
+    "beams": 223,
+    "mean_abs_m": 0.0072
    },
    "vehicle": {
-    "beams": 1991,
-    "mean_abs_m": 0.0402
+    "beams": 3303,
+    "mean_abs_m": 0.0288
    },
    "wall": {
-    "beams": 1288,
-    "mean_abs_m": 0.0097
+    "beams": 905,
+    "mean_abs_m": 0.009
    }
   },
   "poses": [
    {
     "beams": 720,
-    "compared": 384,
+    "compared": 479,
     "label": "start",
-    "max_abs_m": 0.2879,
-    "mean_abs_m": 0.0132,
-    "p95_abs_m": 0.0313,
+    "max_abs_m": 0.4957,
+    "mean_abs_m": 0.0155,
+    "p95_abs_m": 0.0401,
     "per_class": {
      "pillar": {
-      "beams": 19,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.1095,
-      "mean_abs_m": 0.002,
-      "p95_abs_m": 0.0029
+      "beams": 11,
+      "edge_beams": 2,
+      "edge_mean_abs_m": 0.1795,
+      "mean_abs_m": 0.0274,
+      "p95_abs_m": 0.0637
      },
      "vehicle": {
-      "beams": 185,
-      "edge_beams": 0,
-      "edge_mean_abs_m": null,
-      "mean_abs_m": 0.0193,
-      "p95_abs_m": 0.0593
+      "beams": 255,
+      "edge_beams": 14,
+      "edge_mean_abs_m": 0.2964,
+      "mean_abs_m": 0.0207,
+      "p95_abs_m": 0.0497
      },
      "wall": {
-      "beams": 180,
-      "edge_beams": 0,
-      "edge_mean_abs_m": null,
-      "mean_abs_m": 0.0082,
-      "p95_abs_m": 0.0188
+      "beams": 213,
+      "edge_beams": 1,
+      "edge_mean_abs_m": 0.0128,
+      "mean_abs_m": 0.0088,
+      "p95_abs_m": 0.0264
      }
     },
     "t_s": 0.05,
     "xy": [
-     12.45,
-     -6.55
+     2.65,
+     -0.65
     ]
    },
    {
     "beams": 720,
-    "compared": 399,
+    "compared": 628,
     "label": "goal",
-    "max_abs_m": 1.2134,
-    "mean_abs_m": 0.0561,
-    "p95_abs_m": 0.2228,
+    "max_abs_m": 0.5176,
+    "mean_abs_m": 0.0274,
+    "p95_abs_m": 0.0873,
     "per_class": {
      "pillar": {
-      "beams": 14,
+      "beams": 15,
       "edge_beams": 1,
-      "edge_mean_abs_m": 0.0137,
-      "mean_abs_m": 0.0197,
-      "p95_abs_m": 0.0529
+      "edge_mean_abs_m": 0.0091,
+      "mean_abs_m": 0.0216,
+      "p95_abs_m": 0.079
      },
      "vehicle": {
-      "beams": 140,
-      "edge_beams": 2,
-      "edge_mean_abs_m": 0.527,
-      "mean_abs_m": 0.1411,
-      "p95_abs_m": 0.284
+      "beams": 442,
+      "edge_beams": 3,
+      "edge_mean_abs_m": 0.3501,
+      "mean_abs_m": 0.0363,
+      "p95_abs_m": 0.1025
      },
      "wall": {
-      "beams": 245,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.0046,
-      "mean_abs_m": 0.0096,
-      "p95_abs_m": 0.0367
+      "beams": 171,
+      "edge_beams": 2,
+      "edge_mean_abs_m": 0.0075,
+      "mean_abs_m": 0.005,
+      "p95_abs_m": 0.0121
      }
     },
     "t_s": 0.08,
     "xy": [
-     1.95,
-     -1.15
+     13.65,
+     7.65
     ]
    },
    {
     "beams": 720,
-    "compared": 498,
+    "compared": 672,
     "label": "pillar",
-    "max_abs_m": 0.2489,
-    "mean_abs_m": 0.022,
-    "p95_abs_m": 0.0824,
+    "max_abs_m": 0.6989,
+    "mean_abs_m": 0.0259,
+    "p95_abs_m": 0.0601,
     "per_class": {
      "pillar": {
       "beams": 45,
@@ -151,11 +151,11 @@
       "p95_abs_m": 0.001
      },
      "vehicle": {
-      "beams": 445,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.2677,
-      "mean_abs_m": 0.0245,
-      "p95_abs_m": 0.0913
+      "beams": 619,
+      "edge_beams": 2,
+      "edge_mean_abs_m": 0.2201,
+      "mean_abs_m": 0.0281,
+      "p95_abs_m": 0.065
      },
      "wall": {
       "beams": 8,
@@ -173,54 +173,54 @@
    },
    {
     "beams": 720,
-    "compared": 618,
+    "compared": 696,
     "label": "vehicle",
-    "max_abs_m": 0.2643,
-    "mean_abs_m": 0.015,
-    "p95_abs_m": 0.0477,
+    "max_abs_m": 0.9853,
+    "mean_abs_m": 0.0358,
+    "p95_abs_m": 0.119,
     "per_class": {
      "pillar": {
-      "beams": 19,
+      "beams": 20,
       "edge_beams": 1,
-      "edge_mean_abs_m": 0.0012,
-      "mean_abs_m": 0.0005,
-      "p95_abs_m": 0.001
+      "edge_mean_abs_m": 0.0015,
+      "mean_abs_m": 0.0006,
+      "p95_abs_m": 0.0013
      },
      "vehicle": {
-      "beams": 489,
+      "beams": 646,
       "edge_beams": 1,
-      "edge_mean_abs_m": 0.3489,
-      "mean_abs_m": 0.0173,
-      "p95_abs_m": 0.056
+      "edge_mean_abs_m": 0.3657,
+      "mean_abs_m": 0.0385,
+      "p95_abs_m": 0.1196
      },
      "wall": {
-      "beams": 110,
+      "beams": 30,
       "edge_beams": 1,
-      "edge_mean_abs_m": 0.0022,
-      "mean_abs_m": 0.0071,
-      "p95_abs_m": 0.019
+      "edge_mean_abs_m": 0.0016,
+      "mean_abs_m": 0.0011,
+      "p95_abs_m": 0.0023
      }
     },
     "t_s": 0.14,
     "xy": [
-     6.054,
-     6.563
+     6.104,
+     6.456
     ]
    },
    {
     "beams": 720,
-    "compared": 435,
+    "compared": 522,
     "label": "open",
-    "max_abs_m": 0.287,
-    "mean_abs_m": 0.032,
-    "p95_abs_m": 0.1932,
+    "max_abs_m": 0.2713,
+    "mean_abs_m": 0.0139,
+    "p95_abs_m": 0.0577,
     "per_class": {
      "vehicle": {
-      "beams": 123,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.0279,
-      "mean_abs_m": 0.0802,
-      "p95_abs_m": 0.2571
+      "beams": 210,
+      "edge_beams": 2,
+      "edge_mean_abs_m": 0.0271,
+      "mean_abs_m": 0.0152,
+      "p95_abs_m": 0.0569
      },
      "wall": {
       "beams": 312,
@@ -238,83 +238,25 @@
    },
    {
     "beams": 720,
-    "compared": 487,
+    "compared": 495,
     "label": "open",
-    "max_abs_m": 0.3726,
-    "mean_abs_m": 0.0109,
-    "p95_abs_m": 0.03,
-    "per_class": {
-     "vehicle": {
-      "beams": 225,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.2835,
-      "mean_abs_m": 0.0128,
-      "p95_abs_m": 0.0222
-     },
-     "wall": {
-      "beams": 262,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.0098,
-      "mean_abs_m": 0.0093,
-      "p95_abs_m": 0.0409
-     }
-    },
-    "t_s": 0.21,
-    "xy": [
-     3.667,
-     -9.0
-    ]
-   },
-   {
-    "beams": 720,
-    "compared": 269,
-    "label": "open",
-    "max_abs_m": 0.1513,
-    "mean_abs_m": 0.0324,
-    "p95_abs_m": 0.0896,
+    "max_abs_m": 0.2,
+    "mean_abs_m": 0.0155,
+    "p95_abs_m": 0.049,
     "per_class": {
      "pillar": {
-      "beams": 27,
-      "edge_beams": 2,
-      "edge_mean_abs_m": 0.0234,
-      "mean_abs_m": 0.0099,
-      "p95_abs_m": 0.0349
+      "beams": 30,
+      "edge_beams": 4,
+      "edge_mean_abs_m": 0.1199,
+      "mean_abs_m": 0.0171,
+      "p95_abs_m": 0.032
      },
      "vehicle": {
-      "beams": 242,
-      "edge_beams": 0,
-      "edge_mean_abs_m": null,
-      "mean_abs_m": 0.0349,
-      "p95_abs_m": 0.0906
-     }
-    },
-    "t_s": 0.24,
-    "xy": [
-     3.667,
-     -4.5
-    ]
-   },
-   {
-    "beams": 720,
-    "compared": 347,
-    "label": "open",
-    "max_abs_m": 0.3852,
-    "mean_abs_m": 0.0523,
-    "p95_abs_m": 0.2601,
-    "per_class": {
-     "pillar": {
-      "beams": 34,
-      "edge_beams": 3,
-      "edge_mean_abs_m": 0.023,
-      "mean_abs_m": 0.0187,
-      "p95_abs_m": 0.0422
-     },
-     "vehicle": {
-      "beams": 142,
-      "edge_beams": 1,
-      "edge_mean_abs_m": 0.1191,
-      "mean_abs_m": 0.114,
-      "p95_abs_m": 0.2999
+      "beams": 294,
+      "edge_beams": 5,
+      "edge_mean_abs_m": 0.1601,
+      "mean_abs_m": 0.0199,
+      "p95_abs_m": 0.0719
      },
      "wall": {
       "beams": 171,
@@ -324,10 +266,68 @@
       "p95_abs_m": 0.018
      }
     },
-    "t_s": 0.27,
+    "t_s": 0.21,
     "xy": [
      3.667,
      -0.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 291,
+    "label": "open",
+    "max_abs_m": 0.3558,
+    "mean_abs_m": 0.0191,
+    "p95_abs_m": 0.0515,
+    "per_class": {
+     "pillar": {
+      "beams": 32,
+      "edge_beams": 3,
+      "edge_mean_abs_m": 0.3394,
+      "mean_abs_m": 0.0015,
+      "p95_abs_m": 0.0024
+     },
+     "vehicle": {
+      "beams": 259,
+      "edge_beams": 10,
+      "edge_mean_abs_m": 0.2169,
+      "mean_abs_m": 0.0212,
+      "p95_abs_m": 0.0536
+     }
+    },
+    "t_s": 0.24,
+    "xy": [
+     6.333,
+     -0.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 648,
+    "label": "open",
+    "max_abs_m": 0.3233,
+    "mean_abs_m": 0.0267,
+    "p95_abs_m": 0.0737,
+    "per_class": {
+     "pillar": {
+      "beams": 70,
+      "edge_beams": 1,
+      "edge_mean_abs_m": 0.0032,
+      "mean_abs_m": 0.0055,
+      "p95_abs_m": 0.0434
+     },
+     "vehicle": {
+      "beams": 578,
+      "edge_beams": 4,
+      "edge_mean_abs_m": 0.5469,
+      "mean_abs_m": 0.0293,
+      "p95_abs_m": 0.0782
+     }
+    },
+    "t_s": 0.27,
+    "xy": [
+     6.333,
+     4.5
     ]
    }
   ],
@@ -337,9 +337,9 @@
  "W4": {
   "note": "measured headless after the asset cache was warm (D-2)",
   "pass": true,
-  "real_time_factor": 5.639,
+  "real_time_factor": 4.995,
   "sim_s": 40.2,
-  "wall_s": 7.13
+  "wall_s": 8.05
  },
  "W5": {
   "criterion": "each mover back on its t=0 trajectory to within one physics step of its own travel; a flat 0.01 m is below what the simulator can express for a 1.5 m/s walker",
@@ -353,12 +353,12 @@
   "worst_offset_m": 0.0
  },
  "manifest": "config/benchmark_v3/BENCH3_Park_static_s001.json",
- "manifest_sha256": "900b1cb5e0e42031b9252fde0773cc4178aec1a239331b5f4dc3fb2969e89ddd",
+ "manifest_sha256": "7294639dde247aac2321bd4343796ec2decc533b1fcff32d4674ae31359abd51",
  "seed": 1,
  "t0": {
   "drone_xy": [
-   12.45,
-   -6.55
+   2.65,
+   -0.65
   ],
   "movers": {},
   "time_s": 0.016

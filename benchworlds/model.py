@@ -158,6 +158,10 @@ class Agent:
     accel: float = 1.0            # shuttle only, m/s^2
     dwell: float = 3.0            # shuttle only, s at each end
     phase: float = 0.0            # shuttle only, s of cycle offset
+    #: Metres ahead of the loop's own phase. A roll cage shares its pusher's
+    #: waypoints and leads by 0.8 m, which is what keeps the pair coupled
+    #: without a second path to keep in step (F5 ``staff_with_cage``).
+    lead: float = 0.0
     look: dict = field(default_factory=dict)
 
     def position(self, t: float) -> np.ndarray:
@@ -165,7 +169,8 @@ class Agent:
             return np.asarray(shuttle_position(
                 self.waypoints[0], self.waypoints[-1], self.speed, self.accel,
                 self.dwell, self.phase, t))
-        return np.asarray(loop_position(self.waypoints, self.speed, t))
+        lead_t = (self.lead / self.speed) if self.speed > 0.0 else 0.0
+        return np.asarray(loop_position(self.waypoints, self.speed, t + lead_t))
 
     def motion_record(self) -> dict:
         """The manifest's description of how this body moves (F4.5)."""
@@ -179,7 +184,7 @@ class Agent:
                     "period_s": _r(shuttle_period(span, self.speed, self.accel,
                                                   self.dwell))}
         return {"type": "loop", "waypoints": [_r(w) for w in self.waypoints],
-                "speed_mps": _r(self.speed),
+                "speed_mps": _r(self.speed), "lead_m": _r(self.lead),
                 "period_s": _r(self.perimeter / self.speed)}
 
     def placed(self, t: float) -> PlacedObstacle:

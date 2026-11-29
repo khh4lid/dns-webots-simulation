@@ -540,7 +540,14 @@ class Park(Design):
                 bay = (0 if sign > 0 else 6) + i
                 if rng.random() > occupancy:
                     continue
-                facing = float(pick(rng, (math.pi / 2, -math.pi / 2)))
+                # Nose-in, always: the van's flat rear doors face the aisle.
+                # Khaled's ruling after W3 put the parked-vehicle class at
+                # 0.053 m. A Sprinter's nose and windscreen slope, so seen from
+                # the aisle they diverge from the 6.6 x 2.0 m box the reference
+                # casts against; the rear is square and agrees with it. This
+                # costs the per-seed "nose-in or reversed in" variation, which
+                # is a deliberate trade of realism for fairness to the LiDAR.
+                facing = sign * math.pi / 2
                 jitter = float(rng.uniform(-0.06, 0.06))
                 shift = 0.0
                 if bay == askew_bay:
@@ -590,9 +597,364 @@ class Park(Design):
         out = []
         for _ in range(8):
             y = float(rng.uniform(-0.6, 0.6))
-            out.append(((3.5, y), (14.5, y), float(pick(rng, (0.0, math.pi)))))
+            # One heading only. The Sprinter mesh agrees with its 6.6 x 2.0 m
+            # box to 0.035 m from some angles and far worse from others, and a
+            # shuttling van presents the same face for the whole episode, so
+            # the heading is pinned rather than drawn. Same reasoning as
+            # parking the stationary vans nose-in.
+            out.append(((3.5, y), (14.5, y), 0.0))
         return out
 
 
+# ---------------------------------------------------------------------------
+# Supermarket
+# ---------------------------------------------------------------------------
+class Supermarket(Design):
+    """Level 5: narrow aisles, slow dense crowds, tall shelves that hide people.
+
+    Not one of the benchmark's scenes. It exists because the benchmark's four
+    are all either open or wide-aisled, and the hardest indoor case for a
+    single-plane LiDAR is a tall, continuous run of shelving: the drone is
+    walled in, sightlines end at the aisle mouth, and the people it must avoid
+    appear from behind the stock with no warning.
+    """
+    key, title, index = "supermarket", "Supermarket", 5
+    paper_scene = "new in v3.1: no benchmark equivalent"
+    low, high = (0.0, -7.0), (20.0, 7.0)
+    wall_height = 3.5
+    background = "empty_office"
+    floor = ("CementTiles", 1.0)
+    perimeter_look = ("Plaster", (0.96, 0.96, 0.94))
+    min_start_goal_m, max_start_goal_m = 7.0, 14.0
+    #: Six shoppers and a staff member pushing a roll cage. The cage is a
+    #: separate body that leads its pusher by 0.8 m on the same loop.
+    dynamic = (AgentSpec("shopper"), AgentSpec("shopper"), AgentSpec("shopper"),
+               AgentSpec("shopper"), AgentSpec("shopper"), AgentSpec("shopper"),
+               AgentSpec("staff_with_cage"), AgentSpec("cage", "cage"))
+    extras = (AgentSpec("overtaking"), AgentSpec("shopper"), AgentSpec("shopper"),
+              AgentSpec("staff_with_cage"), AgentSpec("cage", "cage"))
+
+    SHELF_TOP = 2.0
+    DEPTS = ("FRESH", "BAKERY", "DAIRY", "HOUSEHOLD")
+
+    def layout(self, rng):
+        colliders: list[Collider] = []
+        decor: list[Decor] = []
+        blockers: list[Collider] = []
+
+        # Gondola runs across the hall, with aisles 1.8-2.4 m between them.
+        runs = int(rng.integers(3, 6))
+        depth = float(rng.uniform(1.0, 1.2))
+        y = self.low[1] + 1.6
+        self._aisle_edges = [self.low[1]]
+        n = 0
+        for r in range(runs):
+            aisle = float(rng.uniform(1.8, 2.4))
+            if y + depth > self.high[1] - 1.8:
+                break
+            length = float(np.clip(rng.uniform(3.6, 9.6), 3.6, 16.0))
+            x0 = float(rng.uniform(2.0, 18.0 - length))
+            n += 1
+            colliders.append(Collider(f"shelf_{n:02d}", "shelf", "shelf", "box",
+                                      (x0 + length / 2.0, y + depth / 2.0),
+                                      size_xy=(length, depth),
+                                      top=float(rng.uniform(1.9, 2.1)),
+                                      look={"dept": self.DEPTS[r % len(self.DEPTS)]}))
+            # Endcap display at one end of the run.
+            if rng.random() < 0.7:
+                side = float(pick(rng, (-1.0, 1.0)))
+                ex = x0 - 0.5 if side < 0 else x0 + length + 0.5
+                if 1.0 < ex < 19.0:
+                    cand = Collider(f"endcap_{n}", "endcap", "endcap", "box",
+                                    (ex, y + depth / 2.0), size_xy=(0.8, depth),
+                                    top=float(rng.uniform(1.3, 1.6)))
+                    if try_place(self, colliders, cand, 0.9, 0.9):
+                        colliders.append(cand)
+            # Department sign over the aisle, overhead decor only.
+            decor.append(Decor(f"dept_sign_{n}", "overhead_box",
+                               (x0 + length / 2.0, y + depth + 0.4),
+                               top=2.9, bottom=2.3,
+                               look={"size": (min(length, 4.0), 0.1),
+                                     "colour": (0.1, 0.45, 0.75),
+                                     "emissive": (0.05, 0.2, 0.35)}))
+            self._aisle_edges.append(y + depth)
+            y += depth + aisle
+        self._aisle_edges.append(self.high[1])
+
+        # A wall of upright fridges down one short side. Opaque doors only: a
+        # glass front is invisible to the scan, which is why the band rule bans
+        # it in reach.
+        if rng.random() < 0.85:
+            fx = float(pick(rng, (1.1, 18.9)))
+            count = int(rng.integers(3, 6))
+            fy0 = float(rng.uniform(self.low[1] + 1.2, self.high[1] - 1.2 - count * 1.0))
+            for k in range(count):
+                cand = Collider(f"fridge_{k + 1}", "furniture", "fridge", "box",
+                                (fx, fy0 + k * 0.95), size_xy=(0.87, 0.9), top=1.9)
+                if try_place(self, colliders, cand, 0.0 if k else 0.9, 0.3):
+                    colliders.append(cand)
+
+        # Self-checkout kiosks near the entrance end, and promo stands.
+        for i in range(int(rng.integers(2, 5))):
+            for _ in range(60):
+                cand = Collider(f"checkout_{i + 1}", "kiosk", "kiosk", "box",
+                                (float(rng.uniform(1.2, 3.4)),
+                                 float(rng.uniform(self.low[1] + 1.0, self.high[1] - 1.0))),
+                                size_xy=(0.7, 1.1), top=1.5)
+                if try_place(self, colliders, cand, 0.95, 0.9):
+                    colliders.append(cand)
+                    break
+        for i in range(int(rng.integers(1, 4))):
+            for _ in range(60):
+                cand = Collider(f"promo_{i + 1}", "promo", "promo", "box",
+                                (float(rng.uniform(2.0, 18.0)),
+                                 float(rng.uniform(self.low[1] + 1.0, self.high[1] - 1.0))),
+                                size_xy=(0.8, 0.8), top=float(rng.uniform(1.3, 1.7)))
+                if try_place(self, colliders, cand, 1.0, 0.9):
+                    colliders.append(cand)
+                    break
+
+        # Produce bins: floor clutter, below the airframe.
+        for i in range(int(rng.integers(2, 6))):
+            for _ in range(80):
+                xy = (float(rng.uniform(1.5, 18.5)),
+                      float(rng.uniform(self.low[1] + 0.8, self.high[1] - 0.8)))
+                block = Collider(f"produce_{i + 1}", "decor", "", "box", xy,
+                                 size_xy=(1.1, 0.8), top=0.62)
+                if try_place(self, colliders + blockers, block, 0.7, 0.4):
+                    decor.append(Decor(block.id, "low_box", xy, top=0.62,
+                                       look={"size": (1.1, 0.8, 0.62),
+                                             "colour": pick(rng, ((0.75, 0.55, 0.25),
+                                                                  (0.3, 0.5, 0.3),
+                                                                  (0.6, 0.3, 0.3)))}))
+                    blockers.append(block)
+                    break
+
+        # Open ceiling grid with light panels: overhead only.
+        for i, cx in enumerate(np.linspace(3.0, 17.0, 5)):
+            decor.append(Decor(f"light_panel_{i + 1}", "overhead_box", (float(cx), 0.0),
+                               top=3.3, bottom=3.1,
+                               look={"size": (1.4, 12.0), "colour": (1.0, 1.0, 0.96),
+                                     "emissive": (0.8, 0.8, 0.76), "roughness": 0.3}))
+        return colliders, decor, blockers
+
+    def zone(self, xy) -> str:
+        """Which aisle a point is in, counted from the low-y side."""
+        edges = getattr(self, "_aisle_edges", None) or [self.low[1], self.high[1]]
+        for k in range(len(edges) - 1):
+            if edges[k] <= xy[1] <= edges[k + 1]:
+                return f"aisle_{k}"
+        return "aisle_edge"
+
+    def zones_ok(self, start, goal) -> bool:
+        # Different aisles, so a pair always crosses at least one shelf run.
+        return self.zone(start) != self.zone(goal)
+
+    def lane_candidates(self, rng, colliders):
+        shelves = [c for c in colliders if c.kind == "shelf"]
+        lanes = []
+        for c in shelves:
+            for side in (-1.0, 1.0):
+                y = c.xy[1] + side * (c.size_xy[1] / 2.0 + 0.9)
+                if self.low[1] + 0.8 < y < self.high[1] - 0.8:
+                    lanes.append(((2.0, y), (18.0, y), 0.0))
+        return lanes
+
+
+# ---------------------------------------------------------------------------
+# Street
+# ---------------------------------------------------------------------------
+class Street(Design):
+    """Level 6: outdoors, a service street with vehicles, groups, long routes.
+
+    The largest arena, the fastest movers and the only world where the drone
+    has to cross a carriageway. The boundary is still closed and opaque at the
+    scan plane: ground-floor glass is replaced by a solid plinth, because a
+    window the LiDAR cannot see is exactly the unfairness the band rule exists
+    to prevent.
+    """
+    key, title, index = "street", "Street", 6
+    paper_scene = "new in v3.1: no benchmark equivalent"
+    low, high = (0.0, -9.0), (24.0, 9.0)
+    wall_height = 3.2
+    background = "noon_cloudy_empty"
+    floor = ("CementTiles", 2.0)
+    perimeter_look = ("RedBricks", None)
+    min_start_goal_m, max_start_goal_m = 9.0, 15.0
+    #: Eight walkers, two of them in groups, plus a shuttling delivery van.
+    dynamic = (AgentSpec("street_walker"), AgentSpec("street_walker"),
+               AgentSpec("street_walker"), AgentSpec("street_walker"),
+               AgentSpec("group"), AgentSpec("group"), AgentSpec("group"),
+               AgentSpec("group"), AgentSpec("road_vehicle", "van"))
+    extras = (AgentSpec("overtaking"), AgentSpec("scooter", "scooter"),
+              AgentSpec("road_vehicle", "bus"))
+
+    #: Outdoor skies, all verified against TexturedBackground.proto at R2025a.
+    SKIES = ("noon_cloudy_empty", "noon_sunny_empty", "noon_cloudy_countryside",
+             "morning_cloudy_empty", "noon_park_empty")
+    ROAD_HALF = 3.5          # a two-lane service street, 7 m overall
+
+    def layout(self, rng):
+        colliders: list[Collider] = []
+        decor: list[Decor] = []
+        blockers: list[Collider] = []
+        self._road_y = float(rng.uniform(-1.5, 1.5))
+        road_low, road_high = self._road_y - self.ROAD_HALF, self._road_y + self.ROAD_HALF
+
+        # Carriageway, kerbs and a zebra crossing: all floor-level decor.
+        decor.append(Decor("carriageway", "low_box", (12.0, self._road_y), top=0.02,
+                           look={"size": (24.0, 2 * self.ROAD_HALF, 0.02),
+                                 "colour": (0.22, 0.22, 0.24), "roughness": 0.9}))
+        for side, edge in (("low", road_low), ("high", road_high)):
+            decor.append(Decor(f"kerb_{side}", "low_box", (12.0, edge), top=0.14,
+                               look={"size": (24.0, 0.3, 0.14),
+                                     "colour": (0.78, 0.78, 0.75)}))
+        crossing_x = float(rng.uniform(6.0, 18.0))
+        self._crossing_x = crossing_x
+        for k in range(7):
+            decor.append(Decor(f"zebra_{k + 1}", "low_box",
+                               (crossing_x - 1.2 + k * 0.4, self._road_y), top=0.025,
+                               look={"size": (0.22, 2 * self.ROAD_HALF - 0.2, 0.025),
+                                     "colour": (0.95, 0.95, 0.93)}))
+
+        def off_road(xy, margin=0.6) -> bool:
+            return not (road_low - margin < xy[1] < road_high + margin)
+
+        def place(make, tries=120, gap=1.0, wall=0.8):
+            for _ in range(tries):
+                cand = make()
+                if off_road(cand.xy) and try_place(self, colliders, cand, gap, wall):
+                    colliders.append(cand)
+                    return cand
+            return None
+
+        def anywhere(margin=1.2):
+            return (float(rng.uniform(self.low[0] + margin, self.high[0] - margin)),
+                    float(rng.uniform(self.low[1] + margin, self.high[1] - margin)))
+
+        # Kiosks.
+        for i in range(int(rng.integers(2, 5))):
+            place(lambda i=i: Collider(f"kiosk_{i + 1}", "kiosk", "kiosk", "box",
+                                       anywhere(), size_xy=(2.4, 2.0),
+                                       yaw=float(rng.uniform(-0.2, 0.2)),
+                                       top=float(rng.uniform(2.4, 2.9))))
+        # Trees: trunk at least 0.25 m across so the scan sees it (D-16), crown
+        # starting above 2.0 m so it is overhead decor.
+        for i in range(int(rng.integers(3, 7))):
+            place(lambda i=i: Collider(f"tree_{i + 1}", "tree", "tree", "cylinder",
+                                       anywhere(), radius=float(rng.uniform(0.14, 0.19)),
+                                       top=2.3), gap=1.1)
+        # Advertising columns.
+        for i in range(int(rng.integers(1, 4))):
+            place(lambda i=i: Collider(f"ad_column_{i + 1}", "ad_column", "ad_column",
+                                       "cylinder", anywhere(),
+                                       radius=float(rng.uniform(0.45, 0.6)),
+                                       top=float(rng.uniform(2.4, 2.8))))
+        # Street lights: thin but above the 0.10 m rule.
+        for i in range(int(rng.integers(2, 5))):
+            place(lambda i=i: Collider(f"street_light_{i + 1}", "pole", "pole",
+                                       "cylinder", anywhere(), radius=0.07, top=4.2),
+                  gap=1.0)
+        # A fountain: a low basin with a column the scan can see.
+        if rng.random() < 0.7:
+            made = place(lambda: Collider("fountain", "fountain", "fountain", "cylinder",
+                                          anywhere(2.5), radius=0.35, top=1.8), gap=1.6)
+            if made is not None:
+                decor.append(Decor("fountain_basin", "low_box", made.xy, top=0.55,
+                                   look={"size": (2.6, 2.6, 0.55),
+                                         "colour": (0.74, 0.73, 0.7)}))
+                blockers.append(Collider("fountain_basin", "decor", "", "box", made.xy,
+                                         size_xy=(2.6, 2.6), top=0.55))
+        # A parked food truck at the kerb, clear of the crossing.
+        if rng.random() < 0.8:
+            side = float(pick(rng, (-1.0, 1.0)))
+            ty = self._road_y + side * (self.ROAD_HALF + 1.3)
+            tx = float(rng.uniform(3.0, 21.0))
+            if abs(tx - crossing_x) > 4.0:
+                cand = Collider("food_truck", "truck", "truck", "box", (tx, ty),
+                                size_xy=(6.2, 2.2), top=2.8,
+                                look={"colour": pick(rng, VAN_COLOURS)})
+                if try_place(self, colliders, cand, 1.0, 0.3):
+                    colliders.append(cand)
+
+        # Floor dressing: planters and backless benches, all at or below 0.70 m.
+        for i in range(int(rng.integers(3, 7))):
+            for _ in range(80):
+                xy = anywhere(1.0)
+                block = Collider(f"planter_{i + 1}", "decor", "", "box", xy,
+                                 size_xy=(1.0, 1.0), top=0.6)
+                if off_road(xy, 0.4) and try_place(self, colliders + blockers, block, 0.7, 0.4):
+                    decor.append(Decor(block.id, "low_box", xy, top=0.6,
+                                       look={"size": (1.0, 1.0, 0.6),
+                                             "colour": (0.5, 0.42, 0.36)}))
+                    blockers.append(block)
+                    break
+        for i in range(int(rng.integers(2, 5))):
+            for _ in range(80):
+                xy = anywhere(1.0)
+                yaw = float(pick(rng, (0.0, math.pi / 2)))
+                block = Collider(f"bench_{i + 1}", "decor", "", "box", xy,
+                                 size_xy=(1.8, 0.45), yaw=yaw, top=0.47)
+                if off_road(xy, 0.4) and try_place(self, colliders + blockers, block, 0.7, 0.4):
+                    decor.append(Decor(block.id, "low_box", xy, yaw=yaw, top=0.47,
+                                       look={"size": (1.8, 0.45, 0.47),
+                                             "colour": (0.45, 0.33, 0.22)}))
+                    blockers.append(block)
+                    break
+        return colliders, decor, blockers
+
+    def zone(self, xy) -> str:
+        road_y = getattr(self, "_road_y", 0.0)
+        if abs(xy[1] - road_y) <= self.ROAD_HALF:
+            return "carriageway"
+        return "plaza_low" if xy[1] < road_y else "plaza_high"
+
+    def zones_ok(self, start, goal) -> bool:
+        a, b = self.zone(start), self.zone(goal)
+        # Neither end sits in the road, and at least 30 % of pairs must cross
+        # it. Requiring opposite sides here makes the crossing quota 100 % by
+        # construction, which satisfies the rule and is simpler to verify.
+        return a != b and "carriageway" not in (a, b)
+
+    def lane_candidates(self, rng, colliders):
+        road_y = getattr(self, "_road_y", 0.0)
+        lanes = []
+        for side in (-1.0, 1.0):
+            y = road_y + side * self.ROAD_HALF / 2.0
+            lanes.append(((2.0, y), (22.0, y), 0.0))
+        return lanes
+
+
+#: The worlds that generate, validate and ship. Supermarket and Street are
+#: **not** here yet -- see IN_PROGRESS below.
 DESIGNS: dict[str, Design] = {d.key: d for d in (Factory(), Room(), TScene(), Park())}
+
+#: Designed and drawn, but not yet generating a complete world, so deliberately
+#: not registered: `python -m benchworlds` cannot select them and no test or
+#: check pretends they pass.
+#:
+#: What is finished: both layouts, their zone rules, every drawing they need
+#: (gondola runs stocked flush at the band, kiosks, trees with LiDAR-visible
+#: trunks, poles, advertising columns, the fountain, the food truck, the bus and
+#: the scooter rider, all drawn as our own Solids so they can pass W3), and the
+#: new mover behaviours.
+#:
+#: What is left: mover placement. Supermarket cannot seat the staff walker that
+#: pushes a roll cage, and Street cannot seat the from-behind walker once its
+#: eight pedestrians, two groups and van are down. Both are search-feasibility
+#: problems in `benchworlds.build`, not geometry problems:
+#:
+#:   * the cage is 0.72 x 0.82 m and shares its pusher's waypoints, so the
+#:     pusher's loop has to be routed for the cage (CAGE_ROUTE_M) **and** be a
+#:     genuine circuit -- on an out-and-back path a body 0.8 m "ahead" ends up
+#:     0.8 m back down the same aisle after the turn, measured as a 0.30 m
+#:     overlap with the person pushing it;
+#:   * Street's arena is the largest but its free floor is cut by a 7 m
+#:     carriageway that movers may not stand on, so by the tenth agent the
+#:     from-behind walker has nowhere left behind the start.
+#:
+#: Both need the placement order and the retry budget reworked rather than more
+#: geometry. Keeping them out of DESIGNS means the four shipping worlds stay
+#: green while this is finished.
+IN_PROGRESS: dict[str, Design] = {d.key: d for d in (Supermarket(), Street())}
 TIERS = ("static", "dynamic", "hard")

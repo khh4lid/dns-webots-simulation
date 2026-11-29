@@ -46,6 +46,9 @@ ORIGIN = {
     "storage": "Webots mesh (pallet/box/barrel stacks)",
     "vehicle": "Webots MercedesBenzSprinterSimple mesh, parked",
     "van": "the same Sprinter mesh, moving (scene director)",
+    "bus": "box we draw, moving (scene director)",
+    "cage": "box we draw, moving (roll cage)",
+    "scooter": "box we draw, moving (scooter and rider)",
     "cart": "Webots PlatformCart mesh plus load, moving",
     "pedestrian": "Webots Pedestrian mesh (a human, not a cylinder)",
 }

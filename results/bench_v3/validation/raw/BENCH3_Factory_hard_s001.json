@@ -495,9 +495,9 @@
  "W4": {
   "note": "measured headless after the asset cache was warm (D-2)",
   "pass": true,
-  "real_time_factor": 2.339,
+  "real_time_factor": 2.388,
   "sim_s": 40.2,
-  "wall_s": 17.19
+  "wall_s": 16.83
  },
  "W5": {
   "criterion": "each mover back on its t=0 trajectory to within one physics step of its own travel; a flat 0.01 m is below what the simulator can express for a 1.5 m/s walker",
@@ -523,7 +523,7 @@
   "worst_offset_m": 0.0128
  },
  "manifest": "config/benchmark_v3/BENCH3_Factory_hard_s001.json",
- "manifest_sha256": "914f765ccd7337df65812c6b3b892b8847f517d0163de433cde8437608a2ccc9",
+ "manifest_sha256": "8159fb146cbb6a04e024393d1bf039d0f83200b360abb94f714279e8247896dd",
  "seed": 1,
  "t0": {
   "drone_xy": [
