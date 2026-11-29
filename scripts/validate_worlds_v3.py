@@ -68,10 +68,12 @@ def run_client(client: str, world: Path, timeout: float, boot_wait: float,
                *client_args: str) -> tuple[int, str]:
     if WEBOTS_LOG.is_file():
         WEBOTS_LOG.unlink()
+    # The "--" matters: without it argparse in with_webots.py tries to claim
+    # the client's own --manifest/--out flags as its options and exits 2.
     command = [sys.executable, str(PROJECT_ROOT / "scripts" / "with_webots.py"),
                "--world", str(world), "--timeout", str(timeout),
                "--boot-wait", str(boot_wait),
-               str(PROJECT_ROOT / "tests" / client), *client_args]
+               str(PROJECT_ROOT / "tests" / client), "--", *client_args]
     completed = subprocess.run(command, cwd=str(PROJECT_ROOT),
                                capture_output=True, text=True)
     return completed.returncode, completed.stdout + completed.stderr
