@@ -1,0 +1,122 @@
+{
+ "assets": [
+  {
+   "asset": "pedestrian",
+   "proto": "Pedestrian",
+   "window_m": 1.0,
+   "expected": {
+    "shape": "cylinder",
+    "radius_m": 0.3
+   },
+   "xy": [
+    6.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "van",
+   "proto": "MercedesBenzSprinterSimple",
+   "window_m": 4.5,
+   "expected": {
+    "shape": "box",
+    "half_x_m": 3.3,
+    "half_y_m": 1.0
+   },
+   "xy": [
+    15.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cart_loaded",
+   "proto": "PlatformCart",
+   "window_m": 1.2,
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.45,
+    "half_y_m": 0.25
+   },
+   "xy": [
+    24.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "pallet_stack",
+   "proto": "WoodenPalletStack",
+   "window_m": 1.4,
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.6,
+    "half_y_m": 0.4
+   },
+   "xy": [
+    33.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "box_stack",
+   "proto": "CardboardBox",
+   "window_m": 1.0,
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.3,
+    "half_y_m": 0.3
+   },
+   "xy": [
+    42.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "drum_stack",
+   "proto": "OilBarrel",
+   "window_m": 1.0,
+   "expected": {
+    "shape": "cylinder",
+    "radius_m": 0.305
+   },
+   "xy": [
+    51.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "door_closed",
+   "proto": "Door",
+   "window_m": 1.4,
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.5,
+    "half_y_m": 0.06
+   },
+   "xy": [
+    60.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "proto": "Fridge",
+   "window_m": 1.2,
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.35,
+    "half_y_m": 0.35
+   },
+   "xy": [
+    69.0,
+    0.0
+   ],
+   "yaw_rad": 0.0
+  }
+ ]
+}

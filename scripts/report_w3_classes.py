@@ -35,8 +35,9 @@ ORIGIN = {
     "door": "Webots Door mesh (leaf plus frame)",
     "furniture": "Webots mesh (Fridge) or box we draw",
     "storage": "Webots mesh (pallet/box/barrel stacks)",
-    "vehicle": "Webots MercedesBenzSprinterSimple mesh",
-    "cart": "Webots PlatformCart mesh plus load",
+    "vehicle": "Webots MercedesBenzSprinterSimple mesh, parked",
+    "van": "the same Sprinter mesh, moving (scene director)",
+    "cart": "Webots PlatformCart mesh plus load, moving",
     "pedestrian": "Webots Pedestrian mesh (a human, not a cylinder)",
 }
 
