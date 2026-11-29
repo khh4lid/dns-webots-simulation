@@ -20,7 +20,7 @@
 > [!NOTE]
 > **Where we are (30 Nov 2026).**
 > - **Phase 1 (v2) is complete and frozen.** It is a verified 10 × 6 m warehouse world with one moving cart, six test layouts and 540 logged episodes; [results below](#phase-1-results-v2-frozen).
-> - **Phase 2 (benchmark):** four worlds matched to the benchmark's scenes **now run in Webots**, with 10 start/goal pairs per seed, walking people and a van that drives, stops and reverses ([see them below](#the-worlds-in-webots-v31-preview)). Five of the six Webots checks pass in all four worlds; the LiDAR-accuracy check passes in the Car Park and is being fixed for three object types in the others. Two more worlds (Supermarket, Street) are next.
+> - **Phase 2 (benchmark):** four worlds matched to the benchmark's scenes **now run in Webots**, with 10 start/goal pairs per seed, walking people and a van that drives, stops and reverses ([see them below](#the-worlds-in-webots-v31-preview)). All six Webots checks run so far pass in all four worlds, including the LiDAR-accuracy check (every object type within 0.05 m). Two more worlds (Supermarket, Street) are drawn; their walkers and vehicles are being placed.
 
 **On this page:** [Objectives](#objectives) · [The benchmark and its gaps](#the-benchmark-and-its-gaps) · [The worlds in Webots](#the-worlds-in-webots-v31-preview) · [How it works](#how-it-works) · [Team](#team-and-work-packages) · [Plan](#plan-and-decision-gates) · [Phase 1 results](#phase-1-results-v2-frozen) · [Quick start](#quick-start) · [Repository map](#repository-map) · [Archive](#archive-and-history)
 
@@ -132,14 +132,14 @@ Four worlds matched to the benchmark's scenes, **rendered in Webots R2025a** (se
 
 | World | Loads complete (W1) | Movers follow their paths (W2) | LiDAR matches the geometry (W3) | Real-time speed (W4) | Reset (W5) | Flown start → goal (W7) |
 |---|---|---|---|---|---|---|
-| Open Hall | ✓ | ✓ | being fixed | ✓ | ✓ | ✓ |
-| Factory | ✓ | ✓ | being fixed | ✓ | ✓ | ✓ |
-| Office | ✓ | ✓ | being fixed | ✓ | ✓ | ✓ |
+| Open Hall | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Factory | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Office | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Car Park | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-W3 is still open for three Webots meshes: pallet stacks, doors and fridges, whose shape at the LiDAR's height differs from their collision box. They will be redrawn as our own solids. People are a 0.30 m cylinder by design, the usual human radius in crowd-navigation work; their difference is reported, not counted as a failure. Details: [validation summary](results/bench_v3/validation/SUMMARY.md) · [W3 by object type](results/bench_v3/validation/W3_BY_CLASS.md). W6 (media) comes with the full media set.
+W3 compares every LiDAR beam with an exact ray cast of the collision shapes: every object type is within 0.05 m (the worst is the parked vans, 0.029 m). Pallet stacks, doors, fridges and the cart are drawn as our own solids so their shape at the LiDAR's height matches their collision box, and vans park nose-in so their flat rear doors face the aisle. People are a 0.30 m cylinder by design, the usual human radius in crowd-navigation work; their difference is reported, not counted as a failure. Details: [validation summary](results/bench_v3/validation/SUMMARY.md) · [W3 by object type](results/bench_v3/validation/W3_BY_CLASS.md). W6 (media) comes with the full media set.
 
-**Coming next:** two more worlds (Supermarket, Street), the visual upgrade of all six, real flights (the PPO and the A* test tool), and the full README.
+**Coming next:** the Supermarket and Street worlds (drawn; their walkers and vehicles are being placed), the visual upgrade of all six, real flights (the PPO and the A* test tool), and the full README.
 
 **[Full gallery: every screenshot and GIF of every world →](docs/worlds/GALLERY_V3_PREVIEW.md)**
 
@@ -148,7 +148,7 @@ W3 is still open for three Webots meshes: pallet stacks, doors and fridges, whos
 | **Open Hall** 16 × 12 m | T: open floor of cylinders and wall panels | every column and panel | 4 walkers → + walker from behind + cart |
 | **Factory** 16 × 12 m | Factory: steel racks with boxes | rack rows and gaps, pallet/box/drum stacks, columns | 3 walkers → + walker from behind + loaded cart |
 | **Office** 12 × 9 m | Room: rooms joined by doors and windows | which doors are closed, windows, furniture | 2 walkers → + walker from behind + a third walker |
-| **Car Park** 18 × 20 m | Park: walkers stepping out from behind vehicles | which bays hold vans, their colour and direction | 3 walkers → + walker from behind + van driving and reversing |
+| **Car Park** 18 × 20 m | Park: walkers stepping out from behind vehicles | which bays hold vans (parked nose-in) and their colour | 3 walkers → + walker from behind + van driving and reversing |
 
 - **Every seed** gives a new layout and 10 start/goal pairs, and new paths, speeds and clothes for the walkers. The empty, with-people and rush-hour versions of a seed share one layout and the same pairs. Seeds are frozen: training 1000–1999, validation 2000–2049, test 3000–3029 ([`seeds.json`](config/benchmark_v3/seeds.json)).
 - **Every task fits the time limit:** each planned route is at most 18 m (the longest in the committed worlds is 15.08 m), so it can be flown in 150 steps at half the drone's top speed.
