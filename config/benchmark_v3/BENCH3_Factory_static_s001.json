@@ -229,7 +229,7 @@
  ],
  "schema": "dns-bench-world-v3-preview",
  "seed": 1,
- "sha256": "b97001ce424ef1dc82006821065348f151a6ecfc14d1e6192e5602ed61804a3d",
+ "sha256": "b69547c557dc029934476c1acda3e18189adb363f09d72f0ac0723143404c70c",
  "start_xy": [
   2.85,
   5.15
@@ -424,7 +424,10 @@
  "tier": "static",
  "title": "Factory",
  "webots": {
+  "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
+  "asset_url_form": "raw",
   "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "first_open_needs_internet": true,
   "release": "R2025a",
   "world_file": "worlds/BENCH3_Factory_static_s001.wbt"
  },

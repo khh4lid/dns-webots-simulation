@@ -25,7 +25,8 @@ import numpy as np
 from dns.feasibility import Grid, astar, path_length
 
 from . import SCHEMA, wbt
-from .assets import WEBOTS_COMMIT, WEBOTS_RELEASE, verify_against_source
+from .assets import (DEFAULT_URL_FORM, RAW_BASE, URL_FORMS, WEBOTS_COMMIT, WEBOTS_RELEASE,
+                     tag_source_dir, verify_against_source)
 from .designs import (DESIGNS, PANTS, SHIRTS, SHOES, SKIN, TIERS, VAN_COLOURS, Design,
                       footprint_gap, pick, wall_gap)
 from .model import (BENCHMARK_GOAL_TOLERANCE_M, CHECK_WINDOW_S, COLLIDER_MIN_TOP_M,
@@ -655,7 +656,8 @@ def stem(world: World, tier: str) -> str:
     return f"BENCH3_{world.design.title}_{tier}_s{world.seed:03d}"
 
 
-def manifest(world: World, tier: str, facts: dict) -> dict:
+def manifest(world: World, tier: str, facts: dict,
+             url_form: str = DEFAULT_URL_FORM) -> dict:
     d = world.design
     name = stem(world, tier)
     body = {
@@ -667,7 +669,9 @@ def manifest(world: World, tier: str, facts: dict) -> dict:
         "benchmark_scene": d.paper_scene,
         "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
         "webots": {"release": WEBOTS_RELEASE, "assets_verified_against_commit": WEBOTS_COMMIT,
-                   "world_file": f"worlds/{name}.wbt"},
+                   "world_file": f"worlds/{name}.wbt", "asset_url_form": url_form,
+                   "asset_url_base": RAW_BASE if url_form == "raw" else "webots://",
+                   "first_open_needs_internet": url_form == "raw"},
         "arena": {"low_xy": list(d.low), "high_xy": list(d.high), "wall_height_m": d.wall_height},
         "drone": {"collision_radius_m": DRONE_RADIUS_M, "altitude_m": CRUISE_ALTITUDE_M,
                   "scan_plane_m": SCAN_PLANE_M, "lidar_range_m": LIDAR_RANGE_M, "fixed_yaw_rad": 0.0},
@@ -695,17 +699,18 @@ def manifest(world: World, tier: str, facts: dict) -> dict:
 
 
 def write(world: World, tier: str, facts: dict | None = None,
-          world_dir: Path = WORLD_DIR, manifest_dir: Path = MANIFEST_DIR) -> tuple[Path, Path]:
+          world_dir: Path = WORLD_DIR, manifest_dir: Path = MANIFEST_DIR,
+          url_form: str = DEFAULT_URL_FORM) -> tuple[Path, Path]:
     facts = facts or audit(world)
     if facts["problems"]:
         raise ValueError(f"{stem(world, tier)}: " + "; ".join(facts["problems"]))
-    m = manifest(world, tier, facts)
+    m = manifest(world, tier, facts, url_form)
     world_dir.mkdir(parents=True, exist_ok=True)
     manifest_dir.mkdir(parents=True, exist_ok=True)
     wpath = world_dir / f"{stem(world, tier)}.wbt"
     mpath = manifest_dir / f"{stem(world, tier)}.json"
     mpath.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n", encoding="utf8")
-    wpath.write_text(wbt.world_text(world, tier, m), encoding="utf8", newline="\n")
+    wpath.write_text(wbt.world_text(world, tier, m, url_form), encoding="utf8", newline="\n")
     return wpath, mpath
 
 
@@ -720,10 +725,24 @@ def main(argv=None) -> int:
     parser.add_argument("--maps", action="store_true", help="also draw the top-down maps")
     parser.add_argument("--verify-assets", metavar="WEBOTS_SRC",
                         help="check the asset table against a Webots source checkout")
+    parser.add_argument("--verify-assets-tag", action="store_true",
+                        help=f"check the table against the {WEBOTS_RELEASE} tag checkout "
+                             "made by scripts/fetch_webots_protos.py")
+    parser.add_argument("--url-form", choices=URL_FORMS, default=DEFAULT_URL_FORM,
+                        help="how EXTERNPROTO names Webots assets: 'raw' absolute URLs "
+                             "(works on a plain installation), or 'webots' webots:// paths "
+                             "(needs a Webots source checkout)")
     args = parser.parse_args(argv)
-    if args.verify_assets:
-        problems = verify_against_source(args.verify_assets)
-        print("\n".join(problems) or "asset table matches the Webots source")
+    source = args.verify_assets
+    if args.verify_assets_tag:
+        source = tag_source_dir()
+        if not Path(source).is_dir():
+            print(f"{source} is missing. Run: python scripts/fetch_webots_protos.py")
+            return 1
+    if source:
+        problems = verify_against_source(source)
+        print("\n".join(problems)
+              or f"asset table matches the Webots source at {source}")
         return 1 if problems else 0
     jobs = []
     if args.all:
@@ -737,7 +756,7 @@ def main(argv=None) -> int:
         facts = audit(world)
         tiers = TIERS if (args.all or not args.tier) else (args.tier,)
         for tier in tiers:
-            wpath, mpath = write(world, tier, facts)
+            wpath, mpath = write(world, tier, facts, url_form=args.url_form)
             print(f"{wpath.relative_to(PROJECT_ROOT)}  "
                   f"(route {facts['astar_length_m']} m, {len(world.agents_for(tier))} agents)")
     if args.maps:

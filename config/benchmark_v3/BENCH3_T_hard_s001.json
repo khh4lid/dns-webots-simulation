@@ -300,7 +300,7 @@
  ],
  "schema": "dns-bench-world-v3-preview",
  "seed": 1,
- "sha256": "fcddf5895ad59bc53fd2f32a49e6527faf2c2c7c91594e47511f6ac4f7bbf3fe",
+ "sha256": "98e2971dd92ad5563c9c575351e6515f96ccc2b71796ba6c076d95b2648beb99",
  "start_xy": [
   0.85,
   1.35
@@ -535,7 +535,10 @@
  "tier": "hard",
  "title": "T",
  "webots": {
+  "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
+  "asset_url_form": "raw",
   "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "first_open_needs_internet": true,
   "release": "R2025a",
   "world_file": "worlds/BENCH3_T_hard_s001.wbt"
  },

@@ -28,6 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from benchworlds import assets, build, model, wbt                 # noqa: E402
+from benchworlds.census import census                             # noqa: E402
 from benchworlds.designs import DESIGNS, TIERS                    # noqa: E402
 from dns.scenario import Scenario                                 # noqa: E402
 
@@ -91,14 +92,75 @@ def _():
         assert info.fields, name
 
 
-@test("asset table matches the Webots R2025a source (set WEBOTS_SRC to run)")
+@test("asset table matches the Webots R2025a source")
 def _():
     # Breaks: a field name Webots does not declare, so the world loads with errors.
-    root = os.environ.get("WEBOTS_SRC")
-    if not root:
+    # An installed Webots carries no PROTO files, so the tag checkout made by
+    # scripts/fetch_webots_protos.py is the default source here (D-3).
+    root = os.environ.get("WEBOTS_SRC") or assets.tag_source_dir()
+    if not Path(root).is_dir():
         return "skip"
     problems = assets.verify_against_source(root)
     assert not problems, problems
+
+
+@test("every world names its PROTOs by absolute R2025a URL, not webots:// (D-1)")
+def _():
+    # Breaks: the exact failure that made the first 12 worlds load without walls
+    # or floor. An installed Webots has no PROTO files, so webots:// resolves to
+    # nothing and Webots drops the node *without logging anything*.
+    assert assets.DEFAULT_URL_FORM == "raw", assets.DEFAULT_URL_FORM
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            urls = census(wbt_path(world, tier)).externprotos
+            assert urls, (key, tier)
+            for url in urls:
+                if url.startswith(".."):
+                    continue                      # the project's own airframe
+                assert url.startswith(assets.RAW_BASE), (key, tier, url)
+                name = url.rsplit("/", 1)[-1].removesuffix(".proto")
+                assert name in assets.PROTOS, (key, tier, url)
+                assert assets.PROTOS[name].url.removeprefix("webots://") == \
+                    url.removeprefix(assets.RAW_BASE), (key, tier, url)
+
+
+@test("both URL forms are expressible, and only the raw form is absolute")
+def _():
+    # Breaks: the webots:// escape hatch for a full source checkout, which the
+    # ground rule "reference PROTOs, never copy them" is written against.
+    path = assets.PROTOS["Wall"].url
+    assert assets.resolve_url(path, "webots") == path
+    raw = assets.resolve_url(path, "raw")
+    assert raw == assets.RAW_BASE + path.removeprefix("webots://")
+    assert raw.startswith("https://raw.githubusercontent.com/cyberbotics/webots/R2025a/")
+    # A URL that is already absolute is never rewritten twice.
+    assert assets.resolve_url(raw, "raw") == raw
+    try:
+        assets.resolve_url(path, "nonsense")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown url form must be rejected")
+
+
+@test("the node census reads back exactly what the writer wrote")
+def _():
+    # Breaks: W1's node counting (D-4), which is the only thing that catches a
+    # silently dropped PROTO. If the census miscounts, W1 passes while a world
+    # is missing its walls.
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            text = wbt_path(world, tier).read_text(encoding="utf8")
+            counted = census(text)
+            # Count the root nodes independently: a line at column 0 opening a node.
+            expected = len(re.findall(r"^(?:DEF\s+\S+\s+)?[A-Z]\w*\s*\{", text, re.M))
+            assert counted.total == expected, (key, tier, counted.total, expected)
+            assert "DNS_DRONE" in counted.defs, (key, tier, counted.defs)
+            # Every agent is reachable by DEF, so W1/W2 can find it in Webots.
+            manifest = json.loads(manifest_path(world, tier).read_text(encoding="utf8"))
+            for agent in manifest["agents"]:
+                assert f"AGENT_{agent['id'].upper()}" in counted.defs, (key, tier, agent["id"])
+            assert "floor" in counted.names, (key, tier)
 
 
 @test("band rule thresholds agree with the v2 scenario and the airframe")
