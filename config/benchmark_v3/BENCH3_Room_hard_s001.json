@@ -5,6 +5,7 @@
    "id": "ped_1",
    "kind": "pedestrian",
    "loop_period_s": 10.6778,
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
    "speed_mps": 0.7954,
@@ -33,6 +34,7 @@
    "id": "ped_2",
    "kind": "pedestrian",
    "loop_period_s": 11.8062,
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
    "speed_mps": 1.034,
@@ -69,6 +71,7 @@
    "id": "ped_3",
    "kind": "pedestrian",
    "loop_period_s": 6.1385,
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
    "speed_mps": 1.5771,
@@ -105,6 +108,7 @@
    "id": "ped_4",
    "kind": "pedestrian",
    "loop_period_s": 7.6876,
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
    "speed_mps": 1.444,
@@ -376,6 +380,406 @@
   "lidar_range_m": 5.0,
   "scan_plane_m": 1.1400000000000001
  },
+ "episodes": [
+  {
+   "astar_length_m": 7.324,
+   "goal_xy": [
+    7.15,
+    -2.65
+   ],
+   "id": 0,
+   "route_waypoints": [
+    [
+     8.95,
+     2.25
+    ],
+    [
+     7.85,
+     2.15
+    ],
+    [
+     6.65,
+     1.15
+    ],
+    [
+     5.65,
+     -0.85
+    ],
+    [
+     5.65,
+     -1.15
+    ],
+    [
+     7.15,
+     -2.65
+    ]
+   ],
+   "start_xy": [
+    8.95,
+    2.25
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.22,
+   "tortuosity": 1.403,
+   "zones": [
+    "room_Cn",
+    "room_Bs"
+   ]
+  },
+  {
+   "astar_length_m": 5.644,
+   "goal_xy": [
+    5.622,
+    2.6487
+   ],
+   "id": 1,
+   "route_waypoints": [
+    [
+     11.2581,
+     2.8781
+    ],
+    [
+     8.15,
+     2.65
+    ],
+    [
+     5.622,
+     2.6487
+    ]
+   ],
+   "start_xy": [
+    11.2581,
+    2.8781
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.641,
+   "tortuosity": 1.001,
+   "zones": [
+    "room_Cn",
+    "room_Bn"
+   ]
+  },
+  {
+   "astar_length_m": 7.759,
+   "goal_xy": [
+    9.3689,
+    1.8599
+   ],
+   "id": 2,
+   "route_waypoints": [
+    [
+     7.1431,
+     -2.7234
+    ],
+    [
+     5.65,
+     -1.15
+    ],
+    [
+     5.65,
+     -0.85
+    ],
+    [
+     8.15,
+     0.65
+    ],
+    [
+     9.25,
+     0.65
+    ],
+    [
+     9.45,
+     0.95
+    ],
+    [
+     9.3689,
+     1.8599
+    ]
+   ],
+   "start_xy": [
+    7.1431,
+    -2.7234
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.095,
+   "tortuosity": 1.523,
+   "zones": [
+    "room_Bs",
+    "room_Cn"
+   ]
+  },
+  {
+   "astar_length_m": 7.082,
+   "goal_xy": [
+    1.2311,
+    2.7263
+   ],
+   "id": 3,
+   "route_waypoints": [
+    [
+     2.2592,
+     -3.8787
+    ],
+    [
+     2.35,
+     1.65
+    ],
+    [
+     1.2311,
+     2.7263
+    ]
+   ],
+   "start_xy": [
+    2.2592,
+    -3.8787
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 6.685,
+   "tortuosity": 1.059,
+   "zones": [
+    "room_As",
+    "room_An"
+   ]
+  },
+  {
+   "astar_length_m": 8.513,
+   "goal_xy": [
+    10.9515,
+    2.5555
+   ],
+   "id": 4,
+   "route_waypoints": [
+    [
+     5.1794,
+     -2.8428
+    ],
+    [
+     5.65,
+     -0.85
+    ],
+    [
+     5.85,
+     -0.65
+    ],
+    [
+     9.35,
+     0.75
+    ],
+    [
+     10.9515,
+     2.5555
+    ]
+   ],
+   "start_xy": [
+    5.1794,
+    -2.8428
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 7.903,
+   "tortuosity": 1.077,
+   "zones": [
+    "room_Bs",
+    "room_Cn"
+   ]
+  },
+  {
+   "astar_length_m": 6.143,
+   "goal_xy": [
+    1.7574,
+    -3.7562
+   ],
+   "id": 5,
+   "route_waypoints": [
+    [
+     1.5248,
+     2.0589
+    ],
+    [
+     2.25,
+     1.15
+    ],
+    [
+     2.35,
+     -1.35
+    ],
+    [
+     1.7574,
+     -3.7562
+    ]
+   ],
+   "start_xy": [
+    1.5248,
+    2.0589
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.82,
+   "tortuosity": 1.056,
+   "zones": [
+    "room_An",
+    "room_As"
+   ]
+  },
+  {
+   "astar_length_m": 5.643,
+   "goal_xy": [
+    5.425,
+    -2.1718
+   ],
+   "id": 6,
+   "route_waypoints": [
+    [
+     5.3732,
+     3.0661
+    ],
+    [
+     6.15,
+     1.15
+    ],
+    [
+     6.15,
+     0.05
+    ],
+    [
+     5.55,
+     -0.55
+    ],
+    [
+     5.425,
+     -2.1718
+    ]
+   ],
+   "start_xy": [
+    5.3732,
+    3.0661
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.238,
+   "tortuosity": 1.077,
+   "zones": [
+    "room_Bn",
+    "room_Bs"
+   ]
+  },
+  {
+   "astar_length_m": 5.83,
+   "goal_xy": [
+    1.4451,
+    1.7335
+   ],
+   "id": 7,
+   "route_waypoints": [
+    [
+     3.273,
+     -3.5762
+    ],
+    [
+     2.25,
+     1.15
+    ],
+    [
+     1.4451,
+     1.7335
+    ]
+   ],
+   "start_xy": [
+    3.273,
+    -3.5762
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.616,
+   "tortuosity": 1.038,
+   "zones": [
+    "room_As",
+    "room_An"
+   ]
+  },
+  {
+   "astar_length_m": 8.692,
+   "goal_xy": [
+    4.8583,
+    -3.3682
+   ],
+   "id": 8,
+   "route_waypoints": [
+    [
+     9.947,
+     2.9779
+    ],
+    [
+     7.85,
+     2.15
+    ],
+    [
+     6.65,
+     1.15
+    ],
+    [
+     5.65,
+     -0.85
+    ],
+    [
+     4.8583,
+     -3.3682
+    ]
+   ],
+   "start_xy": [
+    9.947,
+    2.9779
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 8.134,
+   "tortuosity": 1.069,
+   "zones": [
+    "room_Cn",
+    "room_Bs"
+   ]
+  },
+  {
+   "astar_length_m": 6.272,
+   "goal_xy": [
+    5.3569,
+    3.7384
+   ],
+   "id": 9,
+   "route_waypoints": [
+    [
+     6.2304,
+     -1.9693
+    ],
+    [
+     5.65,
+     -1.35
+    ],
+    [
+     5.65,
+     0.35
+    ],
+    [
+     6.15,
+     0.85
+    ],
+    [
+     6.15,
+     1.35
+    ],
+    [
+     5.3569,
+     3.7384
+    ]
+   ],
+   "start_xy": [
+    6.2304,
+    -1.9693
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 5.774,
+   "tortuosity": 1.086,
+   "zones": [
+    "room_Bs",
+    "room_Bn"
+   ]
+  }
+ ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
   7.15,
@@ -383,6 +787,7 @@
  ],
  "layout_attempt": 0,
  "manifest_path": "config/benchmark_v3/BENCH3_Room_hard_s001.json",
+ "pairs_per_seed": 10,
  "protocol": {
   "agent_check_window_s": 40.0,
   "agent_time_origin": "simulation time 0",
@@ -417,9 +822,9 @@
    -2.65
   ]
  ],
- "schema": "dns-bench-world-v3-preview",
+ "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "151f676a7d4bb4ddea59669ef0e63f479d2243c0eefbc82b09b296ec1e6b1cbd",
+ "sha256": "cc3b414df39e0e7fa98964c90735407c32a7e6d30fdab70b4eb72df7b6ebcc23",
  "start_xy": [
   8.95,
   2.25

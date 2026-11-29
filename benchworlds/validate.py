@@ -104,6 +104,22 @@ def movers_placed(manifest: dict, t: float) -> list[PlacedObstacle]:
     return [mover_placed(r, t) for r in manifest["agents"]]
 
 
+def body_xy_of_node(record: dict, node_xy_dns, yaw_dns: float | None = None) -> tuple:
+    """Footprint centre of a mover, from the position its Webots node reports.
+
+    Vehicle PROTOs are not centred on their origin, so the node's position is
+    not the centre of the box the manifest describes; ``node_origin_offset_m``
+    is how far along the body's heading the two differ. Without this a parked
+    Sprinter looks 1.69 m off its own path.
+    """
+    offset = float(record.get("node_origin_offset_m", 0.0) or 0.0)
+    if offset == 0.0:
+        return (float(node_xy_dns[0]), float(node_xy_dns[1]))
+    yaw = float(record.get("yaw_rad", 0.0)) if yaw_dns is None else yaw_dns
+    return (float(node_xy_dns[0]) + offset * math.cos(yaw),
+            float(node_xy_dns[1]) + offset * math.sin(yaw))
+
+
 def mover_heading(record: dict, t: float, lead: float = 0.05) -> float | None:
     """Direction of travel, radians in the DNS frame, or None if stationary."""
     here = np.asarray(mover_xy(record, t), float)

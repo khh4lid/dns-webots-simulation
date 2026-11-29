@@ -145,6 +145,12 @@ class Agent:
     size_xy: tuple[float, float] = (0.0, 0.0)
     yaw: float = 0.0
     top: float = 1.8
+    #: Distance from the Webots node's origin to this body's footprint centre,
+    #: along the body's own heading. Vehicle PROTOs are not centred on their
+    #: origin (a Sprinter's body sits 1.69 m ahead of it), so a checker reading
+    #: ``node.getPosition()`` has to add this to land on the footprint centre
+    #: the manifest describes. Zero for pedestrians and the platform cart.
+    origin_offset: float = 0.0
     look: dict = field(default_factory=dict)
 
     def position(self, t: float) -> np.ndarray:
@@ -173,7 +179,7 @@ class Agent:
         out = {"id": self.id, "kind": self.kind, "behaviour": self.behaviour,
                "waypoints": [_r(w) for w in self.waypoints], "speed_mps": _r(self.speed),
                "loop_period_s": _r(self.perimeter / self.speed), "shape": self.shape,
-               "top_m": _r(self.top)}
+               "top_m": _r(self.top), "node_origin_offset_m": _r(self.origin_offset)}
         if self.shape == "cylinder":
             out["radius_m"] = _r(self.radius)
         else:

@@ -163,6 +163,142 @@ def _():
             assert "floor" in counted.names, (key, tier)
 
 
+@test("every seed carries ten start/goal pairs, and pair 0 is the original one")
+def _():
+    # Breaks: the dynamic-points promise. A fixed goal is the benchmark's main
+    # limitation (its goal is always (10, 0)), so this is the headline claim.
+    for key, world in WORLDS.items():
+        assert len(world.episodes) == build.PAIRS_PER_SEED, (key, len(world.episodes))
+        ids = [e.id for e in world.episodes]
+        assert ids == list(range(build.PAIRS_PER_SEED)), (key, ids)
+        first = world.episodes[0]
+        assert np.allclose(first.start, world.start), key
+        assert np.allclose(first.goal, world.goal), key
+
+
+@test("every pair is clear, in range, A*-feasible and in the right zones")
+def _():
+    # Breaks: an episode the drone cannot fly, or one that starts on top of a
+    # body, or -- in the Office -- one that starts and ends in the same room.
+    for key, world in WORLDS.items():
+        design, space = world.design, world.space
+        walk = build.Space(design, world.colliders + world.blockers)
+        for episode in world.episodes:
+            tag = (key, episode.id)
+            for point in (episode.start, episode.goal):
+                assert float(walk.clearance(point)[0]) >= \
+                    build.START_GOAL_CLEARANCE_M - 1e-9, (tag, "too close to a body")
+                assert design.inside(point, 0.0), (tag, "outside the arena")
+            distance = math.dist(episode.start, episode.goal)
+            assert design.min_start_goal_m - 1e-9 <= distance <= design.max_start_goal_m + 1e-9, \
+                (tag, distance)
+            assert design.zones_ok(episode.start, episode.goal), (tag, episode.zones)
+            route = space.route(episode.start, episode.goal, build.PLAN_RADIUS_M)
+            assert route is not None, (tag, "no A* route for the 0.22 m disc")
+            assert build.path_length(route) <= build.MAX_ROUTE_M + 1e-6, (tag, "route too long")
+
+
+@test("no mover ever blocks any pair's start or goal, over the whole window")
+def _():
+    # Breaks: the guarantee that every one of the ten pairs stays flyable in
+    # the dynamic and hard tiers, not just the pair the movers were drawn for.
+    for key, world in WORLDS.items():
+        times = model.check_times()
+        for agent in world.agents:
+            track = build.positions(agent, times)
+            for episode in world.episodes:
+                start_gap = build.surface_gap_series(agent, track, episode.start).min()
+                goal_gap = build.surface_gap_series(agent, track, episode.goal).min()
+                assert start_gap >= build.START_AGENT_GAP_M - 1e-6, \
+                    (key, episode.id, agent.id, "start", round(float(start_gap), 4))
+                assert goal_gap >= build.GOAL_AGENT_GAP_M - 1e-6, \
+                    (key, episode.id, agent.id, "goal", round(float(goal_gap), 4))
+
+
+@test("pairs are spread over the map, not clustered on one spot")
+def _():
+    # Breaks: ten "different" episodes that are really the same journey, which
+    # would make the dynamic-points claim hollow.
+    for key, world in WORLDS.items():
+        starts = [e.start for e in world.episodes]
+        goals = [e.goal for e in world.episodes]
+        for points, label in ((starts, "starts"), (goals, "goals")):
+            closest = min(math.dist(a, b) for i, a in enumerate(points)
+                          for b in points[i + 1:])
+            assert closest >= 0.6 - 1e-9, (key, label, round(closest, 3))
+
+
+@test("the manifest records all ten pairs under schema v3.1")
+def _():
+    # Breaks: Spencer's runner and Ariana's planners, which read the episodes
+    # from the manifest rather than re-running the generator.
+    import benchworlds
+    assert benchworlds.SCHEMA == "dns-bench-world-v3.1", benchworlds.SCHEMA
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            body = json.loads(manifest_path(world, tier).read_text(encoding="utf8"))
+            assert body["schema"] == "dns-bench-world-v3.1", key
+            assert body["pairs_per_seed"] == build.PAIRS_PER_SEED, key
+            episodes = body["episodes"]
+            assert len(episodes) == build.PAIRS_PER_SEED, (key, tier)
+            assert episodes[0]["start_xy"] == body["start_xy"], (key, tier)
+            assert episodes[0]["goal_xy"] == body["goal_xy"], (key, tier)
+            for episode in episodes:
+                assert episode["route_waypoints"], (key, tier, episode["id"])
+                assert episode["astar_length_m"] <= build.MAX_ROUTE_M + 1e-6, \
+                    (key, tier, episode["id"])
+
+
+@test("the pads carry DEF names so the runner can move them per pair")
+def _():
+    # Breaks: running pairs 1-9 in Webots, where the pads have to follow the
+    # episode instead of staying at pair 0.
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            defs = census(wbt_path(world, tier)).defs
+            assert "START_PAD" in defs, (key, tier)
+            assert "GOAL_PAD" in defs, (key, tier)
+
+
+@test("the frozen seed lists are the agreed splits, and the hash matches")
+def _():
+    # Breaks: the held-out guarantee. If a test seed leaks into training, every
+    # generalisation number in the paper is wrong.
+    body = json.loads((PROJECT_ROOT / "config" / "benchmark_v3"
+                       / "seeds.json").read_text(encoding="utf8"))
+    assert body["sha256"] == build.seed_lists()["sha256"], \
+        "seeds.json is stale: run python -m benchworlds --write-seeds"
+    assert body["pairs_per_seed"] == build.PAIRS_PER_SEED
+    for key in DESIGNS:
+        splits = body["worlds"][key]
+        assert splits["train"] == list(range(1000, 2000)), key
+        assert splits["validation"] == list(range(2000, 2050)), key
+        assert splits["test"] == list(range(3000, 3030)), key
+        assert not set(splits["test"]) & set(splits["train"]), key
+        assert not set(splits["validation"]) & set(splits["train"]), key
+        assert build.seeds(key, "test") == splits["test"], key
+    # 30 test seeds x 10 pairs = the benchmark's 300 episodes per world and tier.
+    assert len(body["worlds"]["t"]["test"]) * body["pairs_per_seed"] == 300
+
+
+@test("git tracks only the s001 showcase worlds")
+def _():
+    # Breaks: the repository size. 1080 train seeds x 6 worlds x 3 tiers is
+    # about 100 000 generated files.
+    out = subprocess.run(["git", "check-ignore", "-v",
+                          "worlds/BENCH3_Factory_hard_s017.wbt",
+                          "config/benchmark_v3/BENCH3_Factory_hard_s017.json"],
+                         cwd=PROJECT_ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, "non-s001 worlds are not ignored"
+    assert out.stdout.count("\n") >= 2, out.stdout
+    kept = subprocess.run(["git", "check-ignore",
+                           "worlds/BENCH3_Factory_hard_s001.wbt",
+                           "config/benchmark_v3/BENCH3_Factory_hard_s001.json",
+                           "config/benchmark_v3/seeds.json"],
+                          cwd=PROJECT_ROOT, capture_output=True, text=True)
+    assert kept.returncode == 1, f"s001 or seeds.json is ignored: {kept.stdout}"
+
+
 @test("band rule thresholds agree with the v2 scenario and the airframe")
 def _():
     # Breaks: v3 worlds that the v2 validator would call unfair, or decor that

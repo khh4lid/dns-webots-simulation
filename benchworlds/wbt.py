@@ -420,10 +420,13 @@ def world_text(world, tier: str, manifest: dict,
         nodes.extend(draw_collider(w, c, d))
     for item in world.decor:
         nodes.extend(draw_decor(w, item))
-    for label, xy, rgb in (("start", world.start, (0.0, 0.62, 0.45)),
-                           ("goal", world.goal, (0.0, 0.45, 0.7))):
+    # The pads carry DEF names so the runner can move them to each pair's
+    # start and goal (§7.6). They stay 4 mm thin: the LiDAR is a rendering
+    # sensor and would see a raised pad as an obstacle.
+    for def_name, xy, rgb in (("START_PAD", world.start, (0.0, 0.62, 0.45)),
+                              ("GOAL_PAD", world.goal, (0.0, 0.45, 0.7))):
         px, py = to_w(xy)
-        nodes.append(w.node("Pose", translation=(px, py, 0.003), children=[
+        nodes.append(w.node("Pose", def_name, translation=(px, py, 0.003), children=[
             w.node("Shape", appearance=pbr(w, rgb, roughness=0.5, emissive=tuple(0.35 * v for v in rgb)),
                    geometry=w.node("Cylinder", height=0.004, radius=0.35), castShadows=False)]))
     director = []
