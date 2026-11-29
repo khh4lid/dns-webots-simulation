@@ -122,3 +122,7 @@ worlds/_w8_*.wbt
 # The verdicts and deltas live in results/bench_v3/drone/w8.json.
 results/bench_v3/drone/raw/cmp_*.json
 results/bench_v3/drone/raw/BENCH3_*_w8_*.json
+
+# Capture copies written by scripts/media/capture_preview.py: the drone's controller
+# switched off and an invisible camera rig added. Regenerated on demand.
+worlds/CAPTURE3_*.wbt

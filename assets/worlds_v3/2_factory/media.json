@@ -1,0 +1,88 @@
+{
+ "world": "factory",
+ "name": "Factory",
+ "seed": 1,
+ "provenance": "Webots R2025a capture",
+ "note": "Drone held or moved by the capture rig (kinematic preview).",
+ "files": {
+  "movers.gif": {
+   "width": 800,
+   "colors": 160,
+   "mb": 0.82,
+   "frames": 99,
+   "fps": 12.5,
+   "sha256": "104a85725ae6e7b039073b7a85437c9f03f50413837d76f4b0bc3cb9f48a1b28"
+  },
+  "flight.gif": {
+   "width": 800,
+   "colors": 160,
+   "mb": 0.67,
+   "frames": 62,
+   "fps": 12.5,
+   "sha256": "55bca03d24596271f3c48efd20ee3012cec7e47d56ca7cb17d201ddfa21024a0"
+  },
+  "card.gif": {
+   "width": 480,
+   "colors": 160,
+   "mb": 0.2,
+   "frames": 31,
+   "fps": 6.25,
+   "sha256": "30e0ab30bab318c8e6f803c8f3646fbdc728b02f30c96e4484571de907fc196d"
+  },
+  "hero.gif": {
+   "width": 448,
+   "colors": 80,
+   "mb": 2.88,
+   "frames": 48,
+   "fps": 12.5,
+   "sha256": "29f993381f72c9746d1f337992b44398f11a095d7e8864ef3fa6ec08f8d64d28"
+  },
+  "points.gif": {
+   "width": 600,
+   "colors": 160,
+   "mb": 0.2,
+   "frames": 10,
+   "fps": 1.1,
+   "sha256": "0dc46ec3166eb327a3addd59da6602c1d94cb1e9e0c7a385de664d9c2e2b181d"
+  },
+  "overview.jpg": {
+   "kb": 213,
+   "sha256": "addd2a7b917a15909c9ec2c7b3d9bcbf8bd7f963f838c1f5a86724ab19ce01d9"
+  },
+  "map3d.jpg": {
+   "kb": 145,
+   "sha256": "ddc161a6e424008fd05807a53250d30c7ffb8d93b6926e24317355fac6ded31e"
+  },
+  "topdown.jpg": {
+   "kb": 196,
+   "sha256": "73e9dc69f64420343ecdb6139e85e6362897ca551ecb17eb09020b7688a4820f"
+  },
+  "closeup.jpg": {
+   "kb": 222,
+   "sha256": "1697d8a1d78bd58cc7c56de7ccb3588dc6fc48b494995e46cc0bf2bb0a3a4a04"
+  },
+  "tiers.jpg": {
+   "kb": 116,
+   "sha256": "6616c4b55d29028aeedcad7ab1b8bee7a37d92e9ca232d5c3d8151396158b504"
+  }
+ },
+ "runs": {
+  "hard": {
+   "seconds": 148.6,
+   "manifest_sha256": "914f765ccd7337df65812c6b3b892b8847f517d0163de433cde8437608a2ccc9"
+  },
+  "dynamic": {
+   "seconds": 22.8,
+   "manifest_sha256": "01649d72c18711c5798c974d142990b33017b2061115468950abe3375dfc7650"
+  },
+  "static": {
+   "seconds": 22.2,
+   "manifest_sha256": "f91e7915cd7115931c1b8a4aa0358d54588e2acc88bcf804c6c1292584fc7b2f"
+  }
+ },
+ "hero": {
+  "route_m": 9.27,
+  "speed_mps": 1.0,
+  "playback": "2x"
+ }
+}
