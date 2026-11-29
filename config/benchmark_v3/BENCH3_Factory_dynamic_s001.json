@@ -4,24 +4,43 @@
    "behaviour": "crossing",
    "id": "ped_1",
    "kind": "pedestrian",
-   "loop_period_s": 4.8046,
+   "loop_period_s": 11.6284,
+   "motion": {
+    "period_s": 11.6284,
+    "speed_mps": 1.1867,
+    "type": "loop",
+    "waypoints": [
+     [
+      9.8231,
+      -1.3503
+     ],
+     [
+      7.7392,
+      2.1905
+     ],
+     [
+      11.2389,
+      -3.7561
+     ]
+    ]
+   },
    "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 1.4569,
+   "speed_mps": 1.1867,
    "top_m": 1.8,
    "waypoints": [
     [
-     7.2388,
-     1.0648
+     9.8231,
+     -1.3503
     ],
     [
-     6.8934,
-     0.9481
+     7.7392,
+     2.1905
     ],
     [
-     10.2093,
-     2.0683
+     11.2389,
+     -3.7561
     ]
    ]
   },
@@ -29,20 +48,35 @@
    "behaviour": "emerging",
    "id": "ped_2",
    "kind": "pedestrian",
-   "loop_period_s": 10.2447,
+   "loop_period_s": 10.8893,
+   "motion": {
+    "period_s": 10.8893,
+    "speed_mps": 0.943,
+    "type": "loop",
+    "waypoints": [
+     [
+      11.35,
+      -2.45
+     ],
+     [
+      8.7486,
+      1.9762
+     ]
+    ]
+   },
    "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 0.8364,
+   "speed_mps": 0.943,
    "top_m": 1.8,
    "waypoints": [
     [
-     6.15,
-     1.45
+     11.35,
+     -2.45
     ],
     [
-     10.1707,
-     2.9303
+     8.7486,
+     1.9762
     ]
    ]
   },
@@ -50,28 +84,83 @@
    "behaviour": "wandering",
    "id": "ped_3",
    "kind": "pedestrian",
-   "loop_period_s": 9.5397,
+   "loop_period_s": 8.66,
+   "motion": {
+    "period_s": 8.66,
+    "speed_mps": 1.2565,
+    "type": "loop",
+    "waypoints": [
+     [
+      11.55,
+      1.05
+     ],
+     [
+      11.0939,
+      0.6254
+     ],
+     [
+      12.5053,
+      1.0935
+     ],
+     [
+      12.55,
+      4.35
+     ],
+     [
+      11.9392,
+      5.1662
+     ],
+     [
+      12.35,
+      4.05
+     ],
+     [
+      12.35,
+      1.95
+     ],
+     [
+      11.85,
+      1.35
+     ]
+    ]
+   },
    "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 1.1925,
+   "speed_mps": 1.2565,
    "top_m": 1.8,
    "waypoints": [
     [
-     5.363,
-     4.1141
+     11.55,
+     1.05
     ],
     [
-     10.3331,
-     4.2477
+     11.0939,
+     0.6254
     ],
     [
-     6.65,
-     4.25
+     12.5053,
+     1.0935
     ],
     [
-     5.5907,
-     5.3128
+     12.55,
+     4.35
+    ],
+    [
+     11.9392,
+     5.1662
+    ],
+    [
+     12.35,
+     4.05
+    ],
+    [
+     12.35,
+     1.95
+    ],
+    [
+     11.85,
+     1.35
     ]
    ]
   }
@@ -97,29 +186,29 @@
  "checks": {
   "agents": [
    {
-    "closest_approach_to_route_m": 0.006,
-    "hidden_from_start_at_t0": true,
+    "closest_approach_to_route_m": 0.011,
+    "hidden_from_start_at_t0": false,
     "id": "ped_1"
    },
    {
-    "closest_approach_to_route_m": 0.065,
+    "closest_approach_to_route_m": 0.078,
     "hidden_from_start_at_t0": true,
     "id": "ped_2"
    },
    {
-    "closest_approach_to_route_m": 0.011,
-    "hidden_from_start_at_t0": false,
+    "closest_approach_to_route_m": 0.001,
+    "hidden_from_start_at_t0": true,
     "id": "ped_3"
    }
   ],
-  "astar_length_m": 14.448,
-  "goal_static_clearance_m": 1.805,
+  "astar_length_m": 9.812,
+  "goal_static_clearance_m": 0.794,
   "goal_visible_from_start": false,
   "problems": [],
-  "start_static_clearance_m": 0.85,
+  "start_static_clearance_m": 0.79,
   "straight_line_blocked": true,
-  "straight_line_m": 11.9,
-  "tortuosity": 1.214
+  "straight_line_m": 9.014,
+  "tortuosity": 1.089
  },
  "decor": [
   {
@@ -231,23 +320,11 @@
    ]
   },
   {
-   "asset": "pallet",
-   "id": "floor_pallet_4",
-   "xy": [
-    7.4255,
-    5.1695
-   ],
-   "z_range_m": [
-    0.0,
-    0.14
-   ]
-  },
-  {
    "asset": "crate",
    "id": "crate_1",
    "xy": [
-    8.1328,
-    -0.4451
+    11.3829,
+    -5.3148
    ],
    "z_range_m": [
     0.0,
@@ -258,20 +335,8 @@
    "asset": "crate",
    "id": "crate_2",
    "xy": [
-    10.662,
-    -0.783
-   ],
-   "z_range_m": [
-    0.0,
-    0.3
-   ]
-  },
-  {
-   "asset": "crate",
-   "id": "crate_3",
-   "xy": [
-    1.5373,
-    -3.8205
+    15.3566,
+    1.0758
    ],
    "z_range_m": [
     0.0,
@@ -288,370 +353,500 @@
  },
  "episodes": [
   {
-   "astar_length_m": 13.454,
+   "astar_length_m": 9.272,
    "goal_xy": [
-    10.75,
-    -3.75
+    13.25,
+    3.75
    ],
    "id": 0,
+   "required_speed_mps": 0.309,
+   "route_clearance_m": 0.4,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     2.85,
-     5.15
-    ],
-    [
-     8.05,
-     3.85
-    ],
-    [
-     8.25,
-     3.65
-    ],
-    [
-     10.75,
-     -3.75
-    ]
-   ],
-   "start_xy": [
-    2.85,
-    5.15
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 11.9,
-   "tortuosity": 1.131,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 9.784,
-   "goal_xy": [
-    2.138,
-    -1.5592
-   ],
-   "id": 1,
-   "route_waypoints": [
-    [
-     11.7719,
-     -0.0304
-    ],
-    [
-     2.25,
-     -1.45
-    ],
-    [
-     2.138,
-     -1.5592
-    ]
-   ],
-   "start_xy": [
-    11.7719,
-    -0.0304
-   ],
-   "straight_line_blocked": false,
-   "straight_line_m": 9.754,
-   "tortuosity": 1.003,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 13.13,
-   "goal_xy": [
-    14.7486,
-    -2.8502
-   ],
-   "id": 2,
-   "route_waypoints": [
-    [
-     2.2564,
-     -0.0551
-    ],
-    [
-     3.25,
-     -0.75
-    ],
-    [
-     10.65,
-     -1.25
-    ],
-    [
-     11.75,
-     -2.15
-    ],
-    [
-     14.7486,
-     -2.8502
-    ]
-   ],
-   "start_xy": [
-    2.2564,
-    -0.0551
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 12.801,
-   "tortuosity": 1.026,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 14.498,
-   "goal_xy": [
-    14.5513,
-    4.2679
-   ],
-   "id": 3,
-   "route_waypoints": [
-    [
-     2.2767,
-     -2.1304
-    ],
-    [
-     4.35,
-     -1.15
-    ],
-    [
-     9.85,
-     -0.45
-    ],
-    [
-     14.5513,
-     4.2679
-    ]
-   ],
-   "start_xy": [
-    2.2767,
-    -2.1304
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 13.842,
-   "tortuosity": 1.047,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 13.522,
-   "goal_xy": [
-    1.0705,
-    0.5394
-   ],
-   "id": 4,
-   "route_waypoints": [
-    [
-     12.9524,
-     -5.1554
-    ],
-    [
-     6.75,
-     -2.55
-    ],
-    [
-     3.65,
+     6.35,
      -2.05
     ],
     [
-     1.0705,
-     0.5394
+     11.575,
+     1.025
+    ],
+    [
+     11.825,
+     1.275
+    ],
+    [
+     13.25,
+     3.75
     ]
    ],
    "start_xy": [
-    12.9524,
-    -5.1554
+    6.35,
+    -2.05
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 13.176,
-   "tortuosity": 1.026,
+   "straight_line_m": 9.014,
+   "tortuosity": 1.029,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 11.035,
+   "astar_length_m": 10.345,
    "goal_xy": [
-    6.2748,
-    -1.077
+    8.0401,
+    -5.0471
+   ],
+   "id": 1,
+   "required_speed_mps": 0.345,
+   "route_clearance_m": 0.441,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     10.3789,
+     5.0284
+    ],
+    [
+     8.675,
+     -1.925
+    ],
+    [
+     8.0401,
+     -5.0471
+    ]
+   ],
+   "start_xy": [
+    10.3789,
+    5.0284
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 10.343,
+   "tortuosity": 1.0,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 11.967,
+   "goal_xy": [
+    12.0486,
+    -3.6502
+   ],
+   "id": 2,
+   "required_speed_mps": 0.399,
+   "route_clearance_m": 0.401,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     1.5564,
+     0.3449
+    ],
+    [
+     3.275,
+     -0.975
+    ],
+    [
+     9.325,
+     -1.075
+    ],
+    [
+     9.625,
+     -1.325
+    ],
+    [
+     12.0486,
+     -3.6502
+    ]
+   ],
+   "start_xy": [
+    1.5564,
+    0.3449
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 11.227,
+   "tortuosity": 1.066,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 14.368,
+   "goal_xy": [
+    1.9534,
+    4.2292
+   ],
+   "id": 3,
+   "required_speed_mps": 0.479,
+   "route_clearance_m": 0.408,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     12.8473,
+     -3.662
+    ],
+    [
+     7.025,
+     0.975
+    ],
+    [
+     2.425,
+     2.175
+    ],
+    [
+     2.175,
+     2.425
+    ],
+    [
+     1.9534,
+     4.2292
+    ]
+   ],
+   "start_xy": [
+    12.8473,
+    -3.662
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 13.452,
+   "tortuosity": 1.068,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 15.08,
+   "goal_xy": [
+    4.0642,
+    4.4657
+   ],
+   "id": 4,
+   "required_speed_mps": 0.503,
+   "route_clearance_m": 0.405,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     15.2751,
+     -3.3673
+    ],
+    [
+     12.875,
+     -2.475
+    ],
+    [
+     12.325,
+     -1.925
+    ],
+    [
+     12.325,
+     -1.275
+    ],
+    [
+     12.275,
+     -1.175
+    ],
+    [
+     8.425,
+     2.675
+    ],
+    [
+     8.425,
+     3.675
+    ],
+    [
+     8.375,
+     3.775
+    ],
+    [
+     8.175,
+     3.975
+    ],
+    [
+     4.0642,
+     4.4657
+    ]
+   ],
+   "start_xy": [
+    15.2751,
+    -3.3673
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 13.676,
+   "tortuosity": 1.103,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 8.87,
+   "goal_xy": [
+    14.2392,
+    -3.9352
    ],
    "id": 5,
+   "required_speed_mps": 0.296,
+   "route_clearance_m": 0.407,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     15.2518,
-     4.8327
+     9.2472,
+     3.1306
     ],
     [
-     11.45,
-     3.15
+     10.275,
+     0.825
     ],
     [
-     10.75,
-     3.15
+     12.275,
+     -1.175
     ],
     [
-     6.85,
-     -0.75
+     12.425,
+     -1.775
     ],
     [
-     6.2748,
-     -1.077
+     12.425,
+     -2.075
+    ],
+    [
+     14.2392,
+     -3.9352
     ]
    ],
    "start_xy": [
-    15.2518,
-    4.8327
+    9.2472,
+    3.1306
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 10.748,
-   "tortuosity": 1.027,
+   "straight_line_m": 8.651,
+   "tortuosity": 1.025,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 9.086,
+   "astar_length_m": 12.446,
    "goal_xy": [
-    3.2349,
-    1.5531
+    13.4542,
+    1.2313
    ],
    "id": 6,
+   "required_speed_mps": 0.415,
+   "route_clearance_m": 0.408,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     10.3203,
-     -3.0632
+     1.6583,
+     3.152
     ],
     [
-     9.95,
-     -1.85
+     2.175,
+     2.425
     ],
     [
-     6.95,
-     0.85
+     2.425,
+     2.175
     ],
     [
-     3.2349,
-     1.5531
+     10.975,
+     1.025
+    ],
+    [
+     13.275,
+     1.025
+    ],
+    [
+     13.4542,
+     1.2313
     ]
    ],
    "start_xy": [
-    10.3203,
-    -3.0632
+    1.6583,
+    3.152
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 8.457,
-   "tortuosity": 1.074,
+   "straight_line_m": 11.951,
+   "tortuosity": 1.041,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 9.327,
+   "astar_length_m": 10.242,
    "goal_xy": [
-    8.6507,
-    -5.0709
+    3.5544,
+    -4.6321
    ],
    "id": 7,
+   "required_speed_mps": 0.341,
+   "route_clearance_m": 0.409,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     4.028,
-     1.9724
+     12.5392,
+     -0.6461
     ],
     [
-     6.95,
-     0.85
+     11.225,
+     -1.025
     ],
     [
-     7.15,
-     0.65
+     10.025,
+     -2.525
     ],
     [
-     8.6507,
-     -5.0709
+     9.775,
+     -2.775
+    ],
+    [
+     6.825,
+     -4.275
+    ],
+    [
+     3.5544,
+     -4.6321
     ]
    ],
    "start_xy": [
-    4.028,
-    1.9724
+    12.5392,
+    -0.6461
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 8.425,
-   "tortuosity": 1.107,
+   "straight_line_m": 9.829,
+   "tortuosity": 1.042,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 12.409,
+   "astar_length_m": 13.717,
    "goal_xy": [
-    4.5558,
-    4.6614
+    7.5786,
+    4.5474
    ],
    "id": 8,
+   "required_speed_mps": 0.457,
+   "route_clearance_m": 0.403,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     15.3679,
-     -0.5219
+     2.3514,
+     -5.3227
     ],
     [
-     11.75,
-     2.95
+     2.375,
+     -2.975
     ],
     [
-     4.5558,
-     4.6614
+     3.075,
+     -2.275
+    ],
+    [
+     4.525,
+     -2.275
+    ],
+    [
+     7.125,
+     -0.775
+    ],
+    [
+     7.275,
+     -0.575
+    ],
+    [
+     8.425,
+     2.525
+    ],
+    [
+     8.425,
+     3.675
+    ],
+    [
+     8.375,
+     3.775
+    ],
+    [
+     7.5786,
+     4.5474
     ]
    ],
    "start_xy": [
-    15.3679,
-    -0.5219
+    2.3514,
+    -5.3227
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 11.99,
-   "tortuosity": 1.035,
+   "straight_line_m": 11.169,
+   "tortuosity": 1.228,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 9.643,
+   "astar_length_m": 12.109,
    "goal_xy": [
-    1.5762,
-    4.1309
+    14.8581,
+    -2.4564
    ],
    "id": 9,
+   "required_speed_mps": 0.404,
+   "route_clearance_m": 0.406,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     8.9584,
-     -0.7635
+     6.4562,
+     4.3799
     ],
     [
-     6.05,
-     2.05
+     8.175,
+     3.975
     ],
     [
-     2.45,
-     2.35
+     10.075,
+     2.075
     ],
     [
-     1.5762,
-     4.1309
+     10.075,
+     1.375
+    ],
+    [
+     10.125,
+     1.275
+    ],
+    [
+     12.625,
+     -1.225
+    ],
+    [
+     12.625,
+     -2.175
+    ],
+    [
+     12.825,
+     -2.425
+    ],
+    [
+     14.825,
+     -2.475
+    ],
+    [
+     14.8581,
+     -2.4564
     ]
    ],
    "start_xy": [
-    8.9584,
-    -0.7635
+    6.4562,
+    4.3799
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 8.857,
-   "tortuosity": 1.089,
+   "straight_line_m": 10.832,
+   "tortuosity": 1.118,
    "zones": [
     "all",
     "all"
@@ -660,8 +855,8 @@
  ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
-  10.75,
-  -3.75
+  13.25,
+  3.75
  ],
  "layout_attempt": 0,
  "manifest_path": "config/benchmark_v3/BENCH3_Factory_dynamic_s001.json",
@@ -676,28 +871,35 @@
  },
  "route_waypoints": [
   [
-   2.85,
-   5.15
+   6.35,
+   -2.05
   ],
   [
-   8.05,
-   3.85
+   11.575,
+   1.025
   ],
   [
-   8.25,
-   3.65
+   11.825,
+   1.275
   ],
   [
-   10.75,
-   -3.75
+   13.25,
+   3.75
   ]
  ],
+ "rules": {
+  "episode_seconds": 30.0,
+  "max_route_m": 18.0,
+  "min_collider_width_m": 0.1,
+  "route_clearance_m": 0.4
+ },
  "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "cab1c4772d32793a2e5c4178a7b25b13f1b02afe61ee811624878cd8c3065752",
+ "sha256": "01649d72c18711c5798c974d142990b33017b2061115468950abe3375dfc7650",
+ "spec_version": "3.1",
  "start_xy": [
-  2.85,
-  5.15
+  6.35,
+  -2.05
  ],
  "static_colliders": [
   {
@@ -754,8 +956,8 @@
    "kind": "storage",
    "shape": "box",
    "size_xy": [
-    1.2,
-    0.8
+    1.24,
+    0.93
    ],
    "top_m": 1.4,
    "xy": [
@@ -770,8 +972,8 @@
    "kind": "storage",
    "shape": "box",
    "size_xy": [
-    1.2,
-    0.8
+    1.24,
+    0.93
    ],
    "top_m": 1.82,
    "xy": [
@@ -786,8 +988,8 @@
    "kind": "storage",
    "shape": "box",
    "size_xy": [
-    0.6,
-    0.6
+    0.62,
+    0.62
    ],
    "top_m": 1.8,
    "xy": [
@@ -802,8 +1004,8 @@
    "kind": "storage",
    "shape": "box",
    "size_xy": [
-    0.6,
-    0.6
+    0.62,
+    0.62
    ],
    "top_m": 1.8,
    "xy": [
@@ -816,7 +1018,7 @@
    "asset": "drum_stack",
    "id": "drums_1",
    "kind": "storage",
-   "radius_m": 0.305,
+   "radius_m": 0.313,
    "shape": "cylinder",
    "top_m": 1.76,
    "xy": [
@@ -828,12 +1030,12 @@
    "asset": "drum_stack",
    "id": "drums_2",
    "kind": "storage",
-   "radius_m": 0.305,
+   "radius_m": 0.313,
    "shape": "cylinder",
    "top_m": 1.76,
    "xy": [
-    13.2567,
-    -3.2398
+    1.3949,
+    -0.7202
    ]
   },
   {
@@ -842,13 +1044,29 @@
    "kind": "storage",
    "shape": "box",
    "size_xy": [
+    0.5,
+    1.0
+   ],
+   "top_m": 1.8,
+   "xy": [
+    0.3,
+    4.1906
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "tool_cabinet_2",
+   "kind": "storage",
+   "shape": "box",
+   "size_xy": [
     1.0,
     0.5
    ],
    "top_m": 1.8,
    "xy": [
-    7.0637,
-    -5.7
+    8.39,
+    5.7
    ],
    "yaw_rad": 0.0
   },
@@ -863,7 +1081,7 @@
    ],
    "top_m": 4.0,
    "xy": [
-    4.6726,
+    4.211,
     -1.6201
    ],
    "yaw_rad": 0.0
@@ -879,7 +1097,7 @@
    ],
    "top_m": 4.0,
    "xy": [
-    11.9656,
+    11.6854,
     -1.6201
    ],
    "yaw_rad": 0.0

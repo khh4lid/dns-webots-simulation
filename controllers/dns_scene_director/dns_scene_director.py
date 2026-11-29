@@ -38,6 +38,62 @@ def loop_position(waypoints, speed, t):
     return float(waypoints[0][0]), float(waypoints[0][1])
 
 
+def shuttle_position(a, b, v_max, a_max, dwell, phase, t):
+    """Where a shuttling vehicle is at time ``t``.
+
+    Mirrors ``benchworlds.model.shuttle_position`` exactly, and a test asserts
+    the two agree to 1e-6 m. Trapezoidal speed: accelerate at ``a_max``, hold
+    ``v_max``, decelerate, wait ``dwell``, then the same in reverse along a
+    fixed heading, so the vehicle reverses instead of turning round.
+    """
+    ax, ay = float(a[0]), float(a[1])
+    bx, by = float(b[0]), float(b[1])
+    span = math.hypot(bx - ax, by - ay)
+    if span <= 0.0:
+        return ax, ay
+    t = t + phase
+    ramp = v_max / a_max
+    ramp_distance = 0.5 * a_max * ramp * ramp
+    if 2.0 * ramp_distance >= span:
+        ramp = math.sqrt(span / a_max)
+        ramp_distance = 0.5 * a_max * ramp * ramp
+        cruise = 0.0
+    else:
+        cruise = (span - 2.0 * ramp_distance) / v_max
+    leg = 2.0 * ramp + cruise
+    period = 2.0 * (leg + dwell)
+    phase_t = t % period
+    if phase_t < leg:
+        u, outbound = phase_t, True
+    elif phase_t < leg + dwell:
+        return bx, by
+    elif phase_t < 2.0 * leg + dwell:
+        u, outbound = phase_t - leg - dwell, False
+    else:
+        return ax, ay
+    if u <= ramp:
+        travelled = 0.5 * a_max * u * u
+    elif u <= ramp + cruise:
+        travelled = ramp_distance + v_max * (u - ramp)
+    else:
+        rest = leg - u
+        travelled = span - 0.5 * a_max * rest * rest
+    travelled = min(max(travelled, 0.0), span)
+    s = travelled if outbound else span - travelled
+    fraction = s / span
+    return ax + fraction * (bx - ax), ay + fraction * (by - ay)
+
+
+def pose_of(entry, t):
+    """Body-centre position for one director entry at time ``t``."""
+    motion = entry.get("motion", {"type": "loop"})
+    if motion.get("type") == "shuttle":
+        return shuttle_position(motion["a_xy"], motion["b_xy"], motion["v_max_mps"],
+                                motion["a_max_mps2"], motion["dwell_s"],
+                                motion["phase_s"], t)
+    return loop_position(entry["waypoints"], entry["speed"], t)
+
+
 def main():
     robot = Supervisor()
     step = int(robot.getBasicTimeStep())
@@ -53,7 +109,7 @@ def main():
     while robot.step(step) != -1:
         t = robot.getTime()
         for entry, translation, rotation in movers:
-            x, y = loop_position(entry["waypoints"], entry["speed"], t)
+            x, y = pose_of(entry, t)
             yaw = entry["yaw"]
             x -= entry["offset"] * math.cos(yaw)
             y -= entry["offset"] * math.sin(yaw)

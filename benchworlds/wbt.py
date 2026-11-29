@@ -187,6 +187,22 @@ def oriented(size_xy, yaw_dns):
 # ---------------------------------------------------------------------------
 # colliders
 # ---------------------------------------------------------------------------
+def draw_size(c: Collider) -> tuple[float, float]:
+    """The footprint to **draw** this body at, which is not always the one it
+    collides with.
+
+    ``Collider.size_xy`` is the cross-section measured at the 1.14 m scan plane
+    (D-9), because that is what the LiDAR and the collision test must agree on.
+    But several Webots PROTOs are larger than the size they are given: a Door
+    adds its frame, a WoodenPalletStack adds its misalignment. Feeding the
+    measured size back into the PROTO would inflate the real asset and the
+    measurement would chase itself. So designs record ``draw_size`` whenever the
+    nominal dimension differs from the measured one.
+    """
+    nominal = c.look.get("draw_size")
+    return tuple(nominal) if nominal else tuple(c.size_xy)
+
+
 def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
     x, y = to_w(c.xy)
     yaw_w = -c.yaw
@@ -197,7 +213,7 @@ def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
                        size=(thick, length, c.top),
                        appearance=appearance(w, material, scale=(length / 1.5, c.top / 1.5)))]
     if c.asset == "door":
-        angle, (thick, width) = oriented(c.size_xy, c.yaw)
+        angle, (thick, width) = oriented(draw_size(c), c.yaw)
         return [w.node("Door", translation=(x, y, 0.0), rotation=rot(angle), name=c.id,
                        size=(thick, width, c.top), canBeOpen=False, frameHeight=2.0,
                        doorHandle=w.node("DoorLever", hasStaticParent=True),
@@ -207,7 +223,7 @@ def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
     if c.asset == "pallet_stack":
         return [w.node("WoodenPalletStack", translation=(x, y, 0.0), rotation=rot(yaw_w),
                        name=c.id, palletNumber=int(c.look["pallets"]),
-                       palletSize=(c.size_xy[0], c.size_xy[1], 0.14),
+                       palletSize=(draw_size(c)[0], draw_size(c)[1], 0.14),
                        lateralMisalignment=0.0, longitudinalMisalignment=0.0)]
     if c.asset == "box_stack":
         s = float(c.look["size"])
@@ -216,7 +232,9 @@ def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
                 for k in range(int(c.look["count"]))]
     if c.asset == "drum_stack":
         return [w.node("OilBarrel", translation=(x, y, 0.44 + 0.88 * k), name=f"{c.id} {k + 1}",
-                       height=0.88, radius=c.radius) for k in range(2)]
+                       height=0.88,
+                       radius=c.look.get("draw_radius", c.radius))
+                for k in range(2)]
     if c.asset == "cabinet":
         material = c.look.get("material", "GalvanizedMetal")
         tint = {"PaintedWood": (0.32, 0.22, 0.16)}.get(material)
@@ -336,6 +354,26 @@ def draw_decor(w: Writer, d: Decor) -> list[Node]:
 # ---------------------------------------------------------------------------
 # agents
 # ---------------------------------------------------------------------------
+def director_motion(a: Agent) -> dict:
+    """The agent's motion for the scene director, in **Webots** coordinates.
+
+    The director writes node poses directly, so its copy of the path has to be
+    in the simulator's frame, not the DNS frame the manifest uses.
+    """
+    if a.motion != "shuttle":
+        return {"type": "loop"}
+    ax, ay = to_w(a.waypoints[0])
+    bx, by = to_w(a.waypoints[-1])
+    # Nine decimals, not the five the geometry uses: the director has to
+    # reproduce the model to 1e-6 m, and five decimals on a coordinate already
+    # costs 5e-6 m before the profile is even evaluated.
+    return {"type": "shuttle",
+            "a_xy": [round(ax, 9), round(ay, 9)],
+            "b_xy": [round(bx, 9), round(by, 9)],
+            "v_max_mps": round(a.speed, 9), "a_max_mps2": round(a.accel, 9),
+            "dwell_s": round(a.dwell, 9), "phase_s": round(a.phase, 9)}
+
+
 def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
     """The agent's node, and its entry for the scene director (None for pedestrians)."""
     path_w = [tuple(round(v, 5) for v in to_w(p)) for p in a.waypoints]
@@ -359,12 +397,20 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
         node = w.node("PlatformCart", def_name, translation=(x, y, 0.0), rotation=rot(yaw_w),
                       name=a.id, physics=None, slot=load)
         entry = {"def": def_name, "waypoints": path_w, "speed": round(a.speed, 5), "z": 0.0,
-                 "yaw": round(yaw_w, 6), "offset": 0.0}
+                 "yaw": round(yaw_w, 6), "offset": 0.0,
+                 "motion": director_motion(a)}
         return node, entry
     if a.kind == "van":
-        node = van(w, a.waypoints[0], a.yaw, a.id, a.look["colour"], def_name)
+        # Place the node where the motion model says the body is at t = 0, not
+        # at waypoint A. A shuttle carries a phase offset, so the two differ --
+        # measured 5.9 m on Park's van -- and after simulationReset() Webots
+        # restores the world file's pose, which W5 then compares with the
+        # model. Pedestrians need no equivalent: with_phase bakes their phase
+        # into waypoint 0.
+        node = van(w, tuple(a.position(0.0)), a.yaw, a.id, a.look["colour"], def_name)
         entry = {"def": def_name, "waypoints": path_w, "speed": round(a.speed, 5),
-                 "z": VAN_ORIGIN_Z, "yaw": round(yaw_w, 6), "offset": VAN_BODY_OFFSET}
+                 "z": VAN_ORIGIN_Z, "yaw": round(yaw_w, 6), "offset": VAN_BODY_OFFSET,
+                 "motion": director_motion(a)}
         return node, entry
     raise KeyError(a.kind)
 

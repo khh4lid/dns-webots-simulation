@@ -64,6 +64,20 @@ FACTS = {key: build.audit(world) for key, world in WORLDS.items()}
 PAPER_PEDESTRIANS = {"factory": 3, "room": 2, "t": 4, "park": 3}   # TVT 2026, p. 8
 
 
+def load_director():
+    """Import the scene-director controller as a module, by path."""
+    path = (PROJECT_ROOT / "controllers" / "dns_scene_director"
+            / "dns_scene_director.py")
+    stub = types.ModuleType("controller")
+    stub.Supervisor = object
+    sys.modules.setdefault("controller", stub)
+    spec = importlib.util.spec_from_file_location("dns_scene_director_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def wbt_path(world, tier) -> Path:
     return PROJECT_ROOT / "worlds" / f"{build.stem(world, tier)}.wbt"
 
@@ -196,6 +210,15 @@ def _():
             route = space.route(episode.start, episode.goal, build.PLAN_RADIUS_M)
             assert route is not None, (tag, "no A* route for the 0.22 m disc")
             assert build.path_length(route) <= build.MAX_ROUTE_M + 1e-6, (tag, "route too long")
+            # D-14: the published reference route fits the 30 s episode.
+            length = build.path_length(episode.route)
+            assert length <= build.MAX_ROUTE_M + 1e-6, (tag, "reference route too long")
+            assert length / build.EPISODE_SECONDS <= 1.2, (tag, "needs more than 1.2 m/s")
+            # D-15: measured from the centreline, re-derived here rather than
+            # trusting the number the generator stored.
+            assert world.fine is not None, tag
+            measured = world.fine.route_clearance(episode.route)
+            assert measured >= build.ROUTE_CLEARANCE_M - 1e-6,                 (tag, "route clearance", round(measured, 3))
 
 
 @test("no mover ever blocks any pair's start or goal, over the whole window")
@@ -297,6 +320,116 @@ def _():
                            "config/benchmark_v3/seeds.json"],
                           cwd=PROJECT_ROOT, capture_output=True, text=True)
     assert kept.returncode == 1, f"s001 or seeds.json is ignored: {kept.stdout}"
+
+
+@test("the shuttle profile is continuous and respects its speed and acceleration")
+def _():
+    # Breaks: D-17. A vehicle that jumps, overspeeds or never returns would
+    # make the hard tier unfair and the manifest's path model a lie.
+    a, b = (1.0, -2.0), (13.0, -2.0)
+    v_max, a_max, dwell, phase = 2.5, 1.0, 3.0, 0.0
+    span = math.dist(a, b)
+    period = model.shuttle_period(span, v_max, a_max, dwell)
+    dt = 0.01
+    times = np.arange(0.0, 2.0 * period, dt)
+    track = np.array([model.shuttle_position(a, b, v_max, a_max, dwell, phase, t)
+                      for t in times])
+    steps = np.linalg.norm(np.diff(track, axis=0), axis=1)
+    speed = steps / dt
+    assert speed.max() <= v_max + 1e-6, speed.max()
+    # Sustained acceleration over a 0.1 s window. A per-sample difference
+    # spikes at the two corners of the trapezoid, where the profile is
+    # non-differentiable by construction, so it measures the corner rather
+    # than the acceleration the vehicle actually holds.
+    window = max(1, int(round(0.1 / dt)))
+    held = np.abs(speed[window:] - speed[:-window]) / (window * dt)
+    assert held.max() <= a_max + 0.05, held.max()
+    # Continuity: no teleport anywhere, including across the dwell.
+    assert steps.max() <= v_max * dt + 1e-6, steps.max()
+    # It ends where it started, and reaches both ends.
+    assert math.dist(track[0], a) < 1e-9
+    for t in (0.0, period, 2.0 * period):
+        assert math.dist(model.shuttle_position(a, b, v_max, a_max, dwell, phase, t),
+                         a) < 1e-6, t
+    reach = max(math.dist(p, a) for p in track)
+    assert abs(reach - span) < 1e-3, reach
+    # Symmetry: the return leg mirrors the outbound one. The cycle runs
+    # leg, dwell, leg, dwell, so the mirror of an outbound time t is
+    # 2*leg + dwell - t -- period - t lands one dwell later.
+    leg = period / 2.0 - dwell
+    for u in (0.1, 0.3, 0.45, 0.9):
+        t_out = u * leg
+        t_back = 2.0 * leg + dwell - t_out
+        out = model.shuttle_position(a, b, v_max, a_max, dwell, phase, t_out)
+        back = model.shuttle_position(a, b, v_max, a_max, dwell, phase, t_back)
+        assert abs(math.dist(out, a) - math.dist(back, a)) < 1e-6, (u, out, back)
+
+
+@test("rounded corners keep the loop closed, smooth and inside the original")
+def _():
+    # Breaks: D-17's requirement that people and carts stop pivoting on the
+    # spot. A corner cut too deep would also move the path into a wall.
+    square = [(0.0, 0.0), (4.0, 0.0), (4.0, 3.0), (0.0, 3.0)]
+    rounded = model.round_corners(square, 0.5)
+    assert len(rounded) > len(square)
+    legs = [math.dist(p, q) for p, q in zip(rounded, rounded[1:] + rounded[:1])]
+    assert max(legs) <= 4.0 + 1e-6
+    # Every arc point stays within the original polygon's bounding box.
+    xs = [p[0] for p in rounded]
+    ys = [p[1] for p in rounded]
+    assert min(xs) >= -1e-9 and max(xs) <= 4.0 + 1e-9
+    assert min(ys) >= -1e-9 and max(ys) <= 3.0 + 1e-9
+    # Turning is gradual: no interior angle flips by more than 90 degrees.
+    for i in range(len(rounded)):
+        p = np.asarray(rounded[i - 1]); q = np.asarray(rounded[i])
+        r = np.asarray(rounded[(i + 1) % len(rounded)])
+        into, away = q - p, r - q
+        if min(np.linalg.norm(into), np.linalg.norm(away)) < 1e-9:
+            continue
+        into = into / np.linalg.norm(into)
+        away = away / np.linalg.norm(away)
+        assert float(np.dot(into, away)) > -0.01, i
+
+
+@test("the scene director reproduces the model's shuttle to 1e-6 m")
+def _():
+    # Breaks: the simulator and the manifest disagreeing about where a vehicle
+    # is. The director is a separate file with its own copy of the maths, so
+    # this is the test that keeps them one implementation in practice.
+    director = load_director()
+    for key, world in WORLDS.items():
+        for agent in world.agents:
+            if agent.motion != "shuttle":
+                continue
+            entry = wbt.director_motion(agent)
+            for t in np.linspace(0.0, 90.0, 200):
+                want = agent.position(float(t))                 # DNS frame
+                got = director.shuttle_position(
+                    entry["a_xy"], entry["b_xy"], entry["v_max_mps"],
+                    entry["a_max_mps2"], entry["dwell_s"], entry["phase_s"], float(t))
+                # The director works in Webots coordinates: y is negated.
+                assert abs(got[0] - want[0]) < 1e-6, (key, agent.id, t)
+                assert abs(-got[1] - want[1]) < 1e-6, (key, agent.id, t)
+
+
+@test("every collider is at least 0.10 m across at the scan plane (D-16)")
+def _():
+    # Breaks: the thin-object rule. A 0.05 m pole subtends less than one beam
+    # at 5 m, so the drone can hit what it was never shown.
+    for key, world in WORLDS.items():
+        for c in world.colliders:
+            narrowest = (2.0 * c.radius if c.shape == "cylinder" else min(c.size_xy))
+            assert narrowest >= build.MIN_COLLIDER_WIDTH_M - 1e-9, \
+                (key, c.id, round(narrowest, 3))
+
+
+@test("the Car Park is 18 x 20 m with a 6 m driving aisle")
+def _():
+    # Breaks: the geometry the UK 90-degree-bay guidance gives for vans.
+    park = DESIGNS["park"]
+    assert park.size == (18.0, 20.0), park.size
+    assert abs(2.0 * park.LANE - 6.0) < 1e-9, park.LANE
+    assert park.BAY_W == 3.0 and park.BAY_D == 7.0
 
 
 @test("v3 worlds ask for the detailed drone; Phase 1 worlds never mention it")

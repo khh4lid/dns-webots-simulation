@@ -44,6 +44,9 @@ from benchworlds.model import (COMMAND_PERIOD_S, CRUISE_ALTITUDE_M,  # noqa: E40
 from controller import Supervisor                 # noqa: E402
 
 W3_LIMIT_M = 0.05
+#: Khaled's ruling: people keep the 0.30 m cylinder and are exempt from the
+#: per-beam threshold; the bias is reported instead (F1).
+W3_EXEMPT = {"pedestrian"}
 W2_LIMIT_M = 0.05
 W5_LIMIT_M = 0.01
 
@@ -290,17 +293,36 @@ class Checker:
         overall = float(np.mean(means)) if means else float("nan")
         classes = {k: {"beams": len(v), "mean_abs_m": round(float(np.mean(v)), 4)}
                    for k, v in sorted(per_class.items())}
-        failing = sorted(k for k, s in classes.items() if s["mean_abs_m"] > W3_LIMIT_M)
+        # People are exempt from the 0.05 m threshold, and the bias is reported
+        # instead. A person keeps the 0.30 m collision cylinder that
+        # CrowdNav-based work uses, but a Webots Pedestrian mesh is a torso:
+        # measured 0.30 m across the shoulders and 0.12 m front-to-back
+        # (results/bench_v3/asset_probe.json). The cylinder is the fair
+        # envelope -- F1 only asks that the mesh reach 0.25 m from the body
+        # axis at its widest, and 0.30 m does -- so the gap is a known bias in
+        # the reference, not an unfair world.
+        failing = sorted(k for k, s in classes.items()
+                         if s["mean_abs_m"] > W3_LIMIT_M and k not in W3_EXEMPT)
+        static_means = [r["mean_abs_m"] for r in results if r["compared"] > 0
+                        and r["label"] not in W3_EXEMPT]
+        static_overall = float(np.mean(static_means)) if static_means else overall
         problems = []
         if len(results) < 8:
             problems.append(f"only {len(results)} poses scanned, 8 required")
-        if not means or overall > W3_LIMIT_M:
-            problems.append(f"mean per-beam error {overall:.4f} m exceeds {W3_LIMIT_M} m")
+        if not means or static_overall > W3_LIMIT_M:
+            problems.append(f"mean per-beam error {static_overall:.4f} m over static "
+                            f"classes exceeds {W3_LIMIT_M} m")
         if failing:
             problems.append(f"asset classes above the limit: {failing}")
         return {"poses": results, "poses_scanned": len(results),
                 "mean_abs_m": round(overall, 4) if means else None,
-                "per_class": classes, "problems": problems, "pass": not problems}
+                "per_class": classes,
+                "exempt_classes": sorted(W3_EXEMPT),
+                "people_bias_note": ("a person is a 0.30 m cylinder in the collision "
+                                     "model; the Webots mesh measures 0.30 m across "
+                                     "and 0.12 m front-to-back, so beams hitting a "
+                                     "walker carry that known bias"),
+                "problems": problems, "pass": not problems}
 
     # -- W5 -----------------------------------------------------------------
     def w5(self) -> dict:

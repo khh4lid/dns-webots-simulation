@@ -20,14 +20,14 @@
  "benchmark_scene": "T: dispersed walls and cylinders, 4 randomly moving pedestrians (TVT 2026, Fig. 10c)",
  "checks": {
   "agents": [],
-  "astar_length_m": 15.401,
-  "goal_static_clearance_m": 0.95,
+  "astar_length_m": 10.513,
+  "goal_static_clearance_m": 1.099,
   "goal_visible_from_start": false,
   "problems": [],
-  "start_static_clearance_m": 0.85,
-  "straight_line_blocked": true,
-  "straight_line_m": 14.493,
-  "tortuosity": 1.063
+  "start_static_clearance_m": 0.837,
+  "straight_line_blocked": false,
+  "straight_line_m": 9.677,
+  "tortuosity": 1.086
  },
  "decor": [],
  "drone": {
@@ -39,110 +39,31 @@
  },
  "episodes": [
   {
-   "astar_length_m": 14.979,
+   "astar_length_m": 9.677,
    "goal_xy": [
-    15.05,
-    -1.55
+    14.15,
+    0.55
    ],
    "id": 0,
+   "required_speed_mps": 0.323,
+   "route_clearance_m": 0.582,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     0.85,
-     1.35
+     4.95,
+     3.55
     ],
     [
-     4.75,
-     -0.35
-    ],
-    [
-     5.75,
-     -1.35
-    ],
-    [
-     7.65,
-     -1.55
-    ],
-    [
-     15.05,
-     -1.55
+     14.15,
+     0.55
     ]
    ],
    "start_xy": [
-    0.85,
-    1.35
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 14.493,
-   "tortuosity": 1.034,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 13.793,
-   "goal_xy": [
-    1.8484,
-    -5.2598
-   ],
-   "id": 1,
-   "route_waypoints": [
-    [
-     15.1701,
-     -3.4505
-    ],
-    [
-     12.85,
-     -3.55
-    ],
-    [
-     7.55,
-     -3.55
-    ],
-    [
-     6.35,
-     -4.65
-    ],
-    [
-     1.8484,
-     -5.2598
-    ]
-   ],
-   "start_xy": [
-    15.1701,
-    -3.4505
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 13.444,
-   "tortuosity": 1.026,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 9.222,
-   "goal_xy": [
-    4.0285,
-    -5.3612
-   ],
-   "id": 2,
-   "route_waypoints": [
-    [
-     8.4434,
-     2.7351
-    ],
-    [
-     4.0285,
-     -5.3612
-    ]
-   ],
-   "start_xy": [
-    8.4434,
-    2.7351
+    4.95,
+    3.55
    ],
    "straight_line_blocked": false,
-   "straight_line_m": 9.222,
+   "straight_line_m": 9.677,
    "tortuosity": 1.0,
    "zones": [
     "all",
@@ -150,36 +71,167 @@
    ]
   },
   {
-   "astar_length_m": 15.478,
+   "astar_length_m": 11.645,
    "goal_xy": [
-    15.3547,
-    -3.5579
+    14.9794,
+    -5.2659
    ],
-   "id": 3,
+   "id": 1,
+   "required_speed_mps": 0.388,
+   "route_clearance_m": 0.412,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     0.9583,
-     -0.2483
+     10.5584,
+     5.2396
     ],
     [
-     3.85,
-     -1.85
+     12.225,
+     -1.625
     ],
     [
-     13.75,
-     -1.95
+     13.075,
+     -2.475
     ],
     [
-     15.3547,
-     -3.5579
+     14.9794,
+     -5.2659
     ]
    ],
    "start_xy": [
-    0.9583,
-    -0.2483
+    10.5584,
+    5.2396
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 14.772,
+   "straight_line_m": 11.398,
+   "tortuosity": 1.022,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.164,
+   "goal_xy": [
+    13.8725,
+    -2.52
+   ],
+   "id": 2,
+   "required_speed_mps": 0.439,
+   "route_clearance_m": 0.541,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     3.2486,
+     4.9616
+    ],
+    [
+     6.125,
+     3.175
+    ],
+    [
+     9.775,
+     1.575
+    ],
+    [
+     13.8725,
+     -2.52
+    ]
+   ],
+   "start_xy": [
+    3.2486,
+    4.9616
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 12.994,
+   "tortuosity": 1.013,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.241,
+   "goal_xy": [
+    5.4464,
+    4.0703
+   ],
+   "id": 3,
+   "required_speed_mps": 0.341,
+   "route_clearance_m": 0.409,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     14.1782,
+     -0.8366
+    ],
+    [
+     12.425,
+     -0.675
+    ],
+    [
+     6.025,
+     3.375
+    ],
+    [
+     5.825,
+     3.575
+    ],
+    [
+     5.4464,
+     4.0703
+    ]
+   ],
+   "start_xy": [
+    14.1782,
+    -0.8366
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.016,
+   "tortuosity": 1.022,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.426,
+   "goal_xy": [
+    4.636,
+    -0.2293
+   ],
+   "id": 4,
+   "required_speed_mps": 0.348,
+   "route_clearance_m": 0.408,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     13.7341,
+     -4.2553
+    ],
+    [
+     7.725,
+     -3.225
+    ],
+    [
+     5.525,
+     -1.375
+    ],
+    [
+     5.225,
+     -1.075
+    ],
+    [
+     4.636,
+     -0.2293
+    ]
+   ],
+   "start_xy": [
+    13.7341,
+    -4.2553
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 9.949,
    "tortuosity": 1.048,
    "zones": [
     "all",
@@ -187,202 +239,200 @@
    ]
   },
   {
-   "astar_length_m": 9.137,
+   "astar_length_m": 10.326,
    "goal_xy": [
-    2.0681,
-    -3.366
+    13.1547,
+    -4.0579
    ],
-   "id": 4,
+   "id": 5,
+   "required_speed_mps": 0.344,
+   "route_clearance_m": 0.444,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     3.6351,
-     5.2439
+     3.0583,
+     -1.9483
     ],
     [
-     3.35,
-     -2.05
+     8.225,
+     -3.275
     ],
     [
-     2.0681,
-     -3.366
+     13.1547,
+     -4.0579
     ]
    ],
    "start_xy": [
-    3.6351,
-    5.2439
+    3.0583,
+    -1.9483
    ],
-   "straight_line_blocked": true,
-   "straight_line_m": 8.751,
-   "tortuosity": 1.044,
+   "straight_line_blocked": false,
+   "straight_line_m": 10.314,
+   "tortuosity": 1.001,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 12.141,
+   "astar_length_m": 10.419,
    "goal_xy": [
-    1.2215,
-    0.4434
+    12.3371,
+    -1.6678
    ],
-   "id": 5,
+   "id": 6,
+   "required_speed_mps": 0.347,
+   "route_clearance_m": 0.414,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     11.9419,
+     2.3413,
+     -3.3469
+    ],
+    [
+     3.425,
+     -2.375
+    ],
+    [
+     3.575,
+     -2.275
+    ],
+    [
+     12.3371,
+     -1.6678
+    ]
+   ],
+   "start_xy": [
+    2.3413,
+    -3.3469
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.136,
+   "tortuosity": 1.028,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.456,
+   "goal_xy": [
+    13.3298,
+    5.2588
+   ],
+   "id": 7,
+   "required_speed_mps": 0.449,
+   "route_clearance_m": 0.413,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     1.2663,
+     0.4557
+    ],
+    [
+     3.825,
+     1.675
+    ],
+    [
+     9.775,
+     2.275
+    ],
+    [
+     13.3298,
+     5.2588
+    ]
+   ],
+   "start_xy": [
+    1.2663,
+    0.4557
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 12.985,
+   "tortuosity": 1.036,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 8.913,
+   "goal_xy": [
+    9.4215,
+    -1.5566
+   ],
+   "id": 8,
+   "required_speed_mps": 0.297,
+   "route_clearance_m": 0.421,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     14.9419,
      5.0508
     ],
     [
-     6.35,
-     3.05
+     11.275,
+     -0.775
     ],
     [
-     3.85,
-     3.05
+     11.125,
+     -0.925
     ],
     [
-     1.2215,
-     0.4434
+     9.4215,
+     -1.5566
     ]
    ],
    "start_xy": [
-    11.9419,
+    14.9419,
     5.0508
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 11.669,
-   "tortuosity": 1.04,
+   "straight_line_m": 8.61,
+   "tortuosity": 1.035,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 11.553,
+   "astar_length_m": 11.405,
    "goal_xy": [
-    7.6486,
+    6.8486,
     5.1546
    ],
-   "id": 6,
+   "id": 9,
+   "required_speed_mps": 0.38,
+   "route_clearance_m": 0.404,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     3.3218,
-     -5.0278
+     10.2218,
+     -5.2278
     ],
     [
-     6.45,
-     -1.05
+     10.325,
+     -2.625
     ],
     [
-     7.45,
-     0.95
+     8.825,
+     -0.625
     ],
     [
-     7.75,
-     5.05
+     7.825,
+     4.225
     ],
     [
-     7.6486,
+     6.8486,
      5.1546
     ]
    ],
    "start_xy": [
-    3.3218,
-    -5.0278
+    10.2218,
+    -5.2278
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 11.064,
-   "tortuosity": 1.044,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 9.542,
-   "goal_xy": [
-    6.8502,
-    -0.2299
-   ],
-   "id": 7,
-   "route_waypoints": [
-    [
-     15.0351,
-     4.6745
-    ],
-    [
-     6.8502,
-     -0.2299
-    ]
-   ],
-   "start_xy": [
-    15.0351,
-    4.6745
-   ],
-   "straight_line_blocked": false,
-   "straight_line_m": 9.542,
-   "tortuosity": 1.0,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 8.55,
-   "goal_xy": [
-    10.9558,
-    4.7645
-   ],
-   "id": 8,
-   "route_waypoints": [
-    [
-     2.9525,
-     3.4521
-    ],
-    [
-     9.65,
-     3.45
-    ],
-    [
-     10.9558,
-     4.7645
-    ]
-   ],
-   "start_xy": [
-    2.9525,
-    3.4521
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 8.11,
-   "tortuosity": 1.054,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 9.267,
-   "goal_xy": [
-    15.2433,
-    2.168
-   ],
-   "id": 9,
-   "route_waypoints": [
-    [
-     6.5317,
-     5.3273
-    ],
-    [
-     15.2433,
-     2.168
-    ]
-   ],
-   "start_xy": [
-    6.5317,
-    5.3273
-   ],
-   "straight_line_blocked": false,
-   "straight_line_m": 9.267,
-   "tortuosity": 1.0,
+   "straight_line_m": 10.917,
+   "tortuosity": 1.045,
    "zones": [
     "all",
     "all"
@@ -391,8 +441,8 @@
  ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
-  15.05,
-  -1.55
+  14.15,
+  0.55
  ],
  "layout_attempt": 0,
  "manifest_path": "config/benchmark_v3/BENCH3_T_static_s001.json",
@@ -407,32 +457,27 @@
  },
  "route_waypoints": [
   [
-   0.85,
-   1.35
+   4.95,
+   3.55
   ],
   [
-   4.75,
-   -0.35
-  ],
-  [
-   5.75,
-   -1.35
-  ],
-  [
-   7.65,
-   -1.55
-  ],
-  [
-   15.05,
-   -1.55
+   14.15,
+   0.55
   ]
  ],
+ "rules": {
+  "episode_seconds": 30.0,
+  "max_route_m": 18.0,
+  "min_collider_width_m": 0.1,
+  "route_clearance_m": 0.4
+ },
  "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "227a0b013de203a83e656f73f5ce7d4ef244fc557adb990f8ec1dcffa6df0f99",
+ "sha256": "714770168d0e9dd6c5896612ca5a66398576fca93d78b898e51851b8f1683389",
+ "spec_version": "3.1",
  "start_xy": [
-  0.85,
-  1.35
+  4.95,
+  3.55
  ],
  "static_colliders": [
   {

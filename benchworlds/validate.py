@@ -21,7 +21,7 @@ import numpy as np
 from dns.scenario import PlacedObstacle, Scenario, load_default
 from dns.sensing import LidarMapping, cast_rays
 
-from .model import LIDAR_RANGE_M, loop_position
+from .model import LIDAR_RANGE_M, loop_position, shuttle_position
 
 #: Asset classes whose W3 error is reported separately (D-9 leans on this).
 UNCLASSIFIED = "other"
@@ -84,7 +84,19 @@ def bounds_of(manifest: dict) -> tuple[np.ndarray, np.ndarray]:
 # movers
 # ---------------------------------------------------------------------------
 def mover_xy(record: dict, t: float) -> tuple[float, float]:
-    """Where one mover is at time ``t``, by the manifest's own path model."""
+    """Where one mover is at time ``t``, by the manifest's own motion model.
+
+    Reads ``motion`` so a shuttling vehicle is reconstructed from its
+    trapezoidal profile; a manifest written before that field existed falls
+    back to the constant-speed loop.
+    """
+    motion = record.get("motion") or {"type": "loop"}
+    if motion.get("type") == "shuttle":
+        return shuttle_position(motion["a_xy"], motion["b_xy"],
+                                float(motion["v_max_mps"]),
+                                float(motion["a_max_mps2"]),
+                                float(motion["dwell_s"]),
+                                float(motion["phase_s"]), t)
     return loop_position([tuple(w) for w in record["waypoints"]],
                          float(record["speed_mps"]), t)
 
