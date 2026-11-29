@@ -2,6 +2,22 @@
 
 All notable changes to the simulation environment.
 
+## [Unreleased] — 2026-11-30 — v3.1 worlds run in Webots; first screenshots and GIFs
+
+Frozen Phase 1 files are untouched: `config/scenarios/`, the `DNS_*` worlds, `results/v1_*`, `results/v2_S6/` and `evidence/`. One existing file changed on purpose: `protos/DnsQuadcopter.proto` gained the field `detailedVisual` (default `FALSE`, so Phase 1 worlds look and behave exactly as before).
+
+### Added
+- **Webots validation of the four worlds** (`results/bench_v3/validation/`): W1 loads (node count), W2 movers follow their model, W4 real-time factor, W5 reset and W7 flown start → goal pass in all four. W3 (LiDAR against the analytic ray cast) passes in the Car Park and is open for three Webots meshes in the others (pallet stacks, doors, fridges).
+- **Ten start/goal pairs per seed** and frozen seed splits (`config/benchmark_v3/seeds.json`: training 1000–1999, validation 2000–2049, test 3000–3029). Start and goal pads can be moved per pair.
+- **A detailed 3D look for the drone** (`detailedVisual TRUE` in the v3 worlds), visual only: scans and trajectories identical to the plain drone (`results/bench_v3/drone/w8.json`).
+- **First Webots media of the four worlds** (`assets/worlds_v3/`, `docs/worlds/GALLERY_V3_PREVIEW.md`): overview, 3D map, top view, drone close-up, the three versions, and GIFs of the flight, the movers, the changing start/goal pairs and a chase view. In these media the drone is moved along the A* reference route by the capture rig (`controllers/dns_capture_rig/`, `scripts/media/capture_preview.py`): a preview, not a navigation run.
+- `docs/WEBOTS.md`: Webots setup, including that the first open of a world needs internet.
+
+### Changed
+- **Webots assets are named by absolute R2025a URLs** (`raw.githubusercontent.com/cyberbotics/webots/R2025a/...`); `webots://` names were silently dropped on an install without local PROTO files. Asset fields are verified against the R2025a tag.
+- **v3.1 world rules:** every planned route is at most 18 m and stays at least 0.40 m from every static obstacle; vans move as `shuttle` vehicles (drive, stop, reverse); people and carts walk loops with rounded corners; collision footprints are the measured Webots shapes; the Car Park is 18 × 20 m with a 6 m aisle. Every layout and pair 0 changed from the v3 preview, which was never used for training.
+- README: the four worlds are shown from Webots at the top; the Phase 1 GIF moved to its own section.
+
 ## [Unreleased] — 2026-11-28 — Phase 2 (benchmark): paper analysed, v3 worlds, objectives, README rewritten
 
 No existing simulation code, scenario, world or result changed: `dns/`, `protos/`, `config/scenarios/`, the `DNS_*` worlds and `results/v2_S6/` are untouched. Everything below is either added, or documentation.
