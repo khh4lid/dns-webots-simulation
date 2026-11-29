@@ -21,7 +21,7 @@ import numpy as np
 
 from dns.worldgen import look_at_rotation
 
-from .assets import BASE_NODES, LOCAL_PROTOS, PROTOS
+from .assets import BASE_NODES, DEFAULT_URL_FORM, LOCAL_PROTOS, PROTOS, resolve_url
 from .model import (CRUISE_ALTITUDE_M, DRONE_RADIUS_M, LIDAR_MOUNT_M, LIDAR_RANGE_M,
                     Agent, Collider, Decor)
 
@@ -54,7 +54,8 @@ class MF:
 
 
 class Writer:
-    def __init__(self):
+    def __init__(self, url_form: str = DEFAULT_URL_FORM):
+        self.url_form = url_form
         self.used: dict[str, str] = {}
         self.defs: set[str] = set()
         self.emitted: set[str] = set()
@@ -75,7 +76,7 @@ class Writer:
         allowed = (PROTOS.get(type_) or LOCAL_PROTOS.get(type_))
         if allowed is not None:
             declared = allowed.fields
-            self.used[type_] = allowed.url
+            self.used[type_] = resolve_url(allowed.url, self.url_form)
         elif type_ in BASE_NODES:
             declared = BASE_NODES[type_]
         else:
@@ -371,9 +372,10 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
 # ---------------------------------------------------------------------------
 # the world
 # ---------------------------------------------------------------------------
-def world_text(world, tier: str, manifest: dict) -> str:
+def world_text(world, tier: str, manifest: dict,
+               url_form: str = DEFAULT_URL_FORM) -> str:
     """Complete ``.wbt`` text for one world and tier."""
-    w = Writer()
+    w = Writer(url_form)
     d = world.design
     (lx, ly), (hx, hy) = d.low, d.high
     sx, sy = hx - lx, hy - ly
@@ -457,7 +459,9 @@ def world_text(world, tier: str, manifest: dict) -> str:
         "# STATUS   : preview. Generated and statically checked (tests/test_benchworlds.py);",
         "#            not yet opened in Webots. See docs/benchmark/WORLDS_V3.md.",
         "# Frames   : manifest in DNS (+x forward, +y right); this file in Webots ENU,",
-        "#            y_webots = -y_dns. Assets: webots:// paths of Webots R2025a (offline).",
+        "#            y_webots = -y_dns.",
+        f"# Assets   : Webots R2025a PROTOs, url form '{url_form}'. Referenced, never copied.",
+        "#            The first open downloads them; Webots caches them afterwards.",
         "# The drone's controller is <extern>, as in every DNS world.",
         "# " + "-" * 75,
         "",

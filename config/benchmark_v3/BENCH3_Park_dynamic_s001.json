@@ -398,7 +398,7 @@
  ],
  "schema": "dns-bench-world-v3-preview",
  "seed": 1,
- "sha256": "0f77ba604c9b5445baeef91232c65cbb0198c5a73cfc945f6a6e7485ddf93277",
+ "sha256": "fa3d6d9ed9809e766d594568766f94ed40760dc12d80a2dccf164fe9bbceddf7",
  "start_xy": [
   14.25,
   6.95
@@ -617,7 +617,10 @@
  "tier": "dynamic",
  "title": "Park",
  "webots": {
+  "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
+  "asset_url_form": "raw",
   "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "first_open_needs_internet": true,
   "release": "R2025a",
   "world_file": "worlds/BENCH3_Park_dynamic_s001.wbt"
  },

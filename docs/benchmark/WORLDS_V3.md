@@ -144,7 +144,28 @@ Every world is checked against this rule when it is generated, and again by the 
 
 ## Webots assets
 
-All are Webots R2025a assets referenced by `webots://` path, so they load offline. Each name and every field we set was checked against the source at commit `c6793d8` ([`benchworlds/assets.py`](../../benchworlds/assets.py)).
+All are Webots R2025a assets, **referenced and never copied**. Each name and every field we set was checked against the Webots source at tag `R2025a`, commit `c6793d8` ([`benchworlds/assets.py`](../../benchworlds/assets.py)). Re-check it with `python scripts/fetch_webots_protos.py` then `python -m benchworlds --verify-assets-tag`.
+
+### How the asset URLs resolve, and why the first open needs internet
+
+A Webots **installation** does not have to contain the PROTO sources, and the R2025a Windows install contains none: every asset folder holds only a `webots.yaml`, and `projects/**/*.proto` is empty. Webots resolves a `webots://` path against `WEBOTS_HOME`, finds nothing, and **drops the node without logging anything**.
+
+That was measured here, not assumed. `BENCH3_Factory_static_s001.wbt` declares 44 root nodes; with `webots://` paths Webots built **15** — no floor, no walls, no background — while `results/webots.log` stayed empty. The LiDAR returned a hit on 162 of 720 beams because there was no arena boundary to see.
+
+The worlds therefore name every Webots asset by absolute URL, exactly as Webots' own R2025a worlds do:
+
+```
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
+```
+
+With that one change the same world builds **44 of 44** nodes and the LiDAR returns a hit on **612** of 720 beams. Pinning the tag also pins the asset version, so a world is reproducible.
+
+Consequences to know:
+
+- **The first open of a world needs internet.** Webots downloads the assets and caches them under `%LOCALAPPDATA%\Cyberbotics\Webots\cache\assets`; later opens are offline. The first cold open here took over 240 s, so warm the cache with `python scripts/warm_webots_cache.py` before measuring anything (see W4).
+- **`webots://` is still available** as a generator option, `python -m benchworlds --url-form webots`, for a full Webots *source* checkout. It is off by default.
+- **W1 counts nodes.** "0 errors and 0 warnings" cannot detect this failure, so W1 compares the nodes Webots built against the nodes the `.wbt` declares ([`benchworlds/census.py`](../../benchworlds/census.py)).
+- The Phase 1 (v2) worlds are **not** affected: they reference only the project's own `../protos/DnsQuadcopter.proto`, so they always did load offline.
 
 | Used for | Webots PROTO |
 |---|---|

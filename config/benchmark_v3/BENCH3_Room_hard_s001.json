@@ -419,7 +419,7 @@
  ],
  "schema": "dns-bench-world-v3-preview",
  "seed": 1,
- "sha256": "9323fae105a796e23dc981afd9603fd1801e0c913dba379cb4481a80c88a3b09",
+ "sha256": "151f676a7d4bb4ddea59669ef0e63f479d2243c0eefbc82b09b296ec1e6b1cbd",
  "start_xy": [
   8.95,
   2.25
@@ -942,7 +942,10 @@
  "tier": "hard",
  "title": "Room",
  "webots": {
+  "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
+  "asset_url_form": "raw",
   "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "first_open_needs_internet": true,
   "release": "R2025a",
   "world_file": "worlds/BENCH3_Room_hard_s001.wbt"
  },

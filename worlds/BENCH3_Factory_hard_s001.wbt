@@ -1,40 +1,42 @@
 #VRML_SIM R2025a utf8
 
 EXTERNPROTO "../protos/DnsQuadcopter.proto"
-EXTERNPROTO "webots://projects/appearances/protos/Cardboard.proto"
-EXTERNPROTO "webots://projects/appearances/protos/CorrugatedMetal.proto"
-EXTERNPROTO "webots://projects/appearances/protos/GalvanizedMetal.proto"
-EXTERNPROTO "webots://projects/appearances/protos/RoughConcrete.proto"
-EXTERNPROTO "webots://projects/humans/pedestrian/protos/Pedestrian.proto"
-EXTERNPROTO "webots://projects/objects/apartment_structure/protos/Wall.proto"
-EXTERNPROTO "webots://projects/objects/backgrounds/protos/TexturedBackground.proto"
-EXTERNPROTO "webots://projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
-EXTERNPROTO "webots://projects/objects/factory/containers/protos/CardboardBox.proto"
-EXTERNPROTO "webots://projects/objects/factory/containers/protos/PlasticCrate.proto"
-EXTERNPROTO "webots://projects/objects/factory/pallet/protos/WoodenPallet.proto"
-EXTERNPROTO "webots://projects/objects/factory/pallet/protos/WoodenPalletStack.proto"
-EXTERNPROTO "webots://projects/objects/factory/tools/protos/PlatformCart.proto"
-EXTERNPROTO "webots://projects/objects/floors/protos/Floor.proto"
-EXTERNPROTO "webots://projects/objects/obstacles/protos/OilBarrel.proto"
-EXTERNPROTO "webots://projects/objects/solids/protos/SolidBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Cardboard.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/CorrugatedMetal.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/GalvanizedMetal.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/RoughConcrete.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/CardboardBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/PlasticCrate.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/pallet/protos/WoodenPallet.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/pallet/protos/WoodenPalletStack.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/tools/protos/PlatformCart.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/obstacles/protos/OilBarrel.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/solids/protos/SolidBox.proto"
 
 # ---------------------------------------------------------------------------
 # DNS benchmark world v3 -- Factory, tier 'hard', seed 1
 # Modelled on the benchmark scene: Factory: shelves and boxes, 3 pedestrians (TVT 2026, Fig. 10a)
 # Manifest : config/benchmark_v3/BENCH3_Factory_hard_s001.json
-# sha256   : 2cf0069daaa82d7abb3f7de46283656d166b4c72288557a8c971aff4d0f52472
+# sha256   : 0d40eed11e6b18d69d917af892e02b730291dab65c288cc86ab251a8456adbe2
 # GENERATED FILE: edit benchworlds/ and run  python -m benchworlds
 # STATUS   : preview. Generated and statically checked (tests/test_benchworlds.py);
 #            not yet opened in Webots. See docs/benchmark/WORLDS_V3.md.
 # Frames   : manifest in DNS (+x forward, +y right); this file in Webots ENU,
-#            y_webots = -y_dns. Assets: webots:// paths of Webots R2025a (offline).
+#            y_webots = -y_dns.
+# Assets   : Webots R2025a PROTOs, url form 'raw'. Referenced, never copied.
+#            The first open downloads them; Webots caches them afterwards.
 # The drone's controller is <extern>, as in every DNS world.
 # ---------------------------------------------------------------------------
 WorldInfo {
   info [
     "DNS benchmark world v3 (preview): Factory, tier hard, seed 1"
     "Modelled on: Factory: shelves and boxes, 3 pedestrians (TVT 2026, Fig. 10a)"
-    "Manifest: config/benchmark_v3/BENCH3_Factory_hard_s001.json  sha256 2cf0069daaa82d7abb3f7de46283656d166b4c72288557a8c971aff4d0f52472"
+    "Manifest: config/benchmark_v3/BENCH3_Factory_hard_s001.json  sha256 0d40eed11e6b18d69d917af892e02b730291dab65c288cc86ab251a8456adbe2"
     "Generated by benchworlds; do not hand-edit. Regenerate with python -m benchworlds"
     "Status: generated and statically checked; not yet opened in Webots"
   ]
