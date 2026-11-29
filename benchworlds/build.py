@@ -936,9 +936,11 @@ def main(argv=None) -> int:
                              "config/benchmark_v3/seeds.json and exit")
     parser.add_argument("--verify-assets", metavar="WEBOTS_SRC",
                         help="check the asset table against a Webots source checkout")
-    parser.add_argument("--verify-assets-tag", action="store_true",
-                        help=f"check the table against the {WEBOTS_RELEASE} tag checkout "
-                             "made by scripts/fetch_webots_protos.py")
+    parser.add_argument("--verify-assets-tag", nargs="?", const=WEBOTS_RELEASE,
+                        metavar="TAG",
+                        help=f"check the table against the Webots release tag checkout "
+                             f"made by scripts/fetch_webots_protos.py "
+                             f"(default {WEBOTS_RELEASE})")
     parser.add_argument("--url-form", choices=URL_FORMS, default=DEFAULT_URL_FORM,
                         help="how EXTERNPROTO names Webots assets: 'raw' absolute URLs "
                              "(works on a plain installation), or 'webots' webots:// paths "
@@ -946,6 +948,11 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     source = args.verify_assets
     if args.verify_assets_tag:
+        if args.verify_assets_tag != WEBOTS_RELEASE:
+            print(f"the asset table is pinned to {WEBOTS_RELEASE}, not "
+                  f"{args.verify_assets_tag}. Change WEBOTS_RELEASE in "
+                  f"benchworlds/assets.py to move it, then re-verify.")
+            return 1
         source = tag_source_dir()
         if not Path(source).is_dir():
             print(f"{source} is missing. Run: python scripts/fetch_webots_protos.py")
