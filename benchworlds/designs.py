@@ -149,7 +149,7 @@ class Factory(Design):
     background = "factory"
     floor = ("RoughConcrete", 2.0)
     perimeter_look = ("CorrugatedMetal", (0.78, 0.8, 0.82))
-    min_start_goal_m, max_start_goal_m = 8.0, 15.0
+    min_start_goal_m, max_start_goal_m = 8.0, 14.0
     dynamic = (AgentSpec("crossing"), AgentSpec("emerging"), AgentSpec("wandering"))
 
     RACK_DEPTH = 1.0
@@ -201,15 +201,24 @@ class Factory(Design):
         for i in range(int(rng.integers(2, 5))):
             pallets = int(rng.integers(10, 14))
             place(lambda: Collider(f"pallet_stack_{i + 1}", "storage", "pallet_stack", "box",
-                                   anywhere(), size_xy=(1.2, 0.8), yaw=yaw_q(),
-                                   top=0.14 * pallets, look={"pallets": pallets}))
+                                   anywhere(), size_xy=(1.24, 0.93), yaw=yaw_q(),
+                                   top=0.14 * pallets,
+                                   # EUR pallet 1.2 x 0.8 m (EN 13698-1) is what
+                                   # is drawn; a stack measures 1.24 x 0.93 at
+                                   # the scan plane, which is what collides.
+                                   look={"pallets": pallets,
+                                         "draw_size": (1.2, 0.8)}))
         for i in range(int(rng.integers(1, 4))):
             place(lambda: Collider(f"box_stack_{i + 1}", "storage", "box_stack", "box",
-                                   anywhere(), size_xy=(0.6, 0.6), yaw=yaw_q(), top=1.8,
-                                   look={"size": 0.6, "count": 3}))
+                                   anywhere(), size_xy=(0.62, 0.62), yaw=yaw_q(), top=1.8,
+                                   look={"size": 0.6, "count": 3,
+                                         "draw_size": (0.6, 0.6)}))
         for i in range(int(rng.integers(1, 4))):
             place(lambda: Collider(f"drums_{i + 1}", "storage", "drum_stack", "cylinder",
-                                   anywhere(), radius=0.305, top=1.76))
+                                   anywhere(), radius=0.313, top=1.76,
+                                   # OilBarrel is drawn at its real 0.305 m
+                                   # radius; it measures 0.313 m at the plane.
+                                   look={"draw_radius": 0.305}))
         for i in range(int(rng.integers(1, 3))):          # tool cabinets against a wall
             def against_wall(i=i):
                 side = int(rng.integers(4))
@@ -349,8 +358,16 @@ class Room(Design):
                 size = (width, self.T) if along_x else (self.T, width)
                 if kind == "door" and rng.random() < 0.3 and closed < 4:
                     closed += 1
-                    colliders.append(Collider(oid, "door", "door", "box", xy, size_xy=size,
-                                              top=self.wall_height, look=look))
+                    # Measured at the scan plane, not the nominal clear width:
+                    # a Door PROTO is 1.22 m across its frame, not 1.00 m, and
+                    # 0.144 m deep (results/bench_v3/asset_probe.json).
+                    leaf = ((1.22, 0.144) if along_x else (0.144, 1.22))
+                    colliders.append(Collider(oid, "door", "door", "box", xy, size_xy=leaf,
+                                              top=self.wall_height,
+                                              # Draw the 1.0 m clear opening;
+                                              # the PROTO's frame makes the real
+                                              # body 1.22 m across.
+                                              look={**look, "draw_size": size}))
                 else:
                     decor.append(Decor(f"{oid}_lintel", "lintel", xy, top=self.wall_height,
                                        bottom=self.HEADER, look={"size": size, **look}))
@@ -366,7 +383,7 @@ class Room(Design):
 
         # Furniture against room walls, clear of every opening.
         door_points = [((o[3], o[2]) if o[1] else (o[2], o[3])) for o in openings]
-        items = (("fridge", (0.7, 0.7), 1.8, "Fridge"), ("wardrobe", (1.2, 0.6), 2.0, "VarnishedPine"),
+        items = (("fridge", (0.87, 0.72), 1.8, "Fridge"), ("wardrobe", (1.2, 0.6), 2.0, "VarnishedPine"),
                  ("bookcase", (0.9, 0.35), 1.9, "PaintedWood"),
                  ("filing_cabinet", (0.5, 0.6), 1.35, "GalvanizedMetal"))
         n = 0
@@ -442,7 +459,7 @@ class TScene(Design):
     background = "noon_building_overcast"
     floor = ("CementTiles", 1.0)
     perimeter_look = ("Roughcast", (0.92, 0.92, 0.9))
-    min_start_goal_m, max_start_goal_m = 8.0, 15.0
+    min_start_goal_m, max_start_goal_m = 8.0, 14.0
     dynamic = (AgentSpec("sweep"), AgentSpec("sweep"), AgentSpec("wandering"),
                AgentSpec("wandering"))
 
@@ -491,15 +508,15 @@ class Park(Design):
     key, title, index = "park", "Park", 4
     paper_scene = ("Park: underground car park, parked vehicles, 3 pedestrians appearing "
                    "from behind them (TVT 2026, Fig. 10d)")
-    low, high = (0.0, -9.0), (18.0, 9.0)
+    low, high = (0.0, -10.0), (18.0, 10.0)
     background = "factory"
     floor = ("Asphalt", 3.0)
     perimeter_look = ("RoughConcrete", (0.75, 0.75, 0.73))
-    min_start_goal_m, max_start_goal_m = 9.0, 17.0
+    min_start_goal_m, max_start_goal_m = 9.0, 15.0
     dynamic = (AgentSpec("emerging"), AgentSpec("emerging"), AgentSpec("crossing"))
     extras = (AgentSpec("overtaking"), AgentSpec("lane", "van"))
 
-    LANE = 2.0          # half-width of the driving lane
+    LANE = 3.0          # half-width of the 6.0 m driving aisle (UK 90-degree bays)
     BAY_W, BAY_D = 3.0, 7.0
     #: Sprinter body footprint from its boundingObject (R2025a): 6.6 x 2.0 m,
     #: 2.69 m tall, centred 1.69 m ahead of the PROTO origin.

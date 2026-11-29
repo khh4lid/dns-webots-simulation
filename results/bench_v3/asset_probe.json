@@ -1,0 +1,162 @@
+{
+ "assets": [
+  {
+   "asset": "pedestrian",
+   "proto": "Pedestrian",
+   "expected": {
+    "shape": "cylinder",
+    "radius_m": 0.3
+   },
+   "hit_points": 213,
+   "xy": [
+    6.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.1245,
+    "half_y_m": 0.3006,
+    "radius_m": 0.3063,
+    "p95_radius_m": 0.2942
+   }
+  },
+  {
+   "asset": "van",
+   "proto": "MercedesBenzSprinterSimple",
+   "expected": {
+    "shape": "box",
+    "half_x_m": 3.3,
+    "half_y_m": 1.0
+   },
+   "hit_points": 3060,
+   "xy": [
+    15.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 3.2792,
+    "half_y_m": 4.2149,
+    "radius_m": 4.2194,
+    "p95_radius_m": 3.1256
+   }
+  },
+  {
+   "asset": "cart_loaded",
+   "proto": "PlatformCart",
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.45,
+    "half_y_m": 0.25
+   },
+   "hit_points": 454,
+   "xy": [
+    24.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.4641,
+    "half_y_m": 0.2615,
+    "radius_m": 0.5309,
+    "p95_radius_m": 0.4965
+   }
+  },
+  {
+   "asset": "pallet_stack",
+   "proto": "WoodenPalletStack",
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.6,
+    "half_y_m": 0.4
+   },
+   "hit_points": 480,
+   "xy": [
+    33.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.6211,
+    "half_y_m": 0.4627,
+    "radius_m": 0.7495,
+    "p95_radius_m": 0.723
+   }
+  },
+  {
+   "asset": "box_stack",
+   "proto": "CardboardBox",
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.3,
+    "half_y_m": 0.3
+   },
+   "hit_points": 408,
+   "xy": [
+    42.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.3109,
+    "half_y_m": 0.3109,
+    "radius_m": 0.4314,
+    "p95_radius_m": 0.412
+   }
+  },
+  {
+   "asset": "drum_stack",
+   "proto": "OilBarrel",
+   "expected": {
+    "shape": "cylinder",
+    "radius_m": 0.305
+   },
+   "hit_points": 336,
+   "xy": [
+    51.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.3133,
+    "half_y_m": 0.3133,
+    "radius_m": 0.3178,
+    "p95_radius_m": 0.3139
+   }
+  },
+  {
+   "asset": "door_closed",
+   "proto": "Door",
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.5,
+    "half_y_m": 0.06
+   },
+   "hit_points": 414,
+   "xy": [
+    60.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.6098,
+    "half_y_m": 0.072,
+    "radius_m": 0.6099,
+    "p95_radius_m": 0.5684
+   }
+  },
+  {
+   "asset": "fridge",
+   "proto": "Fridge",
+   "expected": {
+    "shape": "box",
+    "half_x_m": 0.35,
+    "half_y_m": 0.35
+   },
+   "hit_points": 494,
+   "xy": [
+    69.0,
+    0.0
+   ],
+   "measured": {
+    "half_x_m": 0.4355,
+    "half_y_m": 0.3613,
+    "radius_m": 0.5477,
+    "p95_radius_m": 0.5173
+   }
+  }
+ ]
+}

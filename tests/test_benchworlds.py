@@ -28,6 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from benchworlds import assets, build, model, wbt                 # noqa: E402
+from benchworlds.census import census                             # noqa: E402
 from benchworlds.designs import DESIGNS, TIERS                    # noqa: E402
 from dns.scenario import Scenario                                 # noqa: E402
 
@@ -63,6 +64,20 @@ FACTS = {key: build.audit(world) for key, world in WORLDS.items()}
 PAPER_PEDESTRIANS = {"factory": 3, "room": 2, "t": 4, "park": 3}   # TVT 2026, p. 8
 
 
+def load_director():
+    """Import the scene-director controller as a module, by path."""
+    path = (PROJECT_ROOT / "controllers" / "dns_scene_director"
+            / "dns_scene_director.py")
+    stub = types.ModuleType("controller")
+    stub.Supervisor = object
+    sys.modules.setdefault("controller", stub)
+    spec = importlib.util.spec_from_file_location("dns_scene_director_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def wbt_path(world, tier) -> Path:
     return PROJECT_ROOT / "worlds" / f"{build.stem(world, tier)}.wbt"
 
@@ -91,14 +106,353 @@ def _():
         assert info.fields, name
 
 
-@test("asset table matches the Webots R2025a source (set WEBOTS_SRC to run)")
+@test("asset table matches the Webots R2025a source")
 def _():
     # Breaks: a field name Webots does not declare, so the world loads with errors.
-    root = os.environ.get("WEBOTS_SRC")
-    if not root:
+    # An installed Webots carries no PROTO files, so the tag checkout made by
+    # scripts/fetch_webots_protos.py is the default source here (D-3).
+    root = os.environ.get("WEBOTS_SRC") or assets.tag_source_dir()
+    if not Path(root).is_dir():
         return "skip"
     problems = assets.verify_against_source(root)
     assert not problems, problems
+
+
+@test("every world names its PROTOs by absolute R2025a URL, not webots:// (D-1)")
+def _():
+    # Breaks: the exact failure that made the first 12 worlds load without walls
+    # or floor. An installed Webots has no PROTO files, so webots:// resolves to
+    # nothing and Webots drops the node *without logging anything*.
+    assert assets.DEFAULT_URL_FORM == "raw", assets.DEFAULT_URL_FORM
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            urls = census(wbt_path(world, tier)).externprotos
+            assert urls, (key, tier)
+            for url in urls:
+                if url.startswith(".."):
+                    continue                      # the project's own airframe
+                assert url.startswith(assets.RAW_BASE), (key, tier, url)
+                name = url.rsplit("/", 1)[-1].removesuffix(".proto")
+                assert name in assets.PROTOS, (key, tier, url)
+                assert assets.PROTOS[name].url.removeprefix("webots://") == \
+                    url.removeprefix(assets.RAW_BASE), (key, tier, url)
+
+
+@test("both URL forms are expressible, and only the raw form is absolute")
+def _():
+    # Breaks: the webots:// escape hatch for a full source checkout, which the
+    # ground rule "reference PROTOs, never copy them" is written against.
+    path = assets.PROTOS["Wall"].url
+    assert assets.resolve_url(path, "webots") == path
+    raw = assets.resolve_url(path, "raw")
+    assert raw == assets.RAW_BASE + path.removeprefix("webots://")
+    assert raw.startswith("https://raw.githubusercontent.com/cyberbotics/webots/R2025a/")
+    # A URL that is already absolute is never rewritten twice.
+    assert assets.resolve_url(raw, "raw") == raw
+    try:
+        assets.resolve_url(path, "nonsense")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown url form must be rejected")
+
+
+@test("the node census reads back exactly what the writer wrote")
+def _():
+    # Breaks: W1's node counting (D-4), which is the only thing that catches a
+    # silently dropped PROTO. If the census miscounts, W1 passes while a world
+    # is missing its walls.
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            text = wbt_path(world, tier).read_text(encoding="utf8")
+            counted = census(text)
+            # Count the root nodes independently: a line at column 0 opening a node.
+            expected = len(re.findall(r"^(?:DEF\s+\S+\s+)?[A-Z]\w*\s*\{", text, re.M))
+            assert counted.total == expected, (key, tier, counted.total, expected)
+            assert "DNS_DRONE" in counted.defs, (key, tier, counted.defs)
+            # Every agent is reachable by DEF, so W1/W2 can find it in Webots.
+            manifest = json.loads(manifest_path(world, tier).read_text(encoding="utf8"))
+            for agent in manifest["agents"]:
+                assert f"AGENT_{agent['id'].upper()}" in counted.defs, (key, tier, agent["id"])
+            assert "floor" in counted.names, (key, tier)
+
+
+@test("every seed carries ten start/goal pairs, and pair 0 is the original one")
+def _():
+    # Breaks: the dynamic-points promise. A fixed goal is the benchmark's main
+    # limitation (its goal is always (10, 0)), so this is the headline claim.
+    for key, world in WORLDS.items():
+        assert len(world.episodes) == build.PAIRS_PER_SEED, (key, len(world.episodes))
+        ids = [e.id for e in world.episodes]
+        assert ids == list(range(build.PAIRS_PER_SEED)), (key, ids)
+        first = world.episodes[0]
+        assert np.allclose(first.start, world.start), key
+        assert np.allclose(first.goal, world.goal), key
+
+
+@test("every pair is clear, in range, A*-feasible and in the right zones")
+def _():
+    # Breaks: an episode the drone cannot fly, or one that starts on top of a
+    # body, or -- in the Office -- one that starts and ends in the same room.
+    for key, world in WORLDS.items():
+        design, space = world.design, world.space
+        walk = build.Space(design, world.colliders + world.blockers)
+        for episode in world.episodes:
+            tag = (key, episode.id)
+            for point in (episode.start, episode.goal):
+                assert float(walk.clearance(point)[0]) >= \
+                    build.START_GOAL_CLEARANCE_M - 1e-9, (tag, "too close to a body")
+                assert design.inside(point, 0.0), (tag, "outside the arena")
+            distance = math.dist(episode.start, episode.goal)
+            assert design.min_start_goal_m - 1e-9 <= distance <= design.max_start_goal_m + 1e-9, \
+                (tag, distance)
+            assert design.zones_ok(episode.start, episode.goal), (tag, episode.zones)
+            route = space.route(episode.start, episode.goal, build.PLAN_RADIUS_M)
+            assert route is not None, (tag, "no A* route for the 0.22 m disc")
+            assert build.path_length(route) <= build.MAX_ROUTE_M + 1e-6, (tag, "route too long")
+            # D-14: the published reference route fits the 30 s episode.
+            length = build.path_length(episode.route)
+            assert length <= build.MAX_ROUTE_M + 1e-6, (tag, "reference route too long")
+            assert length / build.EPISODE_SECONDS <= 1.2, (tag, "needs more than 1.2 m/s")
+            # D-15: measured from the centreline, re-derived here rather than
+            # trusting the number the generator stored.
+            assert world.fine is not None, tag
+            measured = world.fine.route_clearance(episode.route)
+            assert measured >= build.ROUTE_CLEARANCE_M - 1e-6,                 (tag, "route clearance", round(measured, 3))
+
+
+@test("no mover ever blocks any pair's start or goal, over the whole window")
+def _():
+    # Breaks: the guarantee that every one of the ten pairs stays flyable in
+    # the dynamic and hard tiers, not just the pair the movers were drawn for.
+    for key, world in WORLDS.items():
+        times = model.check_times()
+        for agent in world.agents:
+            track = build.positions(agent, times)
+            for episode in world.episodes:
+                start_gap = build.surface_gap_series(agent, track, episode.start).min()
+                goal_gap = build.surface_gap_series(agent, track, episode.goal).min()
+                assert start_gap >= build.START_AGENT_GAP_M - 1e-6, \
+                    (key, episode.id, agent.id, "start", round(float(start_gap), 4))
+                assert goal_gap >= build.GOAL_AGENT_GAP_M - 1e-6, \
+                    (key, episode.id, agent.id, "goal", round(float(goal_gap), 4))
+
+
+@test("pairs are spread over the map, not clustered on one spot")
+def _():
+    # Breaks: ten "different" episodes that are really the same journey, which
+    # would make the dynamic-points claim hollow.
+    for key, world in WORLDS.items():
+        starts = [e.start for e in world.episodes]
+        goals = [e.goal for e in world.episodes]
+        for points, label in ((starts, "starts"), (goals, "goals")):
+            closest = min(math.dist(a, b) for i, a in enumerate(points)
+                          for b in points[i + 1:])
+            assert closest >= 0.6 - 1e-9, (key, label, round(closest, 3))
+
+
+@test("the manifest records all ten pairs under schema v3.1")
+def _():
+    # Breaks: Spencer's runner and Ariana's planners, which read the episodes
+    # from the manifest rather than re-running the generator.
+    import benchworlds
+    assert benchworlds.SCHEMA == "dns-bench-world-v3.1", benchworlds.SCHEMA
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            body = json.loads(manifest_path(world, tier).read_text(encoding="utf8"))
+            assert body["schema"] == "dns-bench-world-v3.1", key
+            assert body["pairs_per_seed"] == build.PAIRS_PER_SEED, key
+            episodes = body["episodes"]
+            assert len(episodes) == build.PAIRS_PER_SEED, (key, tier)
+            assert episodes[0]["start_xy"] == body["start_xy"], (key, tier)
+            assert episodes[0]["goal_xy"] == body["goal_xy"], (key, tier)
+            for episode in episodes:
+                assert episode["route_waypoints"], (key, tier, episode["id"])
+                assert episode["astar_length_m"] <= build.MAX_ROUTE_M + 1e-6, \
+                    (key, tier, episode["id"])
+
+
+@test("the pads carry DEF names so the runner can move them per pair")
+def _():
+    # Breaks: running pairs 1-9 in Webots, where the pads have to follow the
+    # episode instead of staying at pair 0.
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            defs = census(wbt_path(world, tier)).defs
+            assert "START_PAD" in defs, (key, tier)
+            assert "GOAL_PAD" in defs, (key, tier)
+
+
+@test("the frozen seed lists are the agreed splits, and the hash matches")
+def _():
+    # Breaks: the held-out guarantee. If a test seed leaks into training, every
+    # generalisation number in the paper is wrong.
+    body = json.loads((PROJECT_ROOT / "config" / "benchmark_v3"
+                       / "seeds.json").read_text(encoding="utf8"))
+    assert body["sha256"] == build.seed_lists()["sha256"], \
+        "seeds.json is stale: run python -m benchworlds --write-seeds"
+    assert body["pairs_per_seed"] == build.PAIRS_PER_SEED
+    for key in DESIGNS:
+        splits = body["worlds"][key]
+        assert splits["train"] == list(range(1000, 2000)), key
+        assert splits["validation"] == list(range(2000, 2050)), key
+        assert splits["test"] == list(range(3000, 3030)), key
+        assert not set(splits["test"]) & set(splits["train"]), key
+        assert not set(splits["validation"]) & set(splits["train"]), key
+        assert build.seeds(key, "test") == splits["test"], key
+    # 30 test seeds x 10 pairs = the benchmark's 300 episodes per world and tier.
+    assert len(body["worlds"]["t"]["test"]) * body["pairs_per_seed"] == 300
+
+
+@test("git tracks only the s001 showcase worlds")
+def _():
+    # Breaks: the repository size. 1080 train seeds x 6 worlds x 3 tiers is
+    # about 100 000 generated files.
+    out = subprocess.run(["git", "check-ignore", "-v",
+                          "worlds/BENCH3_Factory_hard_s017.wbt",
+                          "config/benchmark_v3/BENCH3_Factory_hard_s017.json"],
+                         cwd=PROJECT_ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, "non-s001 worlds are not ignored"
+    assert out.stdout.count("\n") >= 2, out.stdout
+    kept = subprocess.run(["git", "check-ignore",
+                           "worlds/BENCH3_Factory_hard_s001.wbt",
+                           "config/benchmark_v3/BENCH3_Factory_hard_s001.json",
+                           "config/benchmark_v3/seeds.json"],
+                          cwd=PROJECT_ROOT, capture_output=True, text=True)
+    assert kept.returncode == 1, f"s001 or seeds.json is ignored: {kept.stdout}"
+
+
+@test("the shuttle profile is continuous and respects its speed and acceleration")
+def _():
+    # Breaks: D-17. A vehicle that jumps, overspeeds or never returns would
+    # make the hard tier unfair and the manifest's path model a lie.
+    a, b = (1.0, -2.0), (13.0, -2.0)
+    v_max, a_max, dwell, phase = 2.5, 1.0, 3.0, 0.0
+    span = math.dist(a, b)
+    period = model.shuttle_period(span, v_max, a_max, dwell)
+    dt = 0.01
+    times = np.arange(0.0, 2.0 * period, dt)
+    track = np.array([model.shuttle_position(a, b, v_max, a_max, dwell, phase, t)
+                      for t in times])
+    steps = np.linalg.norm(np.diff(track, axis=0), axis=1)
+    speed = steps / dt
+    assert speed.max() <= v_max + 1e-6, speed.max()
+    # Sustained acceleration over a 0.1 s window. A per-sample difference
+    # spikes at the two corners of the trapezoid, where the profile is
+    # non-differentiable by construction, so it measures the corner rather
+    # than the acceleration the vehicle actually holds.
+    window = max(1, int(round(0.1 / dt)))
+    held = np.abs(speed[window:] - speed[:-window]) / (window * dt)
+    assert held.max() <= a_max + 0.05, held.max()
+    # Continuity: no teleport anywhere, including across the dwell.
+    assert steps.max() <= v_max * dt + 1e-6, steps.max()
+    # It ends where it started, and reaches both ends.
+    assert math.dist(track[0], a) < 1e-9
+    for t in (0.0, period, 2.0 * period):
+        assert math.dist(model.shuttle_position(a, b, v_max, a_max, dwell, phase, t),
+                         a) < 1e-6, t
+    reach = max(math.dist(p, a) for p in track)
+    assert abs(reach - span) < 1e-3, reach
+    # Symmetry: the return leg mirrors the outbound one. The cycle runs
+    # leg, dwell, leg, dwell, so the mirror of an outbound time t is
+    # 2*leg + dwell - t -- period - t lands one dwell later.
+    leg = period / 2.0 - dwell
+    for u in (0.1, 0.3, 0.45, 0.9):
+        t_out = u * leg
+        t_back = 2.0 * leg + dwell - t_out
+        out = model.shuttle_position(a, b, v_max, a_max, dwell, phase, t_out)
+        back = model.shuttle_position(a, b, v_max, a_max, dwell, phase, t_back)
+        assert abs(math.dist(out, a) - math.dist(back, a)) < 1e-6, (u, out, back)
+
+
+@test("rounded corners keep the loop closed, smooth and inside the original")
+def _():
+    # Breaks: D-17's requirement that people and carts stop pivoting on the
+    # spot. A corner cut too deep would also move the path into a wall.
+    square = [(0.0, 0.0), (4.0, 0.0), (4.0, 3.0), (0.0, 3.0)]
+    rounded = model.round_corners(square, 0.5)
+    assert len(rounded) > len(square)
+    legs = [math.dist(p, q) for p, q in zip(rounded, rounded[1:] + rounded[:1])]
+    assert max(legs) <= 4.0 + 1e-6
+    # Every arc point stays within the original polygon's bounding box.
+    xs = [p[0] for p in rounded]
+    ys = [p[1] for p in rounded]
+    assert min(xs) >= -1e-9 and max(xs) <= 4.0 + 1e-9
+    assert min(ys) >= -1e-9 and max(ys) <= 3.0 + 1e-9
+    # Turning is gradual: no interior angle flips by more than 90 degrees.
+    for i in range(len(rounded)):
+        p = np.asarray(rounded[i - 1]); q = np.asarray(rounded[i])
+        r = np.asarray(rounded[(i + 1) % len(rounded)])
+        into, away = q - p, r - q
+        if min(np.linalg.norm(into), np.linalg.norm(away)) < 1e-9:
+            continue
+        into = into / np.linalg.norm(into)
+        away = away / np.linalg.norm(away)
+        assert float(np.dot(into, away)) > -0.01, i
+
+
+@test("the scene director reproduces the model's shuttle to 1e-6 m")
+def _():
+    # Breaks: the simulator and the manifest disagreeing about where a vehicle
+    # is. The director is a separate file with its own copy of the maths, so
+    # this is the test that keeps them one implementation in practice.
+    director = load_director()
+    for key, world in WORLDS.items():
+        for agent in world.agents:
+            if agent.motion != "shuttle":
+                continue
+            entry = wbt.director_motion(agent)
+            for t in np.linspace(0.0, 90.0, 200):
+                want = agent.position(float(t))                 # DNS frame
+                got = director.shuttle_position(
+                    entry["a_xy"], entry["b_xy"], entry["v_max_mps"],
+                    entry["a_max_mps2"], entry["dwell_s"], entry["phase_s"], float(t))
+                # The director works in Webots coordinates: y is negated.
+                assert abs(got[0] - want[0]) < 1e-6, (key, agent.id, t)
+                assert abs(-got[1] - want[1]) < 1e-6, (key, agent.id, t)
+
+
+@test("every collider is at least 0.10 m across at the scan plane (D-16)")
+def _():
+    # Breaks: the thin-object rule. A 0.05 m pole subtends less than one beam
+    # at 5 m, so the drone can hit what it was never shown.
+    for key, world in WORLDS.items():
+        for c in world.colliders:
+            narrowest = (2.0 * c.radius if c.shape == "cylinder" else min(c.size_xy))
+            assert narrowest >= build.MIN_COLLIDER_WIDTH_M - 1e-9, \
+                (key, c.id, round(narrowest, 3))
+
+
+@test("the Car Park is 18 x 20 m with a 6 m driving aisle")
+def _():
+    # Breaks: the geometry the UK 90-degree-bay guidance gives for vans.
+    park = DESIGNS["park"]
+    assert park.size == (18.0, 20.0), park.size
+    assert abs(2.0 * park.LANE - 6.0) < 1e-9, park.LANE
+    assert park.BAY_W == 3.0 and park.BAY_D == 7.0
+
+
+@test("v3 worlds ask for the detailed drone; Phase 1 worlds never mention it")
+def _():
+    # Breaks: the promise that the drone's new look is opt-in. The field's
+    # default is FALSE so every frozen Phase 1 world keeps the visual it was
+    # measured with; only the v3 worlds turn it on (D-13).
+    assert "detailedVisual" in assets.LOCAL_PROTOS["DnsQuadcopter"].fields
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            text = wbt_path(world, tier).read_text(encoding="utf8")
+            assert "detailedVisual TRUE" in text, (key, tier)
+    frozen = sorted((PROJECT_ROOT / "worlds").glob("DNS_*.wbt"))
+    frozen += [PROJECT_ROOT / "worlds" / "dns_arena.wbt"]
+    for path in frozen:
+        if path.is_file():
+            assert "detailedVisual" not in path.read_text(encoding="utf8"), path.name
+    # The generator can still write the plain drone, which is what W8 compares.
+    plain = wbt.world_text(WORLDS["t"], "static",
+                           json.loads(manifest_path(WORLDS["t"], "static")
+                                      .read_text(encoding="utf8")),
+                           detailed_visual=False)
+    assert "detailedVisual FALSE" in plain
 
 
 @test("band rule thresholds agree with the v2 scenario and the airframe")

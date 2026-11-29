@@ -6,23 +6,70 @@ exists at the ``webots://`` path below and declares exactly the interface
 fields listed. The world writer refuses to emit a field that is not in this
 table, so a typo cannot reach a ``.wbt`` file.
 
-``webots://`` paths resolve to the local Webots installation, so the worlds
-load offline, exactly like the existing DNS worlds. Re-check the table against
-a source checkout with::
+How the URLs resolve
+--------------------
+A Webots **installation** does not have to contain the PROTO files at all. The
+R2025a Windows install ships none: every asset directory holds only a
+``webots.yaml``, and ``projects/**/*.proto`` is empty. Webots resolves
+``webots://`` against ``WEBOTS_HOME``, finds nothing, and **drops the node
+without a warning** -- a world then loads with no walls and no floor while the
+log stays clean. Webots' own R2025a worlds avoid this by naming assets with an
+absolute raw URL, and so do we (:data:`RAW_BASE`).
+
+The first time a world is opened its assets are downloaded; Webots caches them
+and later opens are offline. ``webots://`` stays available as a generator
+option for a full Webots *source* checkout.
+
+Re-check the table against a source checkout, or against the release tag::
 
     python -m benchworlds --verify-assets /path/to/webots
+    python -m benchworlds --verify-assets-tag        # uses the D-3 cache
 
 Licence note: the PROTOs are referenced, never copied. Cyberbotics' asset
 licence allows their use with Webots.
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 WEBOTS_RELEASE = "R2025a"
 WEBOTS_COMMIT = "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b"
+
+#: Where an absolute asset URL points. Webots' own R2025a worlds use this form.
+RAW_BASE = f"https://raw.githubusercontent.com/cyberbotics/webots/{WEBOTS_RELEASE}/"
+
+#: ``raw`` names every PROTO by absolute URL and works on a plain installation.
+#: ``webots`` keeps the ``webots://`` form, which needs a source checkout.
+URL_FORMS = ("raw", "webots")
+DEFAULT_URL_FORM = "raw"
+
+#: Environment override for the checkout that :func:`tag_source_dir` returns.
+SRC_ENV_VAR = "DNS_WEBOTS_SRC"
+
+
+def resolve_url(url: str, form: str = DEFAULT_URL_FORM) -> str:
+    """Rewrite one ``webots://`` asset path into the requested URL form."""
+    if form not in URL_FORMS:
+        raise ValueError(f"url form {form!r} is not one of {URL_FORMS}")
+    if form == "raw" and url.startswith("webots://"):
+        return RAW_BASE + url.removeprefix("webots://")
+    return url
+
+
+def tag_source_dir() -> Path:
+    """The local sparse checkout of the Webots PROTOs at tag ``R2025a``.
+
+    Populated by ``scripts/fetch_webots_protos.py``; outside the repository so
+    853 upstream files are never committed.
+    """
+    override = os.environ.get(SRC_ENV_VAR)
+    if override:
+        return Path(override).expanduser()
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_CACHE_HOME") or "~/.cache"
+    return Path(base).expanduser() / "dns-webots-src"
 
 
 @dataclass(frozen=True)
@@ -177,7 +224,10 @@ LOCAL_PROTOS: dict[str, ProtoInfo] = {
         "../protos/DnsQuadcopter.proto",
         frozenset({"translation", "rotation", "name", "controller", "supervisor",
                    "collisionRadius", "lidarMaxRange", "lidarResolution",
-                   "lidarHeight"})),
+                   "lidarHeight",
+                   # Visual only (D-13). Default FALSE keeps every frozen Phase 1
+                   # world byte-identical; the v3.1 worlds set it TRUE.
+                   "detailedVisual"})),
 }
 
 

@@ -1,0 +1,327 @@
+{
+ "W1": {
+  "built_root_nodes": 47,
+  "declared_defs": [
+   "START_PAD",
+   "GOAL_PAD",
+   "DNS_DRONE"
+  ],
+  "declared_named_nodes": 24,
+  "declared_root_nodes": 47,
+  "declared_types": {
+   "DirectionalLight": 1,
+   "DnsQuadcopter": 1,
+   "Floor": 1,
+   "MercedesBenzSprinterSimple": 6,
+   "PlasticCrate": 2,
+   "Pose": 18,
+   "SolidBox": 10,
+   "TexturedBackground": 1,
+   "TexturedBackgroundLight": 1,
+   "Viewpoint": 1,
+   "Wall": 4,
+   "WorldInfo": 1
+  },
+  "externproto_forms": {
+   "raw": 9,
+   "relative": 1,
+   "webots": 0
+  },
+  "externprotos": 10,
+  "pass": true,
+  "problems": []
+ },
+ "W2": {
+  "interpenetrations": [],
+  "max_path_deviation_m": 0.0,
+  "movers": 0,
+  "pass": true,
+  "per_mover": {},
+  "problems": [],
+  "samples": 201,
+  "window_s": 40.2
+ },
+ "W3": {
+  "exempt_classes": [
+   "pedestrian"
+  ],
+  "mean_abs_m": 0.0297,
+  "pass": true,
+  "people_bias_note": "a person is a 0.30 m cylinder in the collision model; the Webots mesh measures 0.30 m across and 0.12 m front-to-back, so beams hitting a walker carry that known bias",
+  "per_class": {
+   "pillar": {
+    "beams": 168,
+    "mean_abs_m": 0.0089
+   },
+   "vehicle": {
+    "beams": 1998,
+    "mean_abs_m": 0.0411
+   },
+   "wall": {
+    "beams": 1291,
+    "mean_abs_m": 0.0097
+   }
+  },
+  "poses": [
+   {
+    "beams": 720,
+    "compared": 385,
+    "label": "start",
+    "max_abs_m": 0.2879,
+    "mean_abs_m": 0.0135,
+    "p95_abs_m": 0.0329,
+    "per_class": {
+     "pillar": {
+      "beams": 20,
+      "mean_abs_m": 0.0073,
+      "p95_abs_m": 0.0083
+     },
+     "vehicle": {
+      "beams": 185,
+      "mean_abs_m": 0.0193,
+      "p95_abs_m": 0.0593
+     },
+     "wall": {
+      "beams": 180,
+      "mean_abs_m": 0.0082,
+      "p95_abs_m": 0.0188
+     }
+    },
+    "t_s": 0.05,
+    "xy": [
+     12.45,
+     -6.55
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 403,
+    "label": "goal",
+    "max_abs_m": 1.2134,
+    "mean_abs_m": 0.0582,
+    "p95_abs_m": 0.224,
+    "per_class": {
+     "pillar": {
+      "beams": 15,
+      "mean_abs_m": 0.0193,
+      "p95_abs_m": 0.0509
+     },
+     "vehicle": {
+      "beams": 142,
+      "mean_abs_m": 0.1465,
+      "p95_abs_m": 0.2927
+     },
+     "wall": {
+      "beams": 246,
+      "mean_abs_m": 0.0096,
+      "p95_abs_m": 0.0367
+     }
+    },
+    "t_s": 0.08,
+    "xy": [
+     1.95,
+     -1.15
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 501,
+    "label": "pillar",
+    "max_abs_m": 0.2677,
+    "mean_abs_m": 0.0224,
+    "p95_abs_m": 0.084,
+    "per_class": {
+     "pillar": {
+      "beams": 47,
+      "mean_abs_m": 0.0005,
+      "p95_abs_m": 0.001
+     },
+     "vehicle": {
+      "beams": 446,
+      "mean_abs_m": 0.0251,
+      "p95_abs_m": 0.0951
+     },
+     "wall": {
+      "beams": 8,
+      "mean_abs_m": 0.0004,
+      "p95_abs_m": 0.0007
+     }
+    },
+    "t_s": 0.11,
+    "xy": [
+     6.0,
+     5.004
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 621,
+    "label": "vehicle",
+    "max_abs_m": 0.3489,
+    "mean_abs_m": 0.0155,
+    "p95_abs_m": 0.048,
+    "per_class": {
+     "pillar": {
+      "beams": 20,
+      "mean_abs_m": 0.0006,
+      "p95_abs_m": 0.0011
+     },
+     "vehicle": {
+      "beams": 490,
+      "mean_abs_m": 0.018,
+      "p95_abs_m": 0.0582
+     },
+     "wall": {
+      "beams": 111,
+      "mean_abs_m": 0.0071,
+      "p95_abs_m": 0.019
+     }
+    },
+    "t_s": 0.14,
+    "xy": [
+     6.054,
+     6.563
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 436,
+    "label": "open",
+    "max_abs_m": 0.287,
+    "mean_abs_m": 0.032,
+    "p95_abs_m": 0.1931,
+    "per_class": {
+     "vehicle": {
+      "beams": 124,
+      "mean_abs_m": 0.0798,
+      "p95_abs_m": 0.2551
+     },
+     "wall": {
+      "beams": 312,
+      "mean_abs_m": 0.013,
+      "p95_abs_m": 0.0572
+     }
+    },
+    "t_s": 0.18,
+    "xy": [
+     1.0,
+     -0.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 489,
+    "label": "open",
+    "max_abs_m": 0.3726,
+    "mean_abs_m": 0.0115,
+    "p95_abs_m": 0.0312,
+    "per_class": {
+     "vehicle": {
+      "beams": 226,
+      "mean_abs_m": 0.014,
+      "p95_abs_m": 0.0236
+     },
+     "wall": {
+      "beams": 263,
+      "mean_abs_m": 0.0093,
+      "p95_abs_m": 0.0407
+     }
+    },
+    "t_s": 0.21,
+    "xy": [
+     3.667,
+     -9.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 271,
+    "label": "open",
+    "max_abs_m": 0.1513,
+    "mean_abs_m": 0.0323,
+    "p95_abs_m": 0.0893,
+    "per_class": {
+     "pillar": {
+      "beams": 29,
+      "mean_abs_m": 0.0109,
+      "p95_abs_m": 0.0371
+     },
+     "vehicle": {
+      "beams": 242,
+      "mean_abs_m": 0.0349,
+      "p95_abs_m": 0.0906
+     }
+    },
+    "t_s": 0.24,
+    "xy": [
+     3.667,
+     -4.5
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 351,
+    "label": "open",
+    "max_abs_m": 0.3852,
+    "mean_abs_m": 0.0523,
+    "p95_abs_m": 0.2595,
+    "per_class": {
+     "pillar": {
+      "beams": 37,
+      "mean_abs_m": 0.019,
+      "p95_abs_m": 0.0391
+     },
+     "vehicle": {
+      "beams": 143,
+      "mean_abs_m": 0.1141,
+      "p95_abs_m": 0.2992
+     },
+     "wall": {
+      "beams": 171,
+      "mean_abs_m": 0.0078,
+      "p95_abs_m": 0.018
+     }
+    },
+    "t_s": 0.27,
+    "xy": [
+     3.667,
+     -0.0
+    ]
+   }
+  ],
+  "poses_scanned": 8,
+  "problems": []
+ },
+ "W4": {
+  "note": "measured headless after the asset cache was warm (D-2)",
+  "pass": true,
+  "real_time_factor": 13.094,
+  "sim_s": 40.2,
+  "wall_s": 3.07
+ },
+ "W5": {
+  "criterion": "each mover back on its t=0 trajectory to within one physics step of its own travel; a flat 0.01 m is below what the simulator can express for a 1.5 m/s walker",
+  "drone_offset_from_start_m": 0.0,
+  "mover_offsets_m": {},
+  "one_step_allowance_m": {},
+  "pass": true,
+  "problems": [],
+  "reset_survived": true,
+  "time_after_reset_s": 0.008,
+  "worst_offset_m": 0.0
+ },
+ "manifest": "config/benchmark_v3/BENCH3_Park_static_s001.json",
+ "manifest_sha256": "900b1cb5e0e42031b9252fde0773cc4178aec1a239331b5f4dc3fb2969e89ddd",
+ "seed": 1,
+ "t0": {
+  "drone_xy": [
+   12.45,
+   -6.55
+  ],
+  "movers": {},
+  "time_s": 0.016
+ },
+ "tier": "static",
+ "world": "park",
+ "world_file": "worlds/BENCH3_Park_static_s001.wbt"
+}

@@ -4,23 +4,43 @@
    "behaviour": "sweep",
    "id": "ped_1",
    "kind": "pedestrian",
-   "loop_period_s": 14.76,
+   "loop_period_s": 14.6288,
+   "motion": {
+    "period_s": 14.6288,
+    "speed_mps": 0.7109,
+    "type": "loop",
+    "waypoints": [
+     [
+      3.6038,
+      -4.4412
+     ],
+     [
+      5.6225,
+      -4.4412
+     ],
+     [
+      0.4225,
+      -4.4412
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 0.5894,
+   "speed_mps": 0.7109,
    "top_m": 1.8,
    "waypoints": [
     [
-     8.6159,
-     0.7581
+     3.6038,
+     -4.4412
     ],
     [
-     7.5101,
-     0.7581
+     5.6225,
+     -4.4412
     ],
     [
-     11.8601,
-     0.7581
+     0.4225,
+     -4.4412
     ]
    ]
   },
@@ -28,23 +48,43 @@
    "behaviour": "sweep",
    "id": "ped_2",
    "kind": "pedestrian",
-   "loop_period_s": 24.3209,
+   "loop_period_s": 18.062,
+   "motion": {
+    "period_s": 18.062,
+    "speed_mps": 0.8083,
+    "type": "loop",
+    "waypoints": [
+     [
+      15.2652,
+      1.1804
+     ],
+     [
+      15.2652,
+      -4.5315
+     ],
+     [
+      15.2652,
+      2.7685
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 0.8347,
+   "speed_mps": 0.8083,
    "top_m": 1.8,
    "waypoints": [
     [
-     6.6112,
-     -4.9141
+     15.2652,
+     1.1804
     ],
     [
-     4.8233,
-     -4.9141
+     15.2652,
+     -4.5315
     ],
     [
-     14.9733,
-     -4.9141
+     15.2652,
+     2.7685
     ]
    ]
   },
@@ -52,39 +92,75 @@
    "behaviour": "wandering",
    "id": "ped_3",
    "kind": "pedestrian",
-   "loop_period_s": 14.4477,
+   "loop_period_s": 8.8818,
+   "motion": {
+    "period_s": 8.8818,
+    "speed_mps": 1.2582,
+    "type": "loop",
+    "waypoints": [
+     [
+      8.3826,
+      -1.8639
+     ],
+     [
+      8.85,
+      -0.25
+     ],
+     [
+      10.6252,
+      1.6888
+     ],
+     [
+      8.55,
+      -0.45
+     ],
+     [
+      8.55,
+      -1.25
+     ],
+     [
+      8.25,
+      -1.65
+     ],
+     [
+      7.0391,
+      -1.9222
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 1.0738,
+   "speed_mps": 1.2582,
    "top_m": 1.8,
    "waypoints": [
     [
-     14.6222,
-     1.2265
-    ],
-    [
-     12.55,
-     0.65
-    ],
-    [
-     12.15,
-     0.25
-    ],
-    [
-     10.0582,
-     -2.176
+     8.3826,
+     -1.8639
     ],
     [
      8.85,
-     -0.65
+     -0.25
     ],
     [
-     8.85,
-     0.65
+     10.6252,
+     1.6888
     ],
     [
-     9.8977,
-     1.8375
+     8.55,
+     -0.45
+    ],
+    [
+     8.55,
+     -1.25
+    ],
+    [
+     8.25,
+     -1.65
+    ],
+    [
+     7.0391,
+     -1.9222
     ]
    ]
   },
@@ -92,31 +168,43 @@
    "behaviour": "wandering",
    "id": "ped_4",
    "kind": "pedestrian",
-   "loop_period_s": 14.6048,
+   "loop_period_s": 6.5881,
+   "motion": {
+    "period_s": 6.5881,
+    "speed_mps": 0.9913,
+    "type": "loop",
+    "waypoints": [
+     [
+      7.5447,
+      2.6441
+     ],
+     [
+      10.4359,
+      3.7053
+     ],
+     [
+      10.2746,
+      3.0306
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 0.9762,
+   "speed_mps": 0.9913,
    "top_m": 1.8,
    "waypoints": [
     [
-     11.65,
-     -2.45
+     7.5447,
+     2.6441
     ],
     [
-     13.9752,
-     -0.0552
+     10.4359,
+     3.7053
     ],
     [
-     12.05,
-     -1.45
-    ],
-    [
-     10.6657,
-     -1.6912
-    ],
-    [
-     10.0122,
-     -5.3981
+     10.2746,
+     3.0306
     ]
    ]
   },
@@ -124,43 +212,51 @@
    "behaviour": "overtaking",
    "id": "ped_5",
    "kind": "pedestrian",
-   "loop_period_s": 13.7387,
+   "loop_period_s": 9.4257,
+   "motion": {
+    "period_s": 9.4257,
+    "speed_mps": 1.5522,
+    "type": "loop",
+    "waypoints": [
+     [
+      1.85,
+      1.75
+     ],
+     [
+      8.45,
+      1.75
+     ],
+     [
+      8.9724,
+      2.2384
+     ],
+     [
+      8.45,
+      1.75
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 1.3847,
+   "speed_mps": 1.5522,
    "top_m": 1.8,
    "waypoints": [
     [
-     1.05,
-     5.05
+     1.85,
+     1.75
     ],
     [
-     0.75,
-     4.45
+     8.45,
+     1.75
     ],
     [
-     1.35,
-     2.85
+     8.9724,
+     2.2384
     ],
     [
-     5.65,
-     -1.45
-    ],
-    [
-     6.7012,
-     -1.4501
-    ],
-    [
-     5.65,
-     -1.45
-    ],
-    [
-     1.35,
-     2.85
-    ],
-    [
-     0.75,
-     4.45
+     8.45,
+     1.75
     ]
    ]
   },
@@ -168,29 +264,49 @@
    "behaviour": "lane",
    "id": "cart_1",
    "kind": "cart",
-   "loop_period_s": 13.5989,
+   "loop_period_s": 19.3145,
+   "motion": {
+    "period_s": 19.3145,
+    "speed_mps": 0.7683,
+    "type": "loop",
+    "waypoints": [
+     [
+      11.3865,
+      -0.3262
+     ],
+     [
+      11.3865,
+      3.696
+     ],
+     [
+      11.3865,
+      -3.7239
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
    "shape": "box",
    "size_xy": [
     0.9,
     0.5
    ],
-   "speed_mps": 0.7913,
+   "speed_mps": 0.7683,
    "top_m": 1.455,
    "waypoints": [
     [
-     5.757,
-     -2.1803
+     11.3865,
+     -0.3262
     ],
     [
-     7.8368,
-     -2.1803
+     11.3865,
+     3.696
     ],
     [
-     2.4562,
-     -2.1803
+     11.3865,
+     -3.7239
     ]
    ],
-   "yaw_rad": 0.0
+   "yaw_rad": 1.5708
   }
  ],
  "arena": {
@@ -214,44 +330,44 @@
  "checks": {
   "agents": [
    {
-    "closest_approach_to_route_m": 2.288,
+    "closest_approach_to_route_m": 7.414,
     "hidden_from_start_at_t0": true,
     "id": "ped_1"
    },
    {
-    "closest_approach_to_route_m": 3.364,
+    "closest_approach_to_route_m": 1.119,
     "hidden_from_start_at_t0": true,
     "id": "ped_2"
    },
    {
-    "closest_approach_to_route_m": 0.074,
+    "closest_approach_to_route_m": 0.053,
     "hidden_from_start_at_t0": true,
     "id": "ped_3"
    },
    {
-    "closest_approach_to_route_m": 0.003,
-    "hidden_from_start_at_t0": true,
+    "closest_approach_to_route_m": 0.008,
+    "hidden_from_start_at_t0": false,
     "id": "ped_4"
    },
    {
-    "closest_approach_to_route_m": 0.017,
+    "closest_approach_to_route_m": 0.109,
     "hidden_from_start_at_t0": false,
     "id": "ped_5"
    },
    {
-    "closest_approach_to_route_m": 0.63,
+    "closest_approach_to_route_m": 0.016,
     "hidden_from_start_at_t0": true,
     "id": "cart_1"
    }
   ],
-  "astar_length_m": 15.401,
-  "goal_static_clearance_m": 0.95,
+  "astar_length_m": 10.513,
+  "goal_static_clearance_m": 1.099,
   "goal_visible_from_start": false,
   "problems": [],
-  "start_static_clearance_m": 0.85,
-  "straight_line_blocked": true,
-  "straight_line_m": 14.493,
-  "tortuosity": 1.063
+  "start_static_clearance_m": 0.837,
+  "straight_line_blocked": false,
+  "straight_line_m": 9.677,
+  "tortuosity": 1.086
  },
  "decor": [],
  "drone": {
@@ -261,13 +377,416 @@
   "lidar_range_m": 5.0,
   "scan_plane_m": 1.1400000000000001
  },
+ "episodes": [
+  {
+   "astar_length_m": 9.677,
+   "goal_xy": [
+    14.15,
+    0.55
+   ],
+   "id": 0,
+   "required_speed_mps": 0.323,
+   "route_clearance_m": 0.582,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     4.95,
+     3.55
+    ],
+    [
+     14.15,
+     0.55
+    ]
+   ],
+   "start_xy": [
+    4.95,
+    3.55
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 9.677,
+   "tortuosity": 1.0,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 11.645,
+   "goal_xy": [
+    14.9794,
+    -5.2659
+   ],
+   "id": 1,
+   "required_speed_mps": 0.388,
+   "route_clearance_m": 0.412,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     10.5584,
+     5.2396
+    ],
+    [
+     12.225,
+     -1.625
+    ],
+    [
+     13.075,
+     -2.475
+    ],
+    [
+     14.9794,
+     -5.2659
+    ]
+   ],
+   "start_xy": [
+    10.5584,
+    5.2396
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 11.398,
+   "tortuosity": 1.022,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.164,
+   "goal_xy": [
+    13.8725,
+    -2.52
+   ],
+   "id": 2,
+   "required_speed_mps": 0.439,
+   "route_clearance_m": 0.541,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     3.2486,
+     4.9616
+    ],
+    [
+     6.125,
+     3.175
+    ],
+    [
+     9.775,
+     1.575
+    ],
+    [
+     13.8725,
+     -2.52
+    ]
+   ],
+   "start_xy": [
+    3.2486,
+    4.9616
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 12.994,
+   "tortuosity": 1.013,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.241,
+   "goal_xy": [
+    5.4464,
+    4.0703
+   ],
+   "id": 3,
+   "required_speed_mps": 0.341,
+   "route_clearance_m": 0.409,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     14.1782,
+     -0.8366
+    ],
+    [
+     12.425,
+     -0.675
+    ],
+    [
+     6.025,
+     3.375
+    ],
+    [
+     5.825,
+     3.575
+    ],
+    [
+     5.4464,
+     4.0703
+    ]
+   ],
+   "start_xy": [
+    14.1782,
+    -0.8366
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.016,
+   "tortuosity": 1.022,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.426,
+   "goal_xy": [
+    4.636,
+    -0.2293
+   ],
+   "id": 4,
+   "required_speed_mps": 0.348,
+   "route_clearance_m": 0.408,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     13.7341,
+     -4.2553
+    ],
+    [
+     7.725,
+     -3.225
+    ],
+    [
+     5.525,
+     -1.375
+    ],
+    [
+     5.225,
+     -1.075
+    ],
+    [
+     4.636,
+     -0.2293
+    ]
+   ],
+   "start_xy": [
+    13.7341,
+    -4.2553
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 9.949,
+   "tortuosity": 1.048,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.326,
+   "goal_xy": [
+    13.1547,
+    -4.0579
+   ],
+   "id": 5,
+   "required_speed_mps": 0.344,
+   "route_clearance_m": 0.444,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     3.0583,
+     -1.9483
+    ],
+    [
+     8.225,
+     -3.275
+    ],
+    [
+     13.1547,
+     -4.0579
+    ]
+   ],
+   "start_xy": [
+    3.0583,
+    -1.9483
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 10.314,
+   "tortuosity": 1.001,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.419,
+   "goal_xy": [
+    12.3371,
+    -1.6678
+   ],
+   "id": 6,
+   "required_speed_mps": 0.347,
+   "route_clearance_m": 0.414,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     2.3413,
+     -3.3469
+    ],
+    [
+     3.425,
+     -2.375
+    ],
+    [
+     3.575,
+     -2.275
+    ],
+    [
+     12.3371,
+     -1.6678
+    ]
+   ],
+   "start_xy": [
+    2.3413,
+    -3.3469
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.136,
+   "tortuosity": 1.028,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.456,
+   "goal_xy": [
+    13.3298,
+    5.2588
+   ],
+   "id": 7,
+   "required_speed_mps": 0.449,
+   "route_clearance_m": 0.413,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     1.2663,
+     0.4557
+    ],
+    [
+     3.825,
+     1.675
+    ],
+    [
+     9.775,
+     2.275
+    ],
+    [
+     13.3298,
+     5.2588
+    ]
+   ],
+   "start_xy": [
+    1.2663,
+    0.4557
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 12.985,
+   "tortuosity": 1.036,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 8.913,
+   "goal_xy": [
+    9.4215,
+    -1.5566
+   ],
+   "id": 8,
+   "required_speed_mps": 0.297,
+   "route_clearance_m": 0.421,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     14.9419,
+     5.0508
+    ],
+    [
+     11.275,
+     -0.775
+    ],
+    [
+     11.125,
+     -0.925
+    ],
+    [
+     9.4215,
+     -1.5566
+    ]
+   ],
+   "start_xy": [
+    14.9419,
+    5.0508
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 8.61,
+   "tortuosity": 1.035,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 11.405,
+   "goal_xy": [
+    6.8486,
+    5.1546
+   ],
+   "id": 9,
+   "required_speed_mps": 0.38,
+   "route_clearance_m": 0.404,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     10.2218,
+     -5.2278
+    ],
+    [
+     10.325,
+     -2.625
+    ],
+    [
+     8.825,
+     -0.625
+    ],
+    [
+     7.825,
+     4.225
+    ],
+    [
+     6.8486,
+     5.1546
+    ]
+   ],
+   "start_xy": [
+    10.2218,
+    -5.2278
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.917,
+   "tortuosity": 1.045,
+   "zones": [
+    "all",
+    "all"
+   ]
+  }
+ ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
-  15.05,
-  -1.55
+  14.15,
+  0.55
  ],
  "layout_attempt": 0,
  "manifest_path": "config/benchmark_v3/BENCH3_T_hard_s001.json",
+ "pairs_per_seed": 10,
  "protocol": {
   "agent_check_window_s": 40.0,
   "agent_time_origin": "simulation time 0",
@@ -278,32 +797,27 @@
  },
  "route_waypoints": [
   [
-   0.85,
-   1.35
+   4.95,
+   3.55
   ],
   [
-   4.75,
-   -0.35
-  ],
-  [
-   5.75,
-   -1.35
-  ],
-  [
-   7.65,
-   -1.55
-  ],
-  [
-   15.05,
-   -1.55
+   14.15,
+   0.55
   ]
  ],
- "schema": "dns-bench-world-v3-preview",
+ "rules": {
+  "episode_seconds": 30.0,
+  "max_route_m": 18.0,
+  "min_collider_width_m": 0.1,
+  "route_clearance_m": 0.4
+ },
+ "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "fcddf5895ad59bc53fd2f32a49e6527faf2c2c7c91594e47511f6ac4f7bbf3fe",
+ "sha256": "8b1cd939771cd80aef622483fa7a877e7c27e679505b9b2c517ef5a845e773c4",
+ "spec_version": "3.1",
  "start_xy": [
-  0.85,
-  1.35
+  4.95,
+  3.55
  ],
  "static_colliders": [
   {
@@ -535,7 +1049,10 @@
  "tier": "hard",
  "title": "T",
  "webots": {
+  "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
+  "asset_url_form": "raw",
   "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "first_open_needs_internet": true,
   "release": "R2025a",
   "world_file": "worlds/BENCH3_T_hard_s001.wbt"
  },

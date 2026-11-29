@@ -101,6 +101,22 @@ PROTO DnsQuadcopter [
   field SFFloat    sceneCameraFov    1.35
   field SFInt32    sceneCameraWidth  1280
   field SFInt32    sceneCameraHeight 720
+  # Detailed 3D look. **Visual only**: no field default, no boundingObject, no
+  # physics, no device name or pose and no Propeller parameter changes with it.
+  # FALSE emits exactly the visual nodes this PROTO has always emitted, so every
+  # frozen Phase 1 world renders and flies byte-identically; the v3.1 worlds set
+  # it TRUE. Proven by the W8 invariance suite (results/bench_v3/drone/w8.json):
+  # identical scans and identical trajectories with TRUE and FALSE.
+  #
+  # The lidar is a rendering sensor and sees the drone's own geometry, so every
+  # added shape stays inside this envelope:
+  #   horizontal radius <= collisionRadius (0.18 m), so what you see is what collides
+  #   z within [-0.08, +0.17] m in the body frame
+  #   for any geometry at radius r > 0.045 m: z_top <= 0.13 - 0.483 * r,
+  #     which is the 0.45 rad tilt limit measured against the 0.14 m scan plane
+  #   the lidar housing stays within r = 0.045 m, inside the 0.05 m near clip,
+  #     so the drone can never see its own mast
+  field SFBool     detailedVisual    FALSE
 ]
 {
   %<
@@ -110,6 +126,203 @@ PROTO DnsQuadcopter [
     const kq = fields.torqueConstant.value;
     const In = fields.inertia.value;
     const zr = 0.015;                   // rotor plane height above body origin
+    const dv = fields.detailedVisual.value;   // visual only; see the field comment
+
+    // ---------------------------------------------------------------- look-up
+    // One place for the detailed palette, so the whole airframe stays coherent.
+    const CARBON = "baseColor 0.07 0.075 0.085\n                roughness 0.35\n                metalness 0.55";
+    const SHELL  = "roughness 0.42\n                metalness 0.25";
+    const ALLOY  = "baseColor 0.52 0.54 0.58\n                roughness 0.3\n                metalness 0.85";
+    const ACCENT = "baseColor 0.95 0.45 0.05\n                roughness 0.45\n                metalness 0.1";
+
+    function emissive(rgb) {
+      return `PBRAppearance {
+                baseColor ${rgb}
+                emissiveColor ${rgb}
+                roughness 0.3
+                metalness 0
+              }`;
+    }
+
+    // A tapered propeller blade as an IndexedFaceSet: eight points, six quads.
+    // Built along +x from the hub, then pitched about its own long axis, so the
+    // blades read as real aerofoils at GIF size instead of flat bars.
+    // The vertical envelope here is deliberately tighter than the generic
+    // z_top <= 0.13 - 0.483 r rule. That rule linearises a 0.45 rad tilt on ONE
+    // axis; at roll 0.45 AND pitch 0.45 the true tilt is 0.63 rad and the level
+    // scan plane cuts much lower. Measured: a first version of these blades,
+    // pitched 0.22 rad and 0.0022 m thick, put their tips at z = 0.021 and two
+    // beams saw them at 0.207 m in exactly those two diagonal attitudes.
+    // So the binding rule is: **no detailed part may sit higher than the plain
+    // part it replaces, at the same radius.** The plain blade tops out at
+    // 0.0165 m and the plain motor hub at 0.021 m, and everything below stays
+    // under those.
+    function bladeShape() {
+      const r0 = 0.015, r1 = rr;          // root and tip radius
+      const c0 = 0.015, c1 = 0.008;       // chord at root and tip
+      const th = 0.0018;                  // half thickness
+      const p = [
+        [r0, -c0, -th], [r0, c0, -th], [r0, c0, th], [r0, -c0, th],
+        [r1, -c1, -th], [r1, c1, -th], [r1, c1, th], [r1, -c1, th]
+      ];
+      const faces = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]];
+      const pts = p.map(v => v.join(" ")).join(", ");
+      const idx = faces.map(f => f.join(" ") + " -1").join(", ");
+      return `Shape {
+                appearance PBRAppearance {
+                  ${CARBON}
+                }
+                geometry IndexedFaceSet {
+                  coord Coordinate {
+                    point [ ${pts} ]
+                  }
+                  coordIndex [ ${idx} ]
+                }
+              }`;
+    }
+
+    function detailedSlowVisual() {
+      // Pitch 0.16 rad and a 0.004 m drop keep the highest point of a blade at
+      // z = 0.0152 m, just under the plain blade's 0.0165 m.
+      const blades = [0, Math.PI].map(ang => `
+            Pose {
+              translation 0 0 -0.004
+              rotation 0 0 1 ${ang}
+              children [
+                Pose {
+                  rotation 1 0 0 0.16
+                  children [
+                    ${bladeShape()}
+                  ]
+                }
+              ]
+            }`).join("");
+      // Two-tone motor bell: alloy can, accent top plate. Both top out at
+      // z = 0.021 m, exactly the plain hub cylinder's top.
+      return `            Pose {
+              translation 0 0 -0.003
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    ${ALLOY}
+                  }
+                  geometry Cylinder {
+                    height 0.018
+                    radius 0.0195
+                  }
+                }
+              ]
+            }
+            Pose {
+              translation 0 0 0.004
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    ${ACCENT}
+                  }
+                  geometry Cylinder {
+                    height 0.004
+                    radius 0.016
+                  }
+                }
+              ]
+            }${blades}`;
+    }
+
+    function detailedFastVisual() {
+      // A near-transparent blur disc, plus a faint rim so the disc reads as a
+      // spinning rotor rather than a flat plate.
+      return `            Shape {
+              appearance PBRAppearance {
+                baseColor 0.75 0.78 0.82
+                transparency 0.84
+                roughness 0.5
+                metalness 0
+              }
+              geometry Cylinder {
+                height 0.003
+                radius ${rr}
+              }
+            }
+            Shape {
+              appearance PBRAppearance {
+                ${ALLOY}
+              }
+              geometry Cylinder {
+                height 0.018
+                radius 0.0195
+              }
+            }`;
+    }
+
+    // Carbon arm: a slim tapered strut. Kept inside the same envelope as the
+    // plain arm, so the collision cylinder still bounds everything visible.
+    function detailedArm(r) {
+      const ang = Math.atan2(r.y, r.x);
+      const len = Math.hypot(r.x, r.y);
+      return `
+      Pose {
+        translation ${r.x / 2} ${r.y / 2} 0
+        rotation 0 0 1 ${ang}
+        children [
+          Shape {
+            appearance PBRAppearance {
+              ${CARBON}
+            }
+            geometry Box {
+              size ${len} 0.015 0.009
+            }
+          }
+          Pose {
+            translation ${len / 2 - 0.012} 0 -0.004
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  ${ALLOY}
+                }
+                geometry Cylinder {
+                  height 0.012
+                  radius 0.013
+                }
+              }
+            ]
+          }
+        ]
+      }`;
+    }
+
+    // Landing skid under one side. Entirely below the body, so the tilt
+    // envelope does not apply; it only has to stay inside r = 0.18 m.
+    function skid(sy) {
+      return `
+      Pose {
+        translation 0 ${sy * 0.062} -0.055
+        children [
+          Shape {
+            appearance PBRAppearance {
+              ${CARBON}
+            }
+            geometry Box {
+              size 0.13 0.011 0.008
+            }
+          }
+        ]
+      }
+      Pose {
+        translation 0 ${sy * 0.062} -0.03
+        rotation 1 0 0 ${sy * 0.35}
+        children [
+          Shape {
+            appearance PBRAppearance {
+              ${CARBON}
+            }
+            geometry Box {
+              size 0.012 0.009 0.052
+            }
+          }
+        ]
+      }`;
+    }
 
     const rotors = [
       {n: 0, x: +a, y: +a, ccw: true },   // front left
@@ -169,6 +382,12 @@ ${visual}
                 radius ${rr}
               }
             }`;
+      // Only the *visual* children of the helix Solids change with
+      // detailedVisual. shaftAxis, centerOfThrust, the thrust and torque
+      // constants, fastHelixThreshold and every motor parameter are untouched,
+      // which is why the dynamics are identical (W8 sub-test 3).
+      const slow = dv ? detailedSlowVisual() : slowVisual;
+      const fast = dv ? detailedFastVisual() : fastVisual;
       return `
       Propeller {
         shaftAxis 0 0 1
@@ -182,13 +401,16 @@ ${visual}
           acceleration ${fields.motorAcceleration.value}
           maxTorque ${fields.motorMaxTorque.value}
         }
-        slowHelix ${helixBody(`helix${r.n}`, pos, slowVisual)}
-        fastHelix ${helixBody(`fasthelix${r.n}`, pos, fastVisual)}
+        slowHelix ${helixBody(`helix${r.n}`, pos, slow)}
+        fastHelix ${helixBody(`fasthelix${r.n}`, pos, fast)}
       }`;
     }
 
     function armNode(r) {
       // slim strut from the body centre out to the hub, purely visual
+      if (dv) {
+        return detailedArm(r);
+      }
       const ang = Math.atan2(r.y, r.x);
       const len = Math.hypot(r.x, r.y);
       return `
@@ -220,6 +442,7 @@ ${visual}
     customData IS customData
     model "DNS research quadcopter"
     children [
+%< if (!dv) { >%
       # ----------------------------------------------------------------- body
       Shape {
         appearance PBRAppearance {
@@ -247,6 +470,141 @@ ${visual}
           }
         ]
       }
+%< } else { >%
+      # ------------------------------------------------------- detailed shell
+      # An ellipsoid canopy: tall at the centre, tapering to nothing by
+      # r = 0.085 m, which keeps it far under z_top <= 0.13 - 0.483 r.
+      Transform {
+        scale 1 1 0.7
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor IS bodyColour
+              %<= SHELL >%
+            }
+            geometry Sphere {
+              radius 0.085
+              subdivision 2
+            }
+          }
+        ]
+      }
+      # Belly plate: hides the seam where the canopy meets the arms.
+      Pose {
+        translation 0 0 -0.016
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %<= CARBON >%
+            }
+            geometry Cylinder {
+              height 0.016
+              radius 0.072
+            }
+          }
+        ]
+      }
+      # Forward marker: a wedge nose in the accent colour, so +x reads at a
+      # glance in a 480-pixel GIF.
+      Pose {
+        translation 0.082 0 0.004
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %<= ACCENT >%
+            }
+            geometry Box {
+              size 0.055 0.03 0.018
+            }
+          }
+        ]
+      }
+      # Navigation lights, emissive so they read without a light source:
+      # red to port (+y), green to starboard (-y), white astern.
+      Pose {
+        translation 0.01 0.079 0.006
+        children [
+          Shape {
+            appearance %<= emissive("0.95 0.08 0.08") >%
+            geometry Sphere {
+              radius 0.008
+              subdivision 1
+            }
+          }
+        ]
+      }
+      Pose {
+        translation 0.01 -0.079 0.006
+        children [
+          Shape {
+            appearance %<= emissive("0.05 0.9 0.2") >%
+            geometry Sphere {
+              radius 0.008
+              subdivision 1
+            }
+          }
+        ]
+      }
+      Pose {
+        translation -0.083 0 0.006
+        children [
+          Shape {
+            appearance %<= emissive("0.95 0.95 0.95") >%
+            geometry Sphere {
+              radius 0.007
+              subdivision 1
+            }
+          }
+        ]
+      }
+      # Lidar mast and puck. The puck is concentric with the sensor and only
+      # 0.042 m in radius, so every ray leaves it inside the 0.05 m near clip
+      # and the drone cannot see its own housing (W8 sub-test 1 proves it).
+      Pose {
+        translation 0 0 0.0925
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %<= ALLOY >%
+            }
+            geometry Cylinder {
+              height 0.075
+              radius 0.011
+            }
+          }
+        ]
+      }
+      Pose {
+        translation 0 0 0.144
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %<= CARBON >%
+            }
+            geometry Cylinder {
+              height 0.028
+              radius 0.042
+            }
+          }
+        ]
+      }
+      Pose {
+        translation 0 0 0.1585
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %<= ALLOY >%
+            }
+            geometry Cylinder {
+              height 0.004
+              radius 0.038
+            }
+          }
+        ]
+      }
+      %<= skid(+1) >%
+      %<= skid(-1) >%
+%< } >%
       %<= rotors.map(armNode).join("\n") >%
       # -------------------------------------------------------------- sensors
       GPS {

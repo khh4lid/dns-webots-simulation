@@ -20,14 +20,14 @@
  "benchmark_scene": "T: dispersed walls and cylinders, 4 randomly moving pedestrians (TVT 2026, Fig. 10c)",
  "checks": {
   "agents": [],
-  "astar_length_m": 15.401,
-  "goal_static_clearance_m": 0.95,
+  "astar_length_m": 10.513,
+  "goal_static_clearance_m": 1.099,
   "goal_visible_from_start": false,
   "problems": [],
-  "start_static_clearance_m": 0.85,
-  "straight_line_blocked": true,
-  "straight_line_m": 14.493,
-  "tortuosity": 1.063
+  "start_static_clearance_m": 0.837,
+  "straight_line_blocked": false,
+  "straight_line_m": 9.677,
+  "tortuosity": 1.086
  },
  "decor": [],
  "drone": {
@@ -37,13 +37,416 @@
   "lidar_range_m": 5.0,
   "scan_plane_m": 1.1400000000000001
  },
+ "episodes": [
+  {
+   "astar_length_m": 9.677,
+   "goal_xy": [
+    14.15,
+    0.55
+   ],
+   "id": 0,
+   "required_speed_mps": 0.323,
+   "route_clearance_m": 0.582,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     4.95,
+     3.55
+    ],
+    [
+     14.15,
+     0.55
+    ]
+   ],
+   "start_xy": [
+    4.95,
+    3.55
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 9.677,
+   "tortuosity": 1.0,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 11.645,
+   "goal_xy": [
+    14.9794,
+    -5.2659
+   ],
+   "id": 1,
+   "required_speed_mps": 0.388,
+   "route_clearance_m": 0.412,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     10.5584,
+     5.2396
+    ],
+    [
+     12.225,
+     -1.625
+    ],
+    [
+     13.075,
+     -2.475
+    ],
+    [
+     14.9794,
+     -5.2659
+    ]
+   ],
+   "start_xy": [
+    10.5584,
+    5.2396
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 11.398,
+   "tortuosity": 1.022,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.164,
+   "goal_xy": [
+    13.8725,
+    -2.52
+   ],
+   "id": 2,
+   "required_speed_mps": 0.439,
+   "route_clearance_m": 0.541,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     3.2486,
+     4.9616
+    ],
+    [
+     6.125,
+     3.175
+    ],
+    [
+     9.775,
+     1.575
+    ],
+    [
+     13.8725,
+     -2.52
+    ]
+   ],
+   "start_xy": [
+    3.2486,
+    4.9616
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 12.994,
+   "tortuosity": 1.013,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.241,
+   "goal_xy": [
+    5.4464,
+    4.0703
+   ],
+   "id": 3,
+   "required_speed_mps": 0.341,
+   "route_clearance_m": 0.409,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     14.1782,
+     -0.8366
+    ],
+    [
+     12.425,
+     -0.675
+    ],
+    [
+     6.025,
+     3.375
+    ],
+    [
+     5.825,
+     3.575
+    ],
+    [
+     5.4464,
+     4.0703
+    ]
+   ],
+   "start_xy": [
+    14.1782,
+    -0.8366
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.016,
+   "tortuosity": 1.022,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.426,
+   "goal_xy": [
+    4.636,
+    -0.2293
+   ],
+   "id": 4,
+   "required_speed_mps": 0.348,
+   "route_clearance_m": 0.408,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     13.7341,
+     -4.2553
+    ],
+    [
+     7.725,
+     -3.225
+    ],
+    [
+     5.525,
+     -1.375
+    ],
+    [
+     5.225,
+     -1.075
+    ],
+    [
+     4.636,
+     -0.2293
+    ]
+   ],
+   "start_xy": [
+    13.7341,
+    -4.2553
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 9.949,
+   "tortuosity": 1.048,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.326,
+   "goal_xy": [
+    13.1547,
+    -4.0579
+   ],
+   "id": 5,
+   "required_speed_mps": 0.344,
+   "route_clearance_m": 0.444,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     3.0583,
+     -1.9483
+    ],
+    [
+     8.225,
+     -3.275
+    ],
+    [
+     13.1547,
+     -4.0579
+    ]
+   ],
+   "start_xy": [
+    3.0583,
+    -1.9483
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 10.314,
+   "tortuosity": 1.001,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 10.419,
+   "goal_xy": [
+    12.3371,
+    -1.6678
+   ],
+   "id": 6,
+   "required_speed_mps": 0.347,
+   "route_clearance_m": 0.414,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     2.3413,
+     -3.3469
+    ],
+    [
+     3.425,
+     -2.375
+    ],
+    [
+     3.575,
+     -2.275
+    ],
+    [
+     12.3371,
+     -1.6678
+    ]
+   ],
+   "start_xy": [
+    2.3413,
+    -3.3469
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.136,
+   "tortuosity": 1.028,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.456,
+   "goal_xy": [
+    13.3298,
+    5.2588
+   ],
+   "id": 7,
+   "required_speed_mps": 0.449,
+   "route_clearance_m": 0.413,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     1.2663,
+     0.4557
+    ],
+    [
+     3.825,
+     1.675
+    ],
+    [
+     9.775,
+     2.275
+    ],
+    [
+     13.3298,
+     5.2588
+    ]
+   ],
+   "start_xy": [
+    1.2663,
+    0.4557
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 12.985,
+   "tortuosity": 1.036,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 8.913,
+   "goal_xy": [
+    9.4215,
+    -1.5566
+   ],
+   "id": 8,
+   "required_speed_mps": 0.297,
+   "route_clearance_m": 0.421,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     14.9419,
+     5.0508
+    ],
+    [
+     11.275,
+     -0.775
+    ],
+    [
+     11.125,
+     -0.925
+    ],
+    [
+     9.4215,
+     -1.5566
+    ]
+   ],
+   "start_xy": [
+    14.9419,
+    5.0508
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 8.61,
+   "tortuosity": 1.035,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 11.405,
+   "goal_xy": [
+    6.8486,
+    5.1546
+   ],
+   "id": 9,
+   "required_speed_mps": 0.38,
+   "route_clearance_m": 0.404,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     10.2218,
+     -5.2278
+    ],
+    [
+     10.325,
+     -2.625
+    ],
+    [
+     8.825,
+     -0.625
+    ],
+    [
+     7.825,
+     4.225
+    ],
+    [
+     6.8486,
+     5.1546
+    ]
+   ],
+   "start_xy": [
+    10.2218,
+    -5.2278
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.917,
+   "tortuosity": 1.045,
+   "zones": [
+    "all",
+    "all"
+   ]
+  }
+ ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
-  15.05,
-  -1.55
+  14.15,
+  0.55
  ],
  "layout_attempt": 0,
  "manifest_path": "config/benchmark_v3/BENCH3_T_static_s001.json",
+ "pairs_per_seed": 10,
  "protocol": {
   "agent_check_window_s": 40.0,
   "agent_time_origin": "simulation time 0",
@@ -54,32 +457,27 @@
  },
  "route_waypoints": [
   [
-   0.85,
-   1.35
+   4.95,
+   3.55
   ],
   [
-   4.75,
-   -0.35
-  ],
-  [
-   5.75,
-   -1.35
-  ],
-  [
-   7.65,
-   -1.55
-  ],
-  [
-   15.05,
-   -1.55
+   14.15,
+   0.55
   ]
  ],
- "schema": "dns-bench-world-v3-preview",
+ "rules": {
+  "episode_seconds": 30.0,
+  "max_route_m": 18.0,
+  "min_collider_width_m": 0.1,
+  "route_clearance_m": 0.4
+ },
+ "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "11ca0ba7acd974a24e05ef2131b8e62db43587c4cf957bfa2af9df7ea1113d13",
+ "sha256": "714770168d0e9dd6c5896612ca5a66398576fca93d78b898e51851b8f1683389",
+ "spec_version": "3.1",
  "start_xy": [
-  0.85,
-  1.35
+  4.95,
+  3.55
  ],
  "static_colliders": [
   {
@@ -311,7 +709,10 @@
  "tier": "static",
  "title": "T",
  "webots": {
+  "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
+  "asset_url_form": "raw",
   "assets_verified_against_commit": "c6793d8f7230a311c4bc2a3101d9f1a8bc0aa01b",
+  "first_open_needs_internet": true,
   "release": "R2025a",
   "world_file": "worlds/BENCH3_T_static_s001.wbt"
  },

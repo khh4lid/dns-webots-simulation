@@ -1,0 +1,209 @@
+{
+ "label": "detailed",
+ "max_range_m": 5.0,
+ "self_hit_threshold_m": 0.3,
+ "cases": [
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.0,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": -0.45,
+   "pitch_rad": -0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": -0.45,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": -0.45,
+   "pitch_rad": 0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.0,
+   "pitch_rad": -0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.0,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.0,
+   "pitch_rad": 0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.45,
+   "pitch_rad": -0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.45,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "stabilised",
+   "roll_rad": 0.45,
+   "pitch_rad": 0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.0,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": -0.45,
+   "pitch_rad": -0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 250,
+   "nearest_return_m": 2.3056
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": -0.45,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 235,
+   "nearest_return_m": 2.5803
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": -0.45,
+   "pitch_rad": 0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 270,
+   "nearest_return_m": 1.8903
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.0,
+   "pitch_rad": -0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 235,
+   "nearest_return_m": 2.5803
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.0,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 0,
+   "nearest_return_m": null
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.0,
+   "pitch_rad": 0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 235,
+   "nearest_return_m": 2.5803
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.45,
+   "pitch_rad": -0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 270,
+   "nearest_return_m": 1.8903
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.45,
+   "pitch_rad": 0.0,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 235,
+   "nearest_return_m": 2.5803
+  },
+  {
+   "mount": "body-fixed",
+   "roll_rad": 0.45,
+   "pitch_rad": 0.45,
+   "beams": 720,
+   "self_hits": 0,
+   "nearest_m": null,
+   "returns_below_max": 270,
+   "nearest_return_m": 1.8896
+  }
+ ],
+ "problems": [],
+ "pass": true
+}
