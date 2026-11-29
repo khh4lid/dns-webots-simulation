@@ -39,3 +39,159 @@ evidence/**       linguist-documentation=true
 worlds/*.wbt      linguist-generated=true
 worlds/_*.wbt     linguist-generated=true -diff
 docs/**           linguist-documentation=true
+
+# --------------------------------------------------------------------------
+# Files committed with CRLF, before the repository settled on LF.
+#
+# These are frozen Phase 1 records: logged results, diagnostic worlds and
+# the meeting documents. The CRLF is inside the committed blob, so with a
+# text attribute git normalises the working copy to LF, compares it with a
+# CRLF blob, and reports the file as modified forever. git's stat cache
+# hides that until something rewrites the file -- which is how it surfaced,
+# when the W8 regression clients rewrote results/lidar_attitude.json.
+#
+# Renormalising them would rewrite logged results, which is not allowed. So
+# they are marked -text instead: git stops filtering them and compares bytes.
+# The committed bytes do not change and neither does the working copy.
+#
+# This list is exact. Do not replace it with a glob: results/ and worlds/ also
+# hold correctly-normalised LF files, and -text on those would make THEM
+# permanently modified instead. 137 files, found by scanning every blob.
+# --------------------------------------------------------------------------
+config/scenario_warehouse.json -text
+config/scenario_warehouse_static.json -text
+docs/meetings/2026-11-27/DNS_SimEnv_2026-11-27.pptx -text
+docs/meetings/2026-11-27/DNS_SimEnv_FINAL_2026-11-27.pptx -text
+docs/meetings/2026-11-27/DNS_SimEnv_SIMPLE_2026-11-27.pptx -text
+docs/paper/simulation_environment_section.docx -text
+evidence/CLAIMS_EVIDENCE_PHASE2.csv -text
+evidence/figures/fig03_lidar_sectors.svg -text
+evidence/figures/fig04_trajectories.svg -text
+evidence/figures/fig05_velocity_tracking.svg -text
+evidence/figures/fig06_clearance.svg -text
+evidence/figures/fig11_mount_comparison.svg -text
+results/benchmark_tvt2025/comparisons.csv -text
+results/benchmark_tvt2025/published_success_rates.csv -text
+results/benchmark_tvt2025/reanalysis.csv -text
+results/bisect_00_baseline.txt -text
+results/bisect_00b_neg_t1_neg_w.txt -text
+results/bisect_00c_restore.txt -text
+results/bisect_01_no_accel.txt -text
+results/bisect_02_maxvel600.txt -text
+results/bisect_03_thrust_t2_zero.txt -text
+results/bisect_04_explicit_mass.txt -text
+results/bisect_05_cylinder_bound.txt -text
+results/bisect_06_timestep8.txt -text
+results/bisect_S0_working.txt -text
+results/bisect_S1_helix_phys.txt -text
+results/bisect_S2_no_fasthelix.txt -text
+results/bisect_S3_motor_fields.txt -text
+results/bisect_S4_rotor_position.txt -text
+results/bisect_S5_cyl_bounding.txt -text
+results/bisect_S6_explicit_mass.txt -text
+results/bisect_S7_box_body.txt -text
+results/bisect_S8_airborne.txt -text
+results/bisect_S8a_z0.txt -text
+results/bisect_S8b_z005.txt -text
+results/bisect_S8c_z02.txt -text
+results/bisect_S8d_z10.txt -text
+results/bisect_S8e_back_to_ground.txt -text
+results/calibration.json -text
+results/calibration_warehouse.json -text
+results/camera_probe/camera_probe.json -text
+results/demo/mp4_verification.json -text
+results/demo/recording_report.json -text
+results/diag.txt -text
+results/drag_calibration.json -text
+results/experiments/experiment_results.csv -text
+results/experiments/experiment_summary.csv -text
+results/experiments/protocol.json -text
+results/flight_test.json -text
+results/flight_test_empty.json -text
+results/gimbal_probe.json -text
+results/lidar_attitude.json -text
+results/lidar_attitude_warehouse.json -text
+results/mask_ccw_only.txt -text
+results/mask_cw_only.txt -text
+results/mask_m0_only.txt -text
+results/movie_probe/probe_report.json -text
+results/moving_obstacle.json -text
+results/nozero_all.txt -text
+results/policy_rollout/episodes.csv -text
+results/policy_rollout/protocol.json -text
+results/policy_rollout/summary.csv -text
+results/probe_official.txt -text
+results/probe_propeller.txt -text
+results/qbisect_Q0_single_official.txt -text
+results/qbisect_Q1_quad_official_kt.txt -text
+results/qbisect_Q2_quad_t2_zero.txt -text
+results/qbisect_Q3_quad_dns_kt_speed.txt -text
+results/qbisect_Q4_quad_dns_shell.txt -text
+results/qbisect_Q5_quad_airborne.txt -text
+results/qbisect_Q5a_air_z010.txt -text
+results/qbisect_Q5b_air_z020.txt -text
+results/qbisect_Q5c_air_z050.txt -text
+results/qbisect_Q5d_air_z100.txt -text
+results/quad_a_step8_nosend.txt -text
+results/quad_b_step8_resend.txt -text
+results/quad_c_step32_resend.txt -text
+results/quad_d_step8_fasthelix.txt -text
+results/quad_e_step32_fasthelix_resend.txt -text
+results/render_probe/render_probe.json -text
+results/spinup.json -text
+results/thrust_curve.json -text
+results/two_frames_webots_kinematic.json -text
+results/validation_kinematic_none.json -text
+results/validation_physical_none.json -text
+results/zero_all.txt -text
+scripts/make_verification.py -text
+tests/client_flight.py -text
+worlds/DNS_Research_World.wbt -text
+worlds/S2_single_moving.wbt -text
+worlds/_bisect_00_baseline.wbt -text
+worlds/_bisect_00b_neg_t1_neg_w.wbt -text
+worlds/_bisect_00c_restore.wbt -text
+worlds/_bisect_01_no_accel.wbt -text
+worlds/_bisect_02_maxvel600.wbt -text
+worlds/_bisect_03_thrust_t2_zero.wbt -text
+worlds/_bisect_04_explicit_mass.wbt -text
+worlds/_bisect_05_cylinder_bound.wbt -text
+worlds/_bisect_06_timestep8.wbt -text
+worlds/_bisect_mask_ccw_only.wbt -text
+worlds/_bisect_mask_cw_only.wbt -text
+worlds/_bisect_mask_m0_only.wbt -text
+worlds/_bisect_nozero_all.wbt -text
+worlds/_bisect_quad_a_step8_nosend.wbt -text
+worlds/_bisect_quad_b_step8_resend.wbt -text
+worlds/_bisect_quad_c_step32_resend.wbt -text
+worlds/_bisect_quad_d_step8_fasthelix.wbt -text
+worlds/_bisect_quad_e_step32_fasthelix_resend.wbt -text
+worlds/_bisect_zero_all.wbt -text
+worlds/_diag_proto.wbt -text
+worlds/_probe_nohelixphys.wbt -text
+worlds/_quad_Q0_single_official.wbt -text
+worlds/_quad_Q1_quad_official_kt.wbt -text
+worlds/_quad_Q2_quad_t2_zero.wbt -text
+worlds/_quad_Q3_quad_dns_kt_speed.wbt -text
+worlds/_quad_Q4_quad_dns_shell.wbt -text
+worlds/_quad_Q5_quad_airborne.wbt -text
+worlds/_quad_Q5a_air_z010.wbt -text
+worlds/_quad_Q5b_air_z020.wbt -text
+worlds/_quad_Q5c_air_z050.wbt -text
+worlds/_quad_Q5d_air_z100.wbt -text
+worlds/_shell_S0_working.wbt -text
+worlds/_shell_S1_helix_phys.wbt -text
+worlds/_shell_S2_no_fasthelix.wbt -text
+worlds/_shell_S3_motor_fields.wbt -text
+worlds/_shell_S4_rotor_position.wbt -text
+worlds/_shell_S5_cyl_bounding.wbt -text
+worlds/_shell_S6_explicit_mass.wbt -text
+worlds/_shell_S7_box_body.wbt -text
+worlds/_shell_S8_airborne.wbt -text
+worlds/_shell_S8a_z0.wbt -text
+worlds/_shell_S8b_z005.wbt -text
+worlds/_shell_S8c_z02.wbt -text
+worlds/_shell_S8d_z10.wbt -text
+worlds/_shell_S8e_back_to_ground.wbt -text
+worlds/dns_arena.wbt -text
+worlds/dns_empty.wbt -text
