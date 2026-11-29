@@ -194,6 +194,378 @@
   "lidar_range_m": 5.0,
   "scan_plane_m": 1.1400000000000001
  },
+ "episodes": [
+  {
+   "astar_length_m": 13.454,
+   "goal_xy": [
+    10.75,
+    -3.75
+   ],
+   "id": 0,
+   "route_waypoints": [
+    [
+     2.85,
+     5.15
+    ],
+    [
+     8.05,
+     3.85
+    ],
+    [
+     8.25,
+     3.65
+    ],
+    [
+     10.75,
+     -3.75
+    ]
+   ],
+   "start_xy": [
+    2.85,
+    5.15
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 11.9,
+   "tortuosity": 1.131,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 9.784,
+   "goal_xy": [
+    2.138,
+    -1.5592
+   ],
+   "id": 1,
+   "route_waypoints": [
+    [
+     11.7719,
+     -0.0304
+    ],
+    [
+     2.25,
+     -1.45
+    ],
+    [
+     2.138,
+     -1.5592
+    ]
+   ],
+   "start_xy": [
+    11.7719,
+    -0.0304
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 9.754,
+   "tortuosity": 1.003,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.13,
+   "goal_xy": [
+    14.7486,
+    -2.8502
+   ],
+   "id": 2,
+   "route_waypoints": [
+    [
+     2.2564,
+     -0.0551
+    ],
+    [
+     3.25,
+     -0.75
+    ],
+    [
+     10.65,
+     -1.25
+    ],
+    [
+     11.75,
+     -2.15
+    ],
+    [
+     14.7486,
+     -2.8502
+    ]
+   ],
+   "start_xy": [
+    2.2564,
+    -0.0551
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 12.801,
+   "tortuosity": 1.026,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 14.498,
+   "goal_xy": [
+    14.5513,
+    4.2679
+   ],
+   "id": 3,
+   "route_waypoints": [
+    [
+     2.2767,
+     -2.1304
+    ],
+    [
+     4.35,
+     -1.15
+    ],
+    [
+     9.85,
+     -0.45
+    ],
+    [
+     14.5513,
+     4.2679
+    ]
+   ],
+   "start_xy": [
+    2.2767,
+    -2.1304
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 13.842,
+   "tortuosity": 1.047,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.522,
+   "goal_xy": [
+    1.0705,
+    0.5394
+   ],
+   "id": 4,
+   "route_waypoints": [
+    [
+     12.9524,
+     -5.1554
+    ],
+    [
+     6.75,
+     -2.55
+    ],
+    [
+     3.65,
+     -2.05
+    ],
+    [
+     1.0705,
+     0.5394
+    ]
+   ],
+   "start_xy": [
+    12.9524,
+    -5.1554
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 13.176,
+   "tortuosity": 1.026,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 11.035,
+   "goal_xy": [
+    6.2748,
+    -1.077
+   ],
+   "id": 5,
+   "route_waypoints": [
+    [
+     15.2518,
+     4.8327
+    ],
+    [
+     11.45,
+     3.15
+    ],
+    [
+     10.75,
+     3.15
+    ],
+    [
+     6.85,
+     -0.75
+    ],
+    [
+     6.2748,
+     -1.077
+    ]
+   ],
+   "start_xy": [
+    15.2518,
+    4.8327
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.748,
+   "tortuosity": 1.027,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 9.086,
+   "goal_xy": [
+    3.2349,
+    1.5531
+   ],
+   "id": 6,
+   "route_waypoints": [
+    [
+     10.3203,
+     -3.0632
+    ],
+    [
+     9.95,
+     -1.85
+    ],
+    [
+     6.95,
+     0.85
+    ],
+    [
+     3.2349,
+     1.5531
+    ]
+   ],
+   "start_xy": [
+    10.3203,
+    -3.0632
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 8.457,
+   "tortuosity": 1.074,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 9.327,
+   "goal_xy": [
+    8.6507,
+    -5.0709
+   ],
+   "id": 7,
+   "route_waypoints": [
+    [
+     4.028,
+     1.9724
+    ],
+    [
+     6.95,
+     0.85
+    ],
+    [
+     7.15,
+     0.65
+    ],
+    [
+     8.6507,
+     -5.0709
+    ]
+   ],
+   "start_xy": [
+    4.028,
+    1.9724
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 8.425,
+   "tortuosity": 1.107,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 12.409,
+   "goal_xy": [
+    4.5558,
+    4.6614
+   ],
+   "id": 8,
+   "route_waypoints": [
+    [
+     15.3679,
+     -0.5219
+    ],
+    [
+     11.75,
+     2.95
+    ],
+    [
+     4.5558,
+     4.6614
+    ]
+   ],
+   "start_xy": [
+    15.3679,
+    -0.5219
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 11.99,
+   "tortuosity": 1.035,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 9.643,
+   "goal_xy": [
+    1.5762,
+    4.1309
+   ],
+   "id": 9,
+   "route_waypoints": [
+    [
+     8.9584,
+     -0.7635
+    ],
+    [
+     6.05,
+     2.05
+    ],
+    [
+     2.45,
+     2.35
+    ],
+    [
+     1.5762,
+     4.1309
+    ]
+   ],
+   "start_xy": [
+    8.9584,
+    -0.7635
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 8.857,
+   "tortuosity": 1.089,
+   "zones": [
+    "all",
+    "all"
+   ]
+  }
+ ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
   10.75,
@@ -201,6 +573,7 @@
  ],
  "layout_attempt": 0,
  "manifest_path": "config/benchmark_v3/BENCH3_Factory_static_s001.json",
+ "pairs_per_seed": 10,
  "protocol": {
   "agent_check_window_s": 40.0,
   "agent_time_origin": "simulation time 0",
@@ -227,9 +600,9 @@
    -3.75
   ]
  ],
- "schema": "dns-bench-world-v3-preview",
+ "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "b69547c557dc029934476c1acda3e18189adb363f09d72f0ac0723143404c70c",
+ "sha256": "02fd7f714a84df74c105540a07b7a125dec88729802c10bdd64d7397fc380db3",
  "start_xy": [
   2.85,
   5.15

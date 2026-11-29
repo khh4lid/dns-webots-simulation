@@ -56,13 +56,25 @@ def clearance_grid_of(manifest: dict, step: float = 0.05) -> Grid:
                 clearance=clear, xs=xs, ys=ys)
 
 
-def smooth(points: list, passes: int = 3) -> np.ndarray:
+def smooth(points: list, grid: Grid, passes: int = 3) -> np.ndarray:
+    """Round the A* staircase off, but never into a wall.
+
+    Plain smoothing cuts corners, and a corner in a 1.0 m doorway or a 1.8 m
+    factory aisle is a wall: the first run of this follower timed out in the
+    Factory and clipped a wall in the Office for exactly that reason. So each
+    smoothed point is only accepted while it keeps the planning clearance.
+    """
     pts = np.asarray(points, float)
     for _ in range(passes):
         if len(pts) < 3:
             break
-        mid = 0.5 * pts[1:-1] + 0.25 * pts[:-2] + 0.25 * pts[2:]
-        pts = np.vstack([pts[:1], mid, pts[-1:]])
+        candidate = 0.5 * pts[1:-1] + 0.25 * pts[:-2] + 0.25 * pts[2:]
+        keep = np.empty_like(candidate)
+        for i, point in enumerate(candidate):
+            ix, iy = grid.index_of(point)
+            clear = float(grid.clearance[iy, ix])
+            keep[i] = point if clear >= PLAN_RADIUS_M else pts[i + 1]
+        pts = np.vstack([pts[:1], keep, pts[-1:]])
     return pts
 
 
@@ -75,7 +87,7 @@ def fly(backend, manifest: dict, grid: Grid, start_xy, goal_xy) -> dict:
     if plan is None:
         return {"pass": False, "outcome": "unplannable",
                 "note": "A* found no route for the 0.22 m disc"}
-    points = smooth(plan)
+    points = smooth(plan, grid)
     legs = np.linalg.norm(np.diff(points, axis=0), axis=1)
     arc = np.concatenate([[0.0], np.cumsum(legs)])
 
@@ -119,9 +131,12 @@ def fly(backend, manifest: dict, grid: Grid, start_xy, goal_xy) -> dict:
                     "trace": trace}
 
         # Pure pursuit: advance along the plan, then aim a lookahead ahead.
-        window = np.linalg.norm(points[progress:progress + 24] - position, axis=1)
+        window = np.linalg.norm(points[progress:progress + 40] - position, axis=1)
         progress += int(np.argmin(window))
-        ahead = int(np.searchsorted(arc, arc[progress] + LOOKAHEAD_M))
+        # Look further ahead in the open and closer in a doorway: a long
+        # lookahead in a narrow aisle aims across the corner, into the rack.
+        reach = LOOKAHEAD_M * float(np.clip(clear / 0.9, 0.35, 1.0))
+        ahead = int(np.searchsorted(arc, arc[progress] + reach))
         target = points[min(ahead, len(points) - 1)]
 
         delta = target - position

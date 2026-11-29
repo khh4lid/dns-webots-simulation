@@ -50,6 +50,15 @@ PEDESTRIAN_RADIUS_M = 0.30
 PEDESTRIAN_TOP_M = 1.80
 CART_SIZE, CART_TOP = (0.9, 0.5), 1.455
 VAN_SIZE, VAN_TOP = (6.6, 2.0), 2.69
+#: Sprinter body centre ahead of the PROTO origin; mirrors wbt.VAN_BODY_OFFSET.
+VAN_BODY_OFFSET = 1.69
+
+#: Start/goal pairs per seed. Pair 0 is the one v3 shipped with, so a seed's
+#: first episode stays comparable with the preview worlds and with v2 tooling.
+PAIRS_PER_SEED = 10
+#: Starts of different pairs are kept apart so the ten pairs spread over the
+#: map instead of clustering in one roomy corner (the spread rule, §10.1).
+PAIR_SPREAD_M = 1.5
 
 
 # ---------------------------------------------------------------------------
@@ -487,6 +496,7 @@ def b_lane(ctx, aid, speed, kind):
             look = {"colour": pick(rng, VAN_COLOURS)} if kind == "van" else {}
             agent = Agent(aid, kind, "lane", [tuple(map(float, w)) for w in with_phase(rng, p, q)],
                           float(speed), shape="box", size_xy=size, yaw=float(yaw), top=top,
+                          origin_offset=(VAN_BODY_OFFSET if kind == "van" else 0.0),
                           look=look)
             if ctx.accept(agent):
                 return agent
@@ -531,6 +541,142 @@ def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
 
 
 # ---------------------------------------------------------------------------
+# start/goal pairs
+# ---------------------------------------------------------------------------
+@dataclass
+class Episode:
+    """One start/goal task inside a seed's layout."""
+    id: int
+    start: np.ndarray
+    goal: np.ndarray
+    route: list
+    zones: tuple[str, str]
+
+    def record(self, space: "Space") -> dict:
+        straight = math.dist(self.start, self.goal)
+        length = path_length(self.route)
+        return {
+            "id": self.id,
+            "start_xy": [round(float(v), 4) for v in self.start],
+            "goal_xy": [round(float(v), 4) for v in self.goal],
+            "route_waypoints": [[round(x, 4), round(y, 4)] for x, y in self.route],
+            "astar_length_m": round(float(length), 3),
+            "straight_line_m": round(straight, 3),
+            "tortuosity": round(float(length) / straight, 3) if straight > 0 else None,
+            "straight_line_blocked": bool(
+                space.segment_clearance(self.start, self.goal) < DRONE_RADIUS_M),
+            "zones": list(self.zones),
+        }
+
+
+def free_component(space: Space, radius: float, seed_xy) -> np.ndarray:
+    """Boolean grid of the free region reachable from ``seed_xy``.
+
+    A start or goal in a sealed pocket is unusable even though it is clear and
+    far enough away, so every pair is required to sit in the one region that
+    pair 0 lives in (§7.3).
+    """
+    clear = space.cell_clear.reshape(len(space.grid.ys), len(space.grid.xs))
+    free = clear >= radius
+    ix = int(np.clip(np.searchsorted(space.grid.xs, seed_xy[0]) - 0, 0, free.shape[1] - 1))
+    iy = int(np.clip(np.searchsorted(space.grid.ys, seed_xy[1]) - 0, 0, free.shape[0] - 1))
+    if not free[iy, ix]:          # snap to the nearest free cell
+        candidates = np.argwhere(free)
+        if candidates.size == 0:
+            return free
+        distances = np.hypot(candidates[:, 0] - iy, candidates[:, 1] - ix)
+        iy, ix = candidates[int(np.argmin(distances))]
+    reached = np.zeros_like(free)
+    stack = [(int(iy), int(ix))]
+    reached[iy, ix] = True
+    while stack:
+        y, x = stack.pop()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if (0 <= ny < free.shape[0] and 0 <= nx < free.shape[1]
+                    and free[ny, nx] and not reached[ny, nx]):
+                reached[ny, nx] = True
+                stack.append((ny, nx))
+    return reached
+
+
+def mover_gap_grid(space: Space, agents: list[Agent], times) -> np.ndarray:
+    """Per-cell smallest distance to any mover's surface over the window.
+
+    Pairs 1-9 are drawn after the movers are placed (§7.2), so what they need
+    is one number per cell: how close any mover ever gets to it between t = 0
+    and the end of the check window.
+    """
+    gaps = np.full(len(space.cells), np.inf)
+    if not agents:
+        return gaps
+    for agent in agents:
+        track = positions(agent, times)
+        for centre in track:
+            if agent.shape == "cylinder":
+                gap = np.linalg.norm(space.cells - centre, axis=1) - agent.radius
+            else:
+                gap = box_gap(agent.size_xy, agent.yaw,
+                              np.broadcast_to(centre, space.cells.shape), space.cells)
+            np.minimum(gaps, gap, out=gaps)
+    return gaps
+
+
+def sample_pairs(design: Design, space: Space, walk: Space, agents: list[Agent],
+                 first: Episode, rng) -> list[Episode] | None:
+    """Pair 0 plus nine more, every rule in §7.3 enforced on each.
+
+    Returns ``None`` if the layout cannot supply ten pairs, which asks the
+    caller for a different layout rather than shipping a short list.
+    """
+    if not agents:
+        raise ValueError("pairs must be sampled after the movers are placed (§7.2)")
+    times = check_times()
+    gaps = mover_gap_grid(walk, agents, times)
+    reachable = free_component(space, PLAN_RADIUS_M, first.start).reshape(-1)
+    usable = (walk.cell_clear >= START_GOAL_CLEARANCE_M) & reachable
+    starts = np.flatnonzero(usable & (gaps >= START_AGENT_GAP_M))
+    goals = np.flatnonzero(usable & (gaps >= GOAL_AGENT_GAP_M))
+    if starts.size == 0 or goals.size == 0:
+        return None
+
+    episodes = [first]
+    # The spread rule is a preference, not a hard requirement. A tight world
+    # like the Office has far less free floor than the Car Park, and insisting
+    # on 1.5 m between every pair there would reject the layout -- which would
+    # move pair 0 and break compatibility with the preview worlds. So relax the
+    # spacing in steps and only give up if even loose spacing cannot find ten.
+    for spread in (PAIR_SPREAD_M, 1.0, 0.6):
+        for _ in range(3000):
+            if len(episodes) >= PAIRS_PER_SEED:
+                break
+            s = walk.cells[int(rng.choice(starts))] + rng.uniform(-0.03, 0.03, 2)
+            g = walk.cells[int(rng.choice(goals))] + rng.uniform(-0.03, 0.03, 2)
+            distance = math.dist(s, g)
+            if not design.min_start_goal_m <= distance <= design.max_start_goal_m:
+                continue
+            if not design.zones_ok(s, g):
+                continue
+            if any(math.dist(s, e.start) < spread for e in episodes):
+                continue
+            if any(math.dist(g, e.goal) < spread for e in episodes):
+                continue
+            # The jitter can push a point a few centimetres into a tighter spot.
+            if min(float(walk.clearance(s)[0]), float(walk.clearance(g)[0])) \
+                    < START_GOAL_CLEARANCE_M:
+                continue
+            route = space.route(s, g, PLAN_RADIUS_M)
+            if route is None or path_length(route) > MAX_ROUTE_M:
+                continue
+            episodes.append(Episode(len(episodes), np.asarray(s, float),
+                                    np.asarray(g, float), route,
+                                    (design.zone(s), design.zone(g))))
+        if len(episodes) >= PAIRS_PER_SEED:
+            return episodes
+    return None
+
+
+# ---------------------------------------------------------------------------
 # one world
 # ---------------------------------------------------------------------------
 @dataclass
@@ -546,6 +692,7 @@ class World:
     route: list
     agents: list[Agent]
     space: Space
+    episodes: list[Episode] = field(default_factory=list)
 
     def agents_for(self, tier: str) -> list[Agent]:
         n = len(self.design.dynamic)
@@ -578,6 +725,10 @@ def generate(key: str, seed: int) -> World:
         walk = Space(design, colliders + blockers)
         rng_sg = np.random.default_rng([design.index, seed, 1, layout_attempt])
         rng_ag = np.random.default_rng([design.index, seed, 2, layout_attempt])
+        # A separate stream for pairs 1-9, drawn only after the movers exist.
+        # Keeping it separate is what makes pair 0 and every mover bit-identical
+        # to the preview worlds: nothing new is pulled from the old streams.
+        rng_pairs = np.random.default_rng([design.index, seed, 3, layout_attempt])
         for _ in range(12):
             pair = sample_start_goal(design, space, walk, rng_sg)
             if pair is None:
@@ -585,9 +736,15 @@ def generate(key: str, seed: int) -> World:
             start, goal, route = pair
             ctx = Ctx(design, rng_ag, space, walk, start, goal, route)
             agents = place_agents(ctx, design.dynamic + design.extras)
-            if agents is not None:
-                return World(design, seed, layout_attempt, colliders, decor, blockers,
-                             start, goal, route, agents, space)
+            if agents is None:
+                continue
+            first = Episode(0, start, goal, route,
+                            (design.zone(start), design.zone(goal)))
+            episodes = sample_pairs(design, space, walk, agents, first, rng_pairs)
+            if episodes is None:
+                continue          # this layout cannot hold ten spread-out tasks
+            return World(design, seed, layout_attempt, colliders, decor, blockers,
+                         start, goal, route, agents, space, episodes)
     raise RuntimeError(f"{key} seed {seed}: no valid world after 20 layouts")
 
 
@@ -652,6 +809,53 @@ def canonical(obj) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
+# ---------------------------------------------------------------------------
+# frozen seed lists
+# ---------------------------------------------------------------------------
+#: Which seeds belong to which split, for every world (§7.7). Test seeds are
+#: never trained on; 30 test seeds x 10 pairs = 300 episodes per world and
+#: tier, the benchmark's episode count.
+SPLITS = {"train": (1000, 2000), "validation": (2000, 2050), "test": (3000, 3030)}
+SEEDS_PATH = MANIFEST_DIR / "seeds.json"
+
+
+def seed_lists() -> dict:
+    """The frozen split definition, with a hash over the seeds themselves."""
+    worlds = {}
+    for key in sorted(DESIGNS):
+        worlds[key] = {name: list(range(low, high))
+                       for name, (low, high) in SPLITS.items()}
+    body = {
+        "schema": "dns-bench-seeds-v1",
+        "note": ("Frozen seed lists. A seed fixes one layout; each layout carries "
+                 f"{PAIRS_PER_SEED} start/goal pairs. Test seeds are never used for "
+                 "training. 30 test seeds x 10 pairs = 300 episodes per world and tier."),
+        "pairs_per_seed": PAIRS_PER_SEED,
+        "ranges": {name: {"first": low, "last": high - 1, "count": high - low}
+                   for name, (low, high) in SPLITS.items()},
+        "worlds": worlds,
+    }
+    body["sha256"] = hashlib.sha256(canonical(body["worlds"]).encode()).hexdigest()
+    return body
+
+
+def write_seeds(path: Path = SEEDS_PATH) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(seed_lists(), indent=1, sort_keys=True) + "\n",
+                    encoding="utf8")
+    return path
+
+
+def seeds(world: str, split: str) -> list[int]:
+    """Seeds of one split for one world (Spencer's API, §15.1)."""
+    if world not in DESIGNS:
+        raise KeyError(f"{world!r} is not one of {sorted(DESIGNS)}")
+    if split not in SPLITS:
+        raise KeyError(f"{split!r} is not one of {sorted(SPLITS)}")
+    low, high = SPLITS[split]
+    return list(range(low, high))
+
+
 def stem(world: World, tier: str) -> str:
     return f"BENCH3_{world.design.title}_{tier}_s{world.seed:03d}"
 
@@ -683,9 +887,13 @@ def manifest(world: World, tier: str, facts: dict,
         "band_rule_m": {"collider_min_top": COLLIDER_MIN_TOP_M, "decor_max_top": DECOR_MAX_TOP_M,
                         "overhead_min_bottom": OVERHEAD_MIN_BOTTOM_M,
                         "lowest_airframe_point_at_tilt_limit": round(LOWEST_AIRFRAME_M, 3)},
+        # Pair 0, kept at the top level so readers of the preview schema still
+        # work. The full list is in "episodes".
         "start_xy": [round(float(v), 4) for v in world.start],
         "goal_xy": [round(float(v), 4) for v in world.goal],
         "route_waypoints": [[round(x, 4), round(y, 4)] for x, y in world.route],
+        "pairs_per_seed": len(world.episodes),
+        "episodes": [e.record(world.space) for e in world.episodes],
         "static_colliders": [c.record() for c in world.colliders],
         "decor": [x.record() for x in world.decor],
         "agents": [a.record() for a in world.agents_for(tier)],
@@ -723,6 +931,9 @@ def main(argv=None) -> int:
     parser.add_argument("--all", action="store_true", help="every world and tier for --seeds")
     parser.add_argument("--seeds", type=int, nargs="+", default=[1])
     parser.add_argument("--maps", action="store_true", help="also draw the top-down maps")
+    parser.add_argument("--write-seeds", action="store_true",
+                        help="write the frozen seed lists to "
+                             "config/benchmark_v3/seeds.json and exit")
     parser.add_argument("--verify-assets", metavar="WEBOTS_SRC",
                         help="check the asset table against a Webots source checkout")
     parser.add_argument("--verify-assets-tag", action="store_true",
@@ -744,6 +955,13 @@ def main(argv=None) -> int:
         print("\n".join(problems)
               or f"asset table matches the Webots source at {source}")
         return 1 if problems else 0
+    if args.write_seeds:
+        path = write_seeds()
+        body = seed_lists()
+        print(f"{path.relative_to(PROJECT_ROOT)}  sha256 {body['sha256'][:16]}…")
+        for name, span in body["ranges"].items():
+            print(f"  {name:<11} {span['first']}-{span['last']} ({span['count']} seeds)")
+        return 0
     jobs = []
     if args.all:
         jobs = [(k, s) for k in DESIGNS for s in args.seeds]

@@ -25,4 +25,7 @@ Run::
 
 __all__ = ["assets", "model", "designs", "build", "wbt", "maps"]
 
-SCHEMA = "dns-bench-world-v3-preview"
+#: v3.1 adds ``episodes``: the ten start/goal pairs a seed carries. ``start_xy``
+#: and ``goal_xy`` stay at the top level and are pair 0, so anything written
+#: against the preview schema keeps working.
+SCHEMA = "dns-bench-world-v3.1"
