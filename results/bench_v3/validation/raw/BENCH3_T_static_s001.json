@@ -41,81 +41,80 @@
   "window_s": 40.2
  },
  "W3": {
-  "mean_abs_m": 0.0149,
+  "exempt_classes": [
+   "pedestrian"
+  ],
+  "mean_abs_m": 0.0144,
   "pass": true,
+  "people_bias_note": "a person is a 0.30 m cylinder in the collision model; the Webots mesh measures 0.30 m across and 0.12 m front-to-back, so beams hitting a walker carry that known bias",
   "per_class": {
    "panel": {
-    "beams": 341,
-    "mean_abs_m": 0.0305
+    "beams": 360,
+    "mean_abs_m": 0.027
    },
    "pillar": {
-    "beams": 944,
-    "mean_abs_m": 0.0194
+    "beams": 987,
+    "mean_abs_m": 0.0186
    },
    "wall": {
-    "beams": 2528,
-    "mean_abs_m": 0.0108
+    "beams": 2317,
+    "mean_abs_m": 0.0105
    }
   },
   "poses": [
    {
     "beams": 720,
-    "compared": 478,
+    "compared": 437,
     "label": "start",
-    "max_abs_m": 1.5387,
-    "mean_abs_m": 0.0167,
-    "p95_abs_m": 0.0536,
+    "max_abs_m": 1.2956,
+    "mean_abs_m": 0.0129,
+    "p95_abs_m": 0.0377,
     "per_class": {
      "panel": {
-      "beams": 41,
-      "mean_abs_m": 0.0644,
-      "p95_abs_m": 0.2711
+      "beams": 66,
+      "mean_abs_m": 0.0315,
+      "p95_abs_m": 0.0586
      },
      "pillar": {
-      "beams": 85,
-      "mean_abs_m": 0.0084,
-      "p95_abs_m": 0.0217
+      "beams": 111,
+      "mean_abs_m": 0.0072,
+      "p95_abs_m": 0.0246
      },
      "wall": {
-      "beams": 352,
-      "mean_abs_m": 0.0132,
-      "p95_abs_m": 0.0588
+      "beams": 260,
+      "mean_abs_m": 0.0107,
+      "p95_abs_m": 0.0356
      }
     },
     "t_s": 0.05,
     "xy": [
-     0.85,
-     1.35
+     4.95,
+     3.55
     ]
    },
    {
     "beams": 720,
-    "compared": 452,
+    "compared": 344,
     "label": "goal",
-    "max_abs_m": 0.261,
+    "max_abs_m": 0.1231,
     "mean_abs_m": 0.0113,
-    "p95_abs_m": 0.0487,
+    "p95_abs_m": 0.0436,
     "per_class": {
-     "panel": {
-      "beams": 6,
-      "mean_abs_m": 0.0211,
-      "p95_abs_m": 0.0679
-     },
      "pillar": {
-      "beams": 55,
-      "mean_abs_m": 0.0111,
-      "p95_abs_m": 0.0321
+      "beams": 72,
+      "mean_abs_m": 0.0087,
+      "p95_abs_m": 0.0275
      },
      "wall": {
-      "beams": 391,
-      "mean_abs_m": 0.0111,
-      "p95_abs_m": 0.0487
+      "beams": 272,
+      "mean_abs_m": 0.012,
+      "p95_abs_m": 0.0445
      }
     },
     "t_s": 0.08,
     "xy": [
-     15.05,
-     -1.55
+     14.15,
+     0.55
     ]
    },
    {
@@ -295,9 +294,9 @@
  "W4": {
   "note": "measured headless after the asset cache was warm (D-2)",
   "pass": true,
-  "real_time_factor": 14.379,
+  "real_time_factor": 15.488,
   "sim_s": 40.2,
-  "wall_s": 2.8
+  "wall_s": 2.6
  },
  "W5": {
   "criterion": "each mover back on its t=0 trajectory to within one physics step of its own travel; a flat 0.01 m is below what the simulator can express for a 1.5 m/s walker",
@@ -311,12 +310,12 @@
   "worst_offset_m": 0.0
  },
  "manifest": "config/benchmark_v3/BENCH3_T_static_s001.json",
- "manifest_sha256": "227a0b013de203a83e656f73f5ce7d4ef244fc557adb990f8ec1dcffa6df0f99",
+ "manifest_sha256": "714770168d0e9dd6c5896612ca5a66398576fca93d78b898e51851b8f1683389",
  "seed": 1,
  "t0": {
   "drone_xy": [
-   0.85,
-   1.35
+   4.95,
+   3.55
   ],
   "movers": {},
   "time_s": 0.016

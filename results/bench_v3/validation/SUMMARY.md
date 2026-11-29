@@ -5,6 +5,6 @@
 | World | W1 | W2 | W3 | W4 | W5 | W6 | W7 |
 |---|---|---|---|---|---|---|---|
 | Factory | pass | pass | FAIL | pass | pass | -- | pass |
-| Park | pass | pass | FAIL | pass | pass | -- | pass |
+| Park | pass | pass | pass | pass | pass | -- | pass |
 | Room | pass | pass | FAIL | pass | pass | -- | pass |
 | T | pass | pass | FAIL | pass | pass | -- | pass |
