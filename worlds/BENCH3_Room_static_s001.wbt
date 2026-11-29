@@ -1,18 +1,17 @@
 #VRML_SIM R2025a utf8
 
 EXTERNPROTO "../protos/DnsQuadcopter.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/BrushedAluminium.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/GalvanizedMetal.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/OldSteel.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/PaintedWood.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Roughcast.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/VarnishedPine.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Door.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/DoorLever.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/kitchen/fridge/protos/Fridge.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/living_room_furniture/protos/Carpet.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/solids/protos/SolidBox.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/tables/protos/Table.proto"
@@ -156,17 +155,42 @@ Wall {
     }
   }
 }
-Door {
-  translation 9.49544 -1 0
+SolidBox {
+  translation 9.49544 -1 1.25
   rotation 0 0 1 -1.5708
   name "door_n3"
-  size 0.12 1 2.5
-  canBeOpen FALSE
-  frameHeight 2
-  doorHandle DoorLever {
-    hasStaticParent TRUE
+  size 0.144 1.22 2.5
+  appearance VarnishedPine {
+    colorOverride 0.78 0.62 0.42
+    textureTransform TextureTransform {
+      scale 1.01667 1.13636
+    }
   }
-  wallAppearance VarnishedPine {
+}
+SolidBox {
+  translation 9.49544 -1 1.25
+  rotation 0 0 1 -1.5708
+  name "door_n3 jamb l"
+  size 0.144 0.0732 2.5
+  appearance VarnishedPine {
+    colorOverride 0.5 0.38 0.24
+  }
+}
+SolidBox {
+  translation 9.49544 -1 1.25
+  rotation 0 0 1 -1.5708
+  name "door_n3 jamb r"
+  size 0.144 0.0732 2.5
+  appearance VarnishedPine {
+    colorOverride 0.5 0.38 0.24
+  }
+}
+SolidBox {
+  translation 9.49544 -1 1.04
+  rotation 0 0 1 -1.5708
+  name "door_n3 pull plate"
+  size 0.148 0.07 0.24
+  appearance BrushedAluminium {
   }
 }
 Wall {
@@ -323,15 +347,77 @@ Wall {
     }
   }
 }
-Fridge {
-  translation 0.6681 -3.99 0
+SolidBox {
+  translation 0.6681 -3.99 0.9
   rotation 0 0 1 0
   name "fridge_1"
+  size 0.87 0.72 1.8
+  appearance BrushedAluminium {
+    colorOverride 0.86 0.87 0.89
+  }
 }
-Fridge {
-  translation 0.51 3.76982 0
+SolidBox {
+  translation 0.6681 -3.99 1.116
+  rotation 0 0 1 0
+  name "fridge_1 split"
+  size 0.87 0.72 0.012
+  appearance OldSteel {
+    colorOverride 0.4 0.42 0.45
+  }
+}
+SolidBox {
+  translation 0.6681 -3.99 0.52
+  rotation 0 0 1 0
+  name "fridge_1 handle lower"
+  size 0.783 0.75 0.44
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
+}
+SolidBox {
+  translation 0.6681 -3.99 1.52
+  rotation 0 0 1 0
+  name "fridge_1 handle upper"
+  size 0.783 0.75 0.36
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
+}
+SolidBox {
+  translation 0.51 3.76982 0.9
   rotation 0 0 1 0
   name "fridge_2"
+  size 0.72 0.87 1.8
+  appearance BrushedAluminium {
+    colorOverride 0.86 0.87 0.89
+  }
+}
+SolidBox {
+  translation 0.51 3.76982 1.116
+  rotation 0 0 1 0
+  name "fridge_2 split"
+  size 0.72 0.87 0.012
+  appearance OldSteel {
+    colorOverride 0.4 0.42 0.45
+  }
+}
+SolidBox {
+  translation 0.51 3.76982 0.52
+  rotation 0 0 1 0
+  name "fridge_2 handle lower"
+  size 0.648 0.9 0.44
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
+}
+SolidBox {
+  translation 0.51 3.76982 1.52
+  rotation 0 0 1 0
+  name "fridge_2 handle upper"
+  size 0.648 0.9 0.36
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
 }
 SolidBox {
   translation 4.45 -1.9154 1
@@ -350,10 +436,41 @@ SolidBox {
     colorOverride 0.32 0.22 0.16
   }
 }
-Fridge {
-  translation 5.81506 3.99 0
+SolidBox {
+  translation 5.81506 3.99 0.9
   rotation 0 0 1 0
   name "fridge_5"
+  size 0.87 0.72 1.8
+  appearance BrushedAluminium {
+    colorOverride 0.86 0.87 0.89
+  }
+}
+SolidBox {
+  translation 5.81506 3.99 1.116
+  rotation 0 0 1 0
+  name "fridge_5 split"
+  size 0.87 0.72 0.012
+  appearance OldSteel {
+    colorOverride 0.4 0.42 0.45
+  }
+}
+SolidBox {
+  translation 5.81506 3.99 0.52
+  rotation 0 0 1 0
+  name "fridge_5 handle lower"
+  size 0.783 0.75 0.44
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
+}
+SolidBox {
+  translation 5.81506 3.99 1.52
+  rotation 0 0 1 0
+  name "fridge_5 handle upper"
+  size 0.783 0.75 0.36
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
 }
 SolidBox {
   translation 7.675 1.79537 0.95
@@ -372,10 +489,41 @@ SolidBox {
   appearance VarnishedPine {
   }
 }
-Fridge {
-  translation 9.57913 -3.99 0
+SolidBox {
+  translation 9.57913 -3.99 0.9
   rotation 0 0 1 0
   name "fridge_8"
+  size 0.87 0.72 1.8
+  appearance BrushedAluminium {
+    colorOverride 0.86 0.87 0.89
+  }
+}
+SolidBox {
+  translation 9.57913 -3.99 1.116
+  rotation 0 0 1 0
+  name "fridge_8 split"
+  size 0.87 0.72 0.012
+  appearance OldSteel {
+    colorOverride 0.4 0.42 0.45
+  }
+}
+SolidBox {
+  translation 9.57913 -3.99 0.52
+  rotation 0 0 1 0
+  name "fridge_8 handle lower"
+  size 0.783 0.75 0.44
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
+}
+SolidBox {
+  translation 9.57913 -3.99 1.52
+  rotation 0 0 1 0
+  name "fridge_8 handle upper"
+  size 0.783 0.75 0.36
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
 }
 SolidBox {
   translation 11.675 -3.76626 0.95
@@ -402,10 +550,41 @@ SolidBox {
   appearance GalvanizedMetal {
   }
 }
-Fridge {
-  translation 9.23288 3.99 0
+SolidBox {
+  translation 9.23288 3.99 0.9
   rotation 0 0 1 0
   name "fridge_12"
+  size 0.87 0.72 1.8
+  appearance BrushedAluminium {
+    colorOverride 0.86 0.87 0.89
+  }
+}
+SolidBox {
+  translation 9.23288 3.99 1.116
+  rotation 0 0 1 0
+  name "fridge_12 split"
+  size 0.87 0.72 0.012
+  appearance OldSteel {
+    colorOverride 0.4 0.42 0.45
+  }
+}
+SolidBox {
+  translation 9.23288 3.99 0.52
+  rotation 0 0 1 0
+  name "fridge_12 handle lower"
+  size 0.783 0.75 0.44
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
+}
+SolidBox {
+  translation 9.23288 3.99 1.52
+  rotation 0 0 1 0
+  name "fridge_12 handle upper"
+  size 0.783 0.75 0.36
+  appearance BrushedAluminium {
+    colorOverride 0.62 0.64 0.67
+  }
 }
 Wall {
   translation 1.76646 -1 2

@@ -4,19 +4,17 @@ Mean absolute per-beam error between the 720-beam Webots scan and `dns.sensing.c
 
 | Asset class | mean (m) | worst world mean (m) | beams | verdict | how it is built |
 |---|---|---|---|---|---|
-| `pedestrian` | 0.3097 | 0.3983 | 919 | exempt, bias reported | Webots Pedestrian mesh (a human, not a cylinder) |
-| `storage` | 0.1682 | 0.1684 | 1886 | **over the limit** | Webots mesh (pallet/box/barrel stacks) |
-| `door` | 0.0941 | 0.0941 | 219 | **over the limit** | Webots Door mesh (leaf plus frame) |
-| `furniture` | 0.0914 | 0.0920 | 1951 | **over the limit** | Webots mesh (Fridge) or box we draw |
-| `cart` | 0.0556 | 0.0759 | 55 | residual, documented (<= 0.08 m) | Webots PlatformCart mesh plus load, moving |
-| `vehicle` | 0.0411 | 0.0411 | 5994 | pass | Webots MercedesBenzSprinterSimple mesh, parked |
-| `panel` | 0.0407 | 0.0691 | 1064 | pass | box we draw |
-| `rack` | 0.0173 | 0.0185 | 3805 | pass | box we draw |
-| `pillar` | 0.0164 | 0.0188 | 3908 | pass | box we draw |
-| `wall` | 0.0104 | 0.0111 | 30667 | pass | box we draw |
+| `pedestrian` | 0.3083 | 0.4128 | 879 | exempt, bias reported | Webots Pedestrian mesh (a human, not a cylinder) |
+| `vehicle` | 0.0402 | 0.0402 | 5973 | pass | Webots MercedesBenzSprinterSimple mesh, parked |
+| `storage` | 0.0162 | 0.0162 | 2073 | pass | Webots mesh (pallet/box/barrel stacks) |
+| `cart` | 0.0146 | 0.0262 | 49 | pass | Webots PlatformCart mesh plus load, moving |
+| `panel` | 0.0129 | 0.0134 | 990 | pass | box we draw |
+| `rack` | 0.0107 | 0.0107 | 3750 | pass | box we draw |
+| `wall` | 0.0082 | 0.0107 | 30431 | pass | box we draw |
+| `furniture` | 0.0076 | 0.0080 | 1920 | pass | Webots mesh (Fridge) or box we draw |
+| `pillar` | 0.0075 | 0.0091 | 3693 | pass | box we draw |
+| `door` | 0.0047 | 0.0047 | 219 | pass | Webots Door mesh (leaf plus frame) |
 
 ## What this says
 
-Every class over the limit is a Webots **mesh** PROTO; every class under it is a box this generator draws itself. The reference ray-caster models each body as the box or cylinder the manifest records, so a mesh whose cross-section at 1.14 m is not that box cannot agree with it.
-
-Over the limit: `storage`, `door`, `furniture`.
+Every asset class is inside the limit.

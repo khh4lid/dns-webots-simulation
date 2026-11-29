@@ -203,6 +203,117 @@ def draw_size(c: Collider) -> tuple[float, float]:
     return tuple(nominal) if nominal else tuple(c.size_xy)
 
 
+# ---------------------------------------------------------------------------
+# bodies drawn as our own Solids, because a mesh cannot pass W3
+# ---------------------------------------------------------------------------
+# W3 compares the real 720-beam scan with a ray cast over the box the manifest
+# records, so a Webots mesh is only ever an approximation of that box. Using
+# the *measured* footprint was not enough: pallet stacks, doors and fridges
+# stayed at 0.17, 0.09 and 0.09 m against a 0.05 m limit, while every body this
+# writer draws itself -- racks, pillars, panels, walls -- sits between 0.010
+# and 0.041 m. These three are therefore drawn here too. The shapes keep the
+# look: a pallet stack really is a column of slabs.
+#
+#: The vertical span the drone can occupy. Nothing may stand proud of a
+#: collider's footprint inside it.
+BAND = (0.78, 1.30)
+
+
+def in_band(low: float, high: float) -> bool:
+    """Does a vertical span overlap the drone's band?"""
+    return high > BAND[0] and low < BAND[1]
+
+
+def draw_pallet_stack(w: Writer, c: Collider) -> list[Node]:
+    """A stacked column of pallet slabs, flush with the collider footprint.
+
+    One slab per pallet, alternating appearance so it reads as a stack of
+    boards rather than a monolith. Every slab has exactly the collider's
+    footprint, so the LiDAR sees the box the reference casts against.
+    """
+    x, y = to_w(c.xy)
+    yaw_w = -c.yaw
+    sx, sy = c.size_xy
+    count = max(1, int(c.look.get("pallets", 10)))
+    thickness = c.top / count
+    nodes = []
+    for k in range(count):
+        wood = "VarnishedPine" if k % 2 == 0 else "PaintedWood"
+        tint = (0.72, 0.56, 0.36) if k % 2 == 0 else (0.6, 0.46, 0.3)
+        nodes.append(w.node("SolidBox", translation=(x, y, thickness * (k + 0.5)),
+                            rotation=rot(yaw_w), name=f"{c.id} {k + 1}",
+                            size=(sx, sy, thickness * 0.94),
+                            appearance=appearance(w, wood, tint=tint)))
+    # A stretch-wrapped cap, same footprint, so it cannot widen the section.
+    nodes.append(w.node("SolidBox", translation=(x, y, c.top + 0.02),
+                        rotation=rot(yaw_w), name=f"{c.id} wrap",
+                        size=(sx * 0.98, sy * 0.98, 0.04),
+                        appearance=appearance(w, "Rubber", tint=(0.55, 0.6, 0.68))))
+    return nodes
+
+
+def draw_closed_door(w: Writer, c: Collider) -> list[Node]:
+    """A closed door: leaf flush in its frame, with a flat pull plate.
+
+    The Webots ``Door`` PROTO cannot be used in reach. Its leaf sits recessed
+    inside the frame, so the cross-section at 1.14 m is neither the leaf nor
+    the frame, and its ``DoorLever`` puts a thin rod into the band --
+    something the drone can hit and the scan barely sees. Khaled's ruling: the
+    leaf is flush in the frame and the lever becomes a flat pull plate.
+    """
+    x, y = to_w(c.xy)
+    angle, (thick, width) = oriented(c.size_xy, c.yaw)
+    material = c.look.get("material", "VarnishedPine")
+    nodes = [w.node("SolidBox", translation=(x, y, c.top / 2), rotation=rot(angle),
+                    name=c.id, size=(thick, width, c.top),
+                    appearance=appearance(w, material, tint=(0.78, 0.62, 0.42),
+                                          scale=(width / 1.2, c.top / 2.2)))]
+    # Frame reveal: narrow jambs inset from the leaf's own width, so the
+    # footprint is unchanged. Visual only.
+    for side, tag in ((-1, "l"), (1, "r")):
+        nodes.append(w.node("SolidBox", translation=(x, y, c.top / 2),
+                            rotation=rot(angle), name=f"{c.id} jamb {tag}",
+                            size=(thick, width * (0.06 + 0.0 * side), c.top),
+                            appearance=appearance(w, material, tint=(0.5, 0.38, 0.24))))
+    # A flat pull plate at hand height: 2 mm proud of a 0.144 m leaf, and a
+    # plate rather than a lever, so nothing in the band escapes the scan.
+    plate_z = 1.04
+    nodes.append(w.node("SolidBox", translation=(x, y, plate_z), rotation=rot(angle),
+                        name=f"{c.id} pull plate",
+                        size=(thick + 0.004, 0.07, 0.24),
+                        appearance=appearance(w, "BrushedAluminium")))
+    return nodes
+
+
+def draw_fridge(w: Writer, c: Collider) -> list[Node]:
+    """An upright fridge as a flush cabinet, handles kept out of the band.
+
+    The Webots ``Fridge`` mesh has a recessed front and a proud handle, so its
+    section at 1.14 m is not the box the reference uses. Drawn flush here; the
+    handle stops below 0.78 m and restarts above 1.30 m.
+    """
+    x, y = to_w(c.xy)
+    yaw_w = -c.yaw
+    sx, sy = c.size_xy
+    nodes = [w.node("SolidBox", translation=(x, y, c.top / 2), rotation=rot(yaw_w),
+                    name=c.id, size=(sx, sy, c.top),
+                    appearance=appearance(w, "BrushedAluminium", tint=(0.86, 0.87, 0.89)))]
+    # Door split line: flush, so it only shades.
+    nodes.append(w.node("SolidBox", translation=(x, y, c.top * 0.62), rotation=rot(yaw_w),
+                        name=f"{c.id} split", size=(sx, sy, 0.012),
+                        appearance=appearance(w, "OldSteel", tint=(0.4, 0.42, 0.45))))
+    for low, high, tag in ((0.30, 0.74, "lower"), (1.34, 1.70, "upper")):
+        if in_band(low, high) or high > c.top:
+            continue
+        nodes.append(w.node("SolidBox",
+                            translation=(x, y, (low + high) / 2), rotation=rot(yaw_w),
+                            name=f"{c.id} handle {tag}",
+                            size=(sx * 0.9, sy + 0.03, high - low),
+                            appearance=appearance(w, "BrushedAluminium",
+                                                  tint=(0.62, 0.64, 0.67))))
+    return nodes
+
+
 def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
     x, y = to_w(c.xy)
     yaw_w = -c.yaw
@@ -213,18 +324,11 @@ def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
                        size=(thick, length, c.top),
                        appearance=appearance(w, material, scale=(length / 1.5, c.top / 1.5)))]
     if c.asset == "door":
-        angle, (thick, width) = oriented(draw_size(c), c.yaw)
-        return [w.node("Door", translation=(x, y, 0.0), rotation=rot(angle), name=c.id,
-                       size=(thick, width, c.top), canBeOpen=False, frameHeight=2.0,
-                       doorHandle=w.node("DoorLever", hasStaticParent=True),
-                       wallAppearance=appearance(w, c.look.get("material", "VarnishedPine")))]
+        return draw_closed_door(w, c)
     if c.asset == "rack":
         return [draw_rack(w, c)]
     if c.asset == "pallet_stack":
-        return [w.node("WoodenPalletStack", translation=(x, y, 0.0), rotation=rot(yaw_w),
-                       name=c.id, palletNumber=int(c.look["pallets"]),
-                       palletSize=(draw_size(c)[0], draw_size(c)[1], 0.14),
-                       lateralMisalignment=0.0, longitudinalMisalignment=0.0)]
+        return draw_pallet_stack(w, c)
     if c.asset == "box_stack":
         s = float(c.look["size"])
         return [w.node("CardboardBox", translation=(x, y, s / 2 + k * s), rotation=rot(yaw_w),
@@ -242,7 +346,7 @@ def draw_collider(w: Writer, c: Collider, design) -> list[Node]:
                        size=(c.size_xy[0], c.size_xy[1], c.top),
                        appearance=appearance(w, material, tint=tint))]
     if c.asset == "fridge":
-        return [w.node("Fridge", translation=(x, y, 0.0), rotation=rot(yaw_w), name=c.id)]
+        return draw_fridge(w, c)
     if c.asset == "pillar":
         return [w.node("SolidBox", translation=(x, y, c.top / 2), rotation=rot(yaw_w), name=c.id,
                        size=(c.size_xy[0], c.size_xy[1], c.top),
@@ -354,6 +458,55 @@ def draw_decor(w: Writer, d: Decor) -> list[Node]:
 # ---------------------------------------------------------------------------
 # agents
 # ---------------------------------------------------------------------------
+def draw_loaded_cart(w: Writer, a: Agent, def_name: str, xy_w, yaw_w: float) -> Node:
+    """A loaded platform cart, drawn as our own Solids.
+
+    The Webots ``PlatformCart`` plus boxes measured 0.076 m against the scan at
+    its best and 0.093 m in the Open Hall, the worst of any body left after the
+    static meshes were replaced. Same cause as those: a mesh is not the box the
+    reference casts against. Drawn here as a flush load on a deck, so the
+    section at 1.14 m is exactly the collider's footprint.
+
+    Everything inside the drone's band is the load, flush to the footprint. The
+    wheels sit below it and the push handle above it, so neither can stand
+    proud where the drone flies.
+    """
+    sx, sy = a.size_xy
+    deck_z = 0.26
+    children = [
+        # Deck.
+        w.node("Pose", translation=(0.0, 0.0, deck_z), children=[
+            w.node("Shape", appearance=pbr(w, (0.26, 0.28, 0.32), roughness=0.5,
+                                           metalness=0.6),
+                   geometry=w.node("Box", size=(sx, sy, 0.05)))]),
+    ]
+    # Load: stacked cartons filling deck -> top, flush with the footprint.
+    layers = 3
+    thickness = (a.top - deck_z - 0.025) / layers
+    for j in range(layers):
+        tone = (0.74, 0.6, 0.42) if j % 2 == 0 else (0.68, 0.54, 0.38)
+        children.append(w.node("Pose",
+                               translation=(0.0, 0.0, deck_z + 0.025 + thickness * (j + 0.5)),
+                               children=[
+            w.node("Shape", appearance=pbr(w, tone, roughness=0.8),
+                   geometry=w.node("Box", size=(sx, sy, thickness * 0.97)))]))
+    # Wheels, well below the band.
+    for dx in (-sx / 2 + 0.11, sx / 2 - 0.11):
+        for dy in (-sy / 2 + 0.06, sy / 2 - 0.06):
+            children.append(w.node("Pose", translation=(dx, dy, 0.06),
+                                   rotation=(1.0, 0.0, 0.0, math.pi / 2), children=[
+                w.node("Shape", appearance=pbr(w, (0.1, 0.1, 0.11), roughness=0.9),
+                       geometry=w.node("Cylinder", height=0.04, radius=0.06),
+                       castShadows=False)]))
+    # Push handle, above the band (the band ends at 1.30 m).
+    children.append(w.node("Pose", translation=(-sx / 2 + 0.04, 0.0, a.top + 0.06),
+                           rotation=(1.0, 0.0, 0.0, math.pi / 2), children=[
+        w.node("Shape", appearance=pbr(w, (0.3, 0.32, 0.36), roughness=0.4, metalness=0.7),
+               geometry=w.node("Cylinder", height=sy * 0.8, radius=0.016))]))
+    return w.node("Solid", def_name, translation=(xy_w[0], xy_w[1], 0.0),
+                  rotation=rot(yaw_w), name=a.id, children=children)
+
+
 def director_motion(a: Agent) -> dict:
     """The agent's motion for the scene director, in **Webots** coordinates.
 
@@ -392,10 +545,7 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
     yaw_w = -a.yaw
     if a.kind == "cart":
         x, y = path_w[0]
-        load = [w.node("CardboardBox", translation=(0.03, 0.0, 0.105 + CART_LOAD[2] * (j + 0.5)),
-                       name=f"load {j + 1}", size=CART_LOAD) for j in range(3)]
-        node = w.node("PlatformCart", def_name, translation=(x, y, 0.0), rotation=rot(yaw_w),
-                      name=a.id, physics=None, slot=load)
+        node = draw_loaded_cart(w, a, def_name, (x, y), yaw_w)
         entry = {"def": def_name, "waypoints": path_w, "speed": round(a.speed, 5), "z": 0.0,
                  "yaw": round(yaw_w, 6), "offset": 0.0,
                  "motion": director_motion(a)}

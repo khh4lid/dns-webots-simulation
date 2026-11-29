@@ -9,8 +9,6 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/CardboardBox.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/tools/protos/PlatformCart.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/solids/protos/SolidBox.proto"
 
@@ -506,26 +504,159 @@ DEF AGENT_PED_5 Pedestrian {
   shoesColor 0.35 0.2 0.1
   skinColor 0.98 0.84 0.74
 }
-DEF AGENT_CART_1 PlatformCart {
+DEF AGENT_CART_1 Solid {
   translation 11.38653 0.32622 0
   rotation 0 0 1 -1.5708
   name "cart_1"
-  physics NULL
-  slot [
-    CardboardBox {
-      translation 0.03 0 0.33
-      name "load 1"
-      size 0.84 0.5 0.45
+  children [
+    Pose {
+      translation 0 0 0.26
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.26 0.28 0.32
+            roughness 0.5
+            metalness 0.6
+          }
+          geometry Box {
+            size 0.9 0.5 0.05
+          }
+        }
+      ]
     }
-    CardboardBox {
-      translation 0.03 0 0.78
-      name "load 2"
-      size 0.84 0.5 0.45
+    Pose {
+      translation 0 0 0.48
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.74 0.6 0.42
+            roughness 0.8
+            metalness 0
+          }
+          geometry Box {
+            size 0.9 0.5 0.3783
+          }
+        }
+      ]
     }
-    CardboardBox {
-      translation 0.03 0 1.23
-      name "load 3"
-      size 0.84 0.5 0.45
+    Pose {
+      translation 0 0 0.87
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.68 0.54 0.38
+            roughness 0.8
+            metalness 0
+          }
+          geometry Box {
+            size 0.9 0.5 0.3783
+          }
+        }
+      ]
+    }
+    Pose {
+      translation 0 0 1.26
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.74 0.6 0.42
+            roughness 0.8
+            metalness 0
+          }
+          geometry Box {
+            size 0.9 0.5 0.3783
+          }
+        }
+      ]
+    }
+    Pose {
+      translation -0.34 -0.19 0.06
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.1 0.1 0.11
+            roughness 0.9
+            metalness 0
+          }
+          geometry Cylinder {
+            height 0.04
+            radius 0.06
+          }
+          castShadows FALSE
+        }
+      ]
+    }
+    Pose {
+      translation -0.34 0.19 0.06
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.1 0.1 0.11
+            roughness 0.9
+            metalness 0
+          }
+          geometry Cylinder {
+            height 0.04
+            radius 0.06
+          }
+          castShadows FALSE
+        }
+      ]
+    }
+    Pose {
+      translation 0.34 -0.19 0.06
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.1 0.1 0.11
+            roughness 0.9
+            metalness 0
+          }
+          geometry Cylinder {
+            height 0.04
+            radius 0.06
+          }
+          castShadows FALSE
+        }
+      ]
+    }
+    Pose {
+      translation 0.34 0.19 0.06
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.1 0.1 0.11
+            roughness 0.9
+            metalness 0
+          }
+          geometry Cylinder {
+            height 0.04
+            radius 0.06
+          }
+          castShadows FALSE
+        }
+      ]
+    }
+    Pose {
+      translation -0.41 0 1.515
+      rotation 1 0 0 1.5708
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.3 0.32 0.36
+            roughness 0.4
+            metalness 0.7
+          }
+          geometry Cylinder {
+            height 0.4
+            radius 0.016
+          }
+        }
+      ]
     }
   ]
 }

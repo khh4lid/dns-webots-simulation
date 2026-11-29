@@ -1,23 +1,20 @@
 ﻿[validate] factory/static/s001 ...
-    W1: pass nodes 43/43
+    W1: pass nodes 66/66
     W2: pass
-    W3: FAIL mean 0.0369 m
-        - asset classes above the limit: ['storage']
-    W4: pass rtf 9.562x
+    W3: pass mean 0.0107 m
+    W4: pass rtf 5.805x
     W5: pass
 [validate] factory/dynamic/s001 ...
-    W1: pass nodes 46/46
+    W1: pass nodes 69/69
     W2: pass
-    W3: FAIL mean 0.0418 m
-        - asset classes above the limit: ['storage']
-    W4: pass rtf 5.187x
+    W3: pass mean 0.0157 m
+    W4: pass rtf 2.904x
     W5: pass
 [validate] factory/hard/s001 ...
-    W1: pass nodes 49/49
+    W1: pass nodes 72/72
     W2: pass
-    W3: FAIL mean 0.0436 m
-        - asset classes above the limit: ['cart', 'storage']
-    W4: pass rtf 4.102x
+    W3: pass mean 0.0165 m
+    W4: pass rtf 2.339x
     W5: pass
 [validate] factory/static/s001 W7 follower ...
     W7: pass (3/3 reached)
@@ -25,44 +22,41 @@
 [validate] park/static/s001 ...
     W1: pass nodes 47/47
     W2: pass
-    W3: pass mean 0.0297 m
-    W4: pass rtf 13.094x
+    W3: pass mean 0.0292 m
+    W4: pass rtf 5.639x
     W5: pass
 [validate] park/dynamic/s001 ...
     W1: pass nodes 50/50
     W2: pass
-    W3: pass mean 0.0333 m
-    W4: pass rtf 5.661x
+    W3: pass mean 0.0329 m
+    W4: pass rtf 2.955x
     W5: pass
 [validate] park/hard/s001 ...
     W1: pass nodes 53/53
     W2: pass
-    W3: pass mean 0.0341 m
-    W4: pass rtf 4.085x
+    W3: pass mean 0.0336 m
+    W4: pass rtf 2.311x
     W5: pass
 [validate] park/static/s001 W7 follower ...
     W7: pass (3/3 reached)
 [validate] wrote results\bench_v3\validation\park.json
 [validate] room/static/s001 ...
-    W1: pass nodes 58/58
+    W1: pass nodes 76/76
     W2: pass
-    W3: FAIL mean 0.0217 m
-        - asset classes above the limit: ['door', 'furniture']
-    W4: pass rtf 11.557x
+    W3: pass mean 0.0062 m
+    W4: pass rtf 6.098x
     W5: pass
 [validate] room/dynamic/s001 ...
-    W1: pass nodes 60/60
+    W1: pass nodes 78/78
     W2: pass
-    W3: FAIL mean 0.0233 m
-        - asset classes above the limit: ['door', 'furniture']
-    W4: pass rtf 6.734x
+    W3: pass mean 0.0077 m
+    W4: pass rtf 3.802x
     W5: pass
 [validate] room/hard/s001 ...
-    W1: pass nodes 62/62
+    W1: pass nodes 80/80
     W2: pass
-    W3: FAIL mean 0.0288 m
-        - asset classes above the limit: ['door', 'furniture']
-    W4: pass rtf 4.881x
+    W3: pass mean 0.0123 m
+    W4: pass rtf 2.676x
     W5: pass
 [validate] room/static/s001 W7 follower ...
     W7: pass (3/3 reached)
@@ -70,21 +64,20 @@
 [validate] t/static/s001 ...
     W1: pass nodes 30/30
     W2: pass
-    W3: pass mean 0.0144 m
-    W4: pass rtf 15.488x
+    W3: pass mean 0.0099 m
+    W4: pass rtf 6.833x
     W5: pass
 [validate] t/dynamic/s001 ...
     W1: pass nodes 34/34
     W2: pass
-    W3: pass mean 0.0325 m
-    W4: pass rtf 5.333x
+    W3: pass mean 0.0271 m
+    W4: pass rtf 2.939x
     W5: pass
 [validate] t/hard/s001 ...
     W1: pass nodes 37/37
     W2: pass
-    W3: FAIL mean 0.0421 m
-        - asset classes above the limit: ['panel']
-    W4: pass rtf 4.099x
+    W3: pass mean 0.0355 m
+    W4: pass rtf 2.475x
     W5: pass
 [validate] t/static/s001 W7 follower ...
     W7: pass (3/3 reached)
@@ -95,7 +88,7 @@
 
 | World | W1 | W2 | W3 | W4 | W5 | W6 | W7 |
 |---|---|---|---|---|---|---|---|
-| Factory | pass | pass | FAIL | pass | pass | -- | pass |
+| Factory | pass | pass | pass | pass | pass | -- | pass |
 | Park | pass | pass | pass | pass | pass | -- | pass |
-| Room | pass | pass | FAIL | pass | pass | -- | pass |
-| T | pass | pass | FAIL | pass | pass | -- | pass |
+| Room | pass | pass | pass | pass | pass | -- | pass |
+| T | pass | pass | pass | pass | pass | -- | pass |
