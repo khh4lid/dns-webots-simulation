@@ -65,6 +65,8 @@ CART_SIZE, CART_TOP = (0.9, 0.5), 1.455
 VAN_SIZE, VAN_TOP = (6.6, 2.0), 2.69
 #: Sprinter body centre ahead of the PROTO origin; mirrors wbt.VAN_BODY_OFFSET.
 VAN_BODY_OFFSET = 1.69
+#: Midi bus, close to R2025a's BusSimple bounding box (2.64 x 2.90 x 9.73 m).
+BUS_SIZE, BUS_TOP = (9.7, 2.6), 2.9
 
 #: Start/goal pairs per seed. Pair 0 is the one v3 shipped with, so a seed's
 #: first episode stays comparable with the preview worlds and with v2 tooling.
@@ -72,6 +74,10 @@ PAIRS_PER_SEED = 10
 #: Starts of different pairs are kept apart so the ten pairs spread over the
 #: map instead of clustering in one roomy corner (the spread rule, §10.1).
 PAIR_SPREAD_M = 1.5
+#: Half a grid cell's diagonal plus the sampling jitter, added to every
+#: mover-clearance threshold so the rule holds for the point actually chosen
+#: and not merely for the cell centre it came from.
+SAMPLE_MARGIN_M = 0.10
 
 
 # ---------------------------------------------------------------------------
@@ -213,9 +219,29 @@ def distance_to_polyline(point, points) -> float:
 LOOP_CORNER_M = 0.5
 
 
-def model_round(points, radius: float = LOOP_CORNER_M) -> list[tuple[float, float]]:
-    """Round a closed mover loop's corners, keeping it a valid closed path."""
-    return round_corners([tuple(map(float, q)) for q in points], radius)
+def model_round(points, radius: float = LOOP_CORNER_M, space: "Space" = None,
+                need: float = 0.0) -> list[tuple[float, float]]:
+    """Round a closed mover loop's corners, keeping it walkable.
+
+    Rounding cuts a corner towards the inside of the turn -- which is exactly
+    where the body the route went around is standing. On a routed path through
+    a supermarket aisle that put every staff loop inside a shelf and rejected
+    it. So when a ``space`` is given, a rounded point is only kept while it
+    holds ``need`` clearance; otherwise the original corner stays, square.
+    """
+    rounded = round_corners([tuple(map(float, q)) for q in points], radius)
+    if space is None or need <= 0.0 or not rounded:
+        return rounded
+    import numpy as _np
+    clear = space.clearance(_np.asarray(rounded, float))
+    if (clear >= need).all():
+        return rounded
+    # Keep the rounding only where it is safe; fall back to the corner itself
+    # for the rest, which is where the original path already was.
+    safe = [p for p, c in zip(rounded, clear) if c >= need]
+    originals = [tuple(map(float, q)) for q in points]
+    merged = safe if len(safe) >= 3 else originals
+    return merged if len(merged) >= 3 else originals
 
 
 def positions(agent: Agent, times) -> np.ndarray:
@@ -281,7 +307,12 @@ class Ctx:
     def accept(self, agent: Agent) -> bool:
         """Every rule an agent must meet; on success it joins the world."""
         loop = agent.waypoints + [agent.waypoints[0]]
-        if min(math.dist(p, q) for p, q in zip(loop[:-1], loop[1:])) < 0.3:
+        # Minimum leg. It used to be 0.3 m, which silently rejected every
+        # rounded path: D-17 samples arcs every 0.25 m, so a rounded corner
+        # always produces legs shorter than that. Webots' pedestrian controller
+        # walks a polyline at constant speed and does not care how short a leg
+        # is, so the guard only has to exclude duplicate waypoints.
+        if min(math.dist(p, q) for p, q in zip(loop[:-1], loop[1:])) < 0.05:
             return False
         if agent.shape == "cylinder":
             need = agent.radius + 0.05
@@ -394,11 +425,18 @@ def b_emerging(ctx, aid, speed):
     return b_crossing(ctx, aid, speed)
 
 
-def routed_loop(ctx, points):
-    """Closed walk through ``points``, each leg routed round static bodies."""
+def routed_loop(ctx, points, radius: float = PEDESTRIAN_RADIUS_M + 0.06):
+    """Closed walk through ``points``, each leg routed round static bodies.
+
+    A genuine circuit, not an out-and-back: it returns to its first point by a
+    different way. That matters for coupled pairs. On an out-and-back path a
+    body 0.8 m "ahead" is 0.8 m back down the same corridor once the pusher
+    turns, so the cage ends up inside the person pushing it -- measured as a
+    0.30 m overlap before this was a circuit.
+    """
     loop = []
     for a, b in zip(points, points[1:] + points[:1]):
-        leg = ctx.walk.route(a, b, PEDESTRIAN_RADIUS_M + 0.06)
+        leg = ctx.walk.route(a, b, radius)
         if leg is None:
             return None
         loop.extend(leg[:-1])
@@ -512,7 +550,12 @@ def b_lane(ctx, aid, speed, kind):
     rng = ctx.rng
     lanes = ctx.design.lane_candidates(rng, ctx.space.colliders)
     order = rng.permutation(len(lanes)) if lanes else []
-    size, top = (CART_SIZE, CART_TOP) if kind == "cart" else (VAN_SIZE, VAN_TOP)
+    size, top = {"cart": (CART_SIZE, CART_TOP),
+                 "van": (VAN_SIZE, VAN_TOP),
+                 # A midi bus, close to the 9.73 m BusSimple in R2025a. Drawn
+                 # as our own Solid rather than that mesh, so its section at
+                 # 1.14 m is exactly the box the reference casts against.
+                 "bus": (BUS_SIZE, BUS_TOP)}[kind]
     for idx in order:
         a, b, yaw = lanes[int(idx)]
         a, b = np.asarray(a, float), np.asarray(b, float)
@@ -525,21 +568,27 @@ def b_lane(ctx, aid, speed, kind):
             s0 = float(rng.uniform(0.0, total - length))
             p, q = a + along * s0, a + along * (s0 + length)
             look = {"colour": pick(rng, VAN_COLOURS)} if kind == "van" else {}
-            if kind == "van":
+            if kind in ("van", "bus"):
                 # D-17: a vehicle shuttles. It drives A -> B, waits, then
                 # reverses B -> A on a fixed heading, so it never needs a
                 # turning circle and never teleports back to its start.
+                # Only the Sprinter is a Webots PROTO whose origin is offset
+                # from its body; the bus is drawn by us and so is centred.
                 agent = Agent(aid, kind, "road_vehicle",
                               [tuple(map(float, p)), tuple(map(float, q))],
                               float(min(speed, 2.5)), shape="box", size_xy=size,
-                              yaw=float(yaw), top=top, origin_offset=VAN_BODY_OFFSET,
+                              yaw=float(yaw), top=top,
+                              # The van is the Sprinter PROTO, whose body sits
+                              # 1.69 m ahead of its origin; the bus is drawn by
+                              # us and is centred on its footprint.
+                              origin_offset=(VAN_BODY_OFFSET if kind == "van" else 0.0),
                               motion="shuttle", accel=float(rng.uniform(0.6, 1.0)),
-                              dwell=float(rng.uniform(2.0, 4.0)),
-                              phase=float(rng.uniform(0.0, 12.0)), look=look)
+                              dwell=float(rng.uniform(3.0, 5.0)),
+                              phase=float(rng.uniform(0.0, 20.0)), look=look)
             else:
                 # A pushed cart stays a constant-speed loop, with its corners
                 # rounded so it does not pivot on the spot.
-                loop = model_round(with_phase(rng, p, q))
+                loop = model_round(with_phase(rng, p, q), LOOP_CORNER_M, ctx.walk, 0.3)
                 agent = Agent(aid, kind, "lane", loop, float(speed), shape="box",
                               size_xy=size, yaw=float(yaw), top=top, look=look)
             if ctx.accept(agent):
@@ -547,9 +596,179 @@ def b_lane(ctx, aid, speed, kind):
     return None
 
 
+def b_shopper(ctx, aid, speed):
+    """A shopper moving aisle to aisle: a routed loop between two zones.
+
+    Slower than a corridor walker and routed round the shelving, so the drone
+    meets people emerging from aisle mouths rather than crossing open floor.
+    """
+    agent = b_visiting(ctx, aid, speed)
+    if agent is not None:
+        agent.behaviour = "shopper"
+        agent.waypoints = model_round(agent.waypoints, LOOP_CORNER_M, ctx.walk,
+                                      PEDESTRIAN_RADIUS_M + 0.06)
+        return agent
+    return b_wandering(ctx, aid, speed)
+
+
+def b_street_walker(ctx, aid, speed):
+    """A plaza walker. Rounded corners, so the heading never snaps."""
+    agent = b_wandering(ctx, aid, speed) or b_crossing(ctx, aid, speed)
+    if agent is not None:
+        agent.behaviour = "street_walker"
+        agent.waypoints = model_round(
+            agent.waypoints, LOOP_CORNER_M, ctx.walk, PEDESTRIAN_RADIUS_M + 0.06)
+    return agent
+
+
+def b_group(ctx, aid, speed):
+    """One member of a group walking side by side (F5).
+
+    The first member lays down a loop; later members take the same loop offset
+    laterally by 0.7 m, keeping the same speed so the group stays together and
+    the envelopes never touch. Offsetting a shared path is what keeps them in
+    step: two independent loops at the same speed would drift apart.
+    """
+    siblings = [a for a in ctx.agents if a.behaviour == "group"]
+    if siblings:
+        leader = siblings[0]
+        rank = len(siblings)
+        if rank <= 2:                       # groups of at most three
+            offset = 0.7 * rank
+            shifted = offset_loop(leader.waypoints, offset)
+            if shifted is not None:
+                agent = pedestrian(ctx, aid, "group", shifted, leader.speed)
+                if ctx.accept(agent):
+                    return agent
+    agent = b_wandering(ctx, aid, speed) or b_sweep(ctx, aid, speed)
+    if agent is not None:
+        agent.behaviour = "group"
+        agent.waypoints = model_round(
+            agent.waypoints, LOOP_CORNER_M, ctx.walk, PEDESTRIAN_RADIUS_M + 0.06)
+    return agent
+
+
+#: The cage is 0.72 x 0.82 m, so its half-diagonal is 0.55 m. Its pusher's loop
+#: has to be routed for that, not for a 0.30 m walker, or the cage cannot follow
+#: where the person can go.
+CAGE_ROUTE_M = 0.60
+
+
+def b_staff_with_cage(ctx, aid, speed):
+    """The staff member who pushes a roll cage. The cage is a separate body.
+
+    Routed wide enough for the cage, because the cage shares these waypoints.
+    A loop that only a person fits through would put the cage through a shelf.
+    """
+    rng = ctx.rng
+    for _ in range(150):
+        points = []
+        for _ in range(3):
+            q = ctx.walk.sample_free(rng, CAGE_ROUTE_M)
+            if q is not None:
+                points.append(tuple(map(float, q)))
+        if len(points) < 3:
+            continue
+        if min(math.dist(a, b) for i, a in enumerate(points)
+               for b in points[i + 1:]) < 2.5:
+            continue
+        loop = routed_loop(ctx, points, CAGE_ROUTE_M)
+        if loop is None or len(loop) < 3:
+            continue
+        loop = model_round(loop, LOOP_CORNER_M, ctx.walk, CAGE_ROUTE_M - 0.06)
+        perimeter = sum(math.dist(a, b) for a, b in zip(loop, loop[1:] + loop[:1]))
+        if not 8.0 <= perimeter <= 60.0:
+            continue
+        shift = int(rng.integers(len(loop)))
+        agent = pedestrian(ctx, aid, "staff_with_cage",
+                           loop[shift:] + loop[:shift], speed)
+        if ctx.accept(agent):
+            return agent
+    return None
+
+
+def b_cage(ctx, aid, speed):
+    """A roll cage, 0.8 m ahead of its pusher on the pusher's own loop.
+
+    It shares the walker's waypoints and leads by arc length, so the pair stays
+    coupled with one path between them. Being 1.6-1.8 m tall it is a proper
+    collider, unlike a shopping trolley, whose 1.0 m top falls in the blind
+    band and is why trolleys are decor outside reach only.
+    """
+    pushers = [a for a in ctx.agents if a.behaviour == "staff_with_cage"
+               and not any(c.look.get("pusher") == a.id for c in ctx.agents)]
+    if not pushers:
+        return None
+    pusher = pushers[-1]
+    agent = Agent(aid, "cage", "staff_with_cage", list(pusher.waypoints),
+                  pusher.speed, shape="box", size_xy=(0.72, 0.82),
+                  yaw=0.0, top=float(ctx.rng.uniform(1.6, 1.8)),
+                  lead=0.8, look={"pusher": pusher.id})
+    if ctx.accept(agent):
+        return agent
+    return None
+
+
+def b_scooter(ctx, aid, speed):
+    """A scooter rider on a rounded loop, corners at least 1.5 m (F5)."""
+    rng = ctx.rng
+    need = 0.6
+    for _ in range(60):
+        anchor, _ = polyline_point(ctx.route, float(rng.uniform(0.2, 0.8)))
+        points = []
+        for _ in range(4):
+            q = anchor + rng.uniform(-6.0, 6.0, 2)
+            if ctx.design.inside(q, 1.2) and ctx.walk.clearance(q)[0] >= need:
+                points.append(tuple(map(float, q)))
+        if len(points) < 3:
+            continue
+        loop = routed_loop(ctx, points)
+        if loop is None or len(loop) < 3:
+            continue
+        rounded = round_corners(loop, 1.5)
+        perimeter = sum(math.dist(a, b)
+                        for a, b in zip(rounded, rounded[1:] + rounded[:1]))
+        if not 12.0 <= perimeter <= 60.0:
+            continue
+        agent = Agent(aid, "scooter", "scooter", rounded, float(speed), shape="box",
+                      size_xy=(0.62, 1.5), yaw=0.0, top=1.9)
+        if ctx.accept(agent):
+            return agent
+    return None
+
+
+def offset_loop(waypoints, offset: float):
+    """A closed loop shifted sideways by ``offset`` metres.
+
+    Each point moves along the outward normal of its own corner, so the shape
+    is kept and the two paths stay a constant distance apart.
+    """
+    points = np.asarray(waypoints, float)
+    n = len(points)
+    if n < 3:
+        return None
+    out = []
+    for i in range(n):
+        before = points[(i - 1) % n]
+        after = points[(i + 1) % n]
+        along = after - before
+        length = float(np.linalg.norm(along))
+        if length < 1e-9:
+            return None
+        normal = np.array([-along[1], along[0]]) / length
+        out.append(tuple(points[i] + normal * offset))
+    return out
+
+
 SPEEDS = {"pedestrian": (0.5, 1.5),       # the benchmark's sampled range (p. 8)
           "overtaking": (1.3, 1.8),       # faster than the drone's 1.2 m/s per axis
-          "cart": (0.5, 1.0), "van": (0.8, 1.4)}
+          "cart": (0.5, 1.0), "van": (0.8, 1.4),
+          # F5's table. Shoppers are slower than corridor walkers; vehicles and
+          # scooters stay at or under 3.0 m/s so a 1.2 m/s drone can still react
+          # inside the 5 m the LiDAR sees.
+          "shopper": (0.4, 1.0), "staff_with_cage": (0.6, 1.0),
+          "cage": (0.6, 1.0), "street_walker": (0.6, 1.6),
+          "group": (0.8, 1.2), "bus": (1.5, 2.5), "scooter": (1.5, 3.0)}
 
 
 def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
@@ -560,24 +779,37 @@ def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
     is in ``specs`` order, so the ``dynamic`` tier is always a prefix of the
     ``hard`` tier and removing the extras can never create a conflict.
     """
+    prefix = {"pedestrian": "ped", "cart": "cart", "van": "van",
+              "bus": "bus", "cage": "cage", "scooter": "scooter"}
     counts: dict[str, int] = {}
     ids = []
     for spec in specs:
         counts[spec.kind] = counts.get(spec.kind, 0) + 1
-        ids.append({"pedestrian": "ped", "cart": "cart", "van": "van"}[spec.kind]
-                   + f"_{counts[spec.kind]}")
-    order = sorted(range(len(specs)), key=lambda i: specs[i].kind == "pedestrian")
+        ids.append(f"{prefix[spec.kind]}_{counts[spec.kind]}")
+
+    # Placement order, least flexible first, and dependents last:
+    #   0 vehicles      a 6.6 m van in a 6 m aisle has almost no freedom
+    #   1 scooters      a long rounded loop needs room before people fill it
+    #   2 people        drawn around whatever is already there
+    #   3 cages         copy a pusher's loop, so the pusher must exist first
+    rank = {"van": 0, "bus": 0, "cart": 0, "scooter": 1, "pedestrian": 2, "cage": 3}
+    order = sorted(range(len(specs)), key=lambda i: (rank[specs[i].kind], i))
+
+    behaviours = {"crossing": b_crossing, "emerging": b_emerging,
+                  "wandering": b_wandering, "sweep": b_sweep, "visiting": b_visiting,
+                  "overtaking": b_overtaking, "shopper": b_shopper,
+                  "street_walker": b_street_walker, "group": b_group,
+                  "staff_with_cage": b_staff_with_cage, "cage": b_cage,
+                  "scooter": b_scooter}
     placed: dict[int, Agent] = {}
     for i in order:
         spec = specs[i]
         key = "overtaking" if spec.behaviour == "overtaking" else spec.kind
         speed = float(ctx.rng.uniform(*SPEEDS[key]))
-        if spec.behaviour == "lane":
+        if spec.behaviour in ("lane", "road_vehicle"):
             agent = b_lane(ctx, ids[i], speed, spec.kind)
         else:
-            agent = {"crossing": b_crossing, "emerging": b_emerging, "wandering": b_wandering,
-                     "sweep": b_sweep, "visiting": b_visiting,
-                     "overtaking": b_overtaking}[spec.behaviour](ctx, ids[i], speed)
+            agent = behaviours[spec.behaviour](ctx, ids[i], speed)
         if agent is None:
             return None
         placed[i] = agent
@@ -712,8 +944,13 @@ def sample_pairs(design: Design, space: Space, walk: Space, fine: Space,
     gaps = mover_gap_grid(walk, agents, times)
     reachable = free_component(space, PLAN_RADIUS_M, first.start).reshape(-1)
     usable = (walk.cell_clear >= START_GOAL_CLEARANCE_M) & reachable
-    starts = np.flatnonzero(usable & (gaps >= START_AGENT_GAP_M))
-    goals = np.flatnonzero(usable & (gaps >= GOAL_AGENT_GAP_M))
+    # The mover-gap grid is sampled at cell centres on a 0.1 m raster and the
+    # chosen point is then jittered by up to 0.03 m, so a cell that looks
+    # exactly on the limit can be about 0.07 m inside it. Without this margin
+    # the guarantee held only on average: a Room goal came out 0.3692 m from a
+    # walker against a 0.38 m rule.
+    starts = np.flatnonzero(usable & (gaps >= START_AGENT_GAP_M + SAMPLE_MARGIN_M))
+    goals = np.flatnonzero(usable & (gaps >= GOAL_AGENT_GAP_M + SAMPLE_MARGIN_M))
     if starts.size == 0 or goals.size == 0:
         return None
 

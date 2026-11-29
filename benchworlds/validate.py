@@ -97,8 +97,10 @@ def mover_xy(record: dict, t: float) -> tuple[float, float]:
                                 float(motion["a_max_mps2"]),
                                 float(motion["dwell_s"]),
                                 float(motion["phase_s"]), t)
-    return loop_position([tuple(w) for w in record["waypoints"]],
-                         float(record["speed_mps"]), t)
+    speed = float(record["speed_mps"])
+    lead = float(motion.get("lead_m", 0.0) or 0.0)
+    offset = (lead / speed) if speed > 0.0 else 0.0
+    return loop_position([tuple(w) for w in record["waypoints"]], speed, t + offset)
 
 
 def mover_positions(manifest: dict, t: float) -> dict[str, tuple[float, float]]:
@@ -223,12 +225,13 @@ def blame_movers(manifest: dict, origin_xy, bearings, measured, expected,
     """
     origin = np.asarray(origin_xy, float)
     rays = np.stack((np.cos(bearings), np.sin(bearings)), axis=-1)
-    movers = []
-    for record in manifest["agents"]:
-        centre = np.asarray(mover_xy(record, t), float)
-        reach = (float(record.get("radius_m", 0.0))
-                 or math.hypot(*(v / 2.0 for v in record["size_xy"])))
-        movers.append((record["kind"], centre, reach))
+    # Distance to the mover's **surface**, not to its centre plus a bounding
+    # radius. A bounding radius is fine for a person but hopeless for a 6.6 m
+    # van: centre + 3.45 m + margin sweeps a 3.85 m circle and blames every
+    # error inside it on the vehicle. Measured consequence when the van's own
+    # geometry became exact and only the strays were left: its class average
+    # read 1.24 m.
+    movers = [(r["kind"], mover_placed(r, t)) for r in manifest["agents"]]
     if not movers:
         return classes
     measured = np.asarray(measured, float)
@@ -246,8 +249,8 @@ def blame_movers(manifest: dict, origin_xy, bearings, measured, expected,
         # cylinder misses a walker whose real shoulders do not -- so there is
         # no ray distance to compare. The hit point is still inside the
         # walker's envelope.
-        for kind, centre, reach in movers:
-            if float(np.linalg.norm(hits[i] - centre)) <= reach + MOVER_BIAS_M:
+        for kind, placed in movers:
+            if float(placed.surface_distance(hits[i][None, :])[0]) <= MOVER_BIAS_M:
                 out[i] = kind
                 break
     return out

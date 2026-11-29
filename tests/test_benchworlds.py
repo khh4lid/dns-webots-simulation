@@ -678,7 +678,15 @@ def _():
             expected = [(x, -y) for x, y in agent.waypoints]
             assert max(math.dist(p, q) for p, q in zip(entry["waypoints"], expected)) < 1e-4
             assert abs(entry["yaw"] + agent.yaw) < 1e-5 and abs(entry["speed"] - agent.speed) < 1e-4
-            assert entry["offset"] == (wbt.VAN_BODY_OFFSET if agent.kind == "van" else 0.0)
+            # The offset the director applies must be the one the model records,
+            # not a constant: only a body drawn from a Webots vehicle PROTO is
+            # off-centre, and the moving van is now one of our own Solids.
+            assert entry["offset"] == agent.origin_offset, (key, agent.id)
+            # Only a body drawn from a Webots vehicle PROTO is off-centre.
+            if agent.kind in ("bus", "cage", "scooter", "cart"):
+                assert agent.origin_offset == 0.0, (key, agent.id)
+            if agent.kind == "van":
+                assert agent.origin_offset == wbt.VAN_BODY_OFFSET, (key, agent.id)
 
 
 @test("vectorised clearance equals dns.scenario's per-obstacle geometry")

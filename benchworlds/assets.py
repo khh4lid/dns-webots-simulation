@@ -211,6 +211,7 @@ BASE_NODES: dict[str, frozenset] = {
     "Shape": frozenset({"appearance", "geometry", "castShadows", "isPickable"}),
     "Box": frozenset({"size"}),
     "Cylinder": frozenset({"height", "radius", "subdivision"}),
+    "Sphere": frozenset({"radius", "subdivision", "ico"}),
     "PBRAppearance": frozenset({"baseColor", "roughness", "metalness",
                                 "emissiveColor", "transparency"}),
     "TextureTransform": frozenset({"scale", "rotation", "translation", "center"}),
