@@ -94,6 +94,17 @@ class Design:
         """Straight segments a vehicle may drive back and forth on: (a, b, yaw)."""
         return []
 
+    def cage_loops(self, rng, colliders, margin: float) -> list[list[tuple]]:
+        """Closed circuits wide enough for a pushed roll cage.
+
+        Sampling three free points and routing between them does not reliably
+        produce a circuit: in a supermarket the points land in one aisle, where
+        a loop cannot close, and a wider draw spans the hall and is rejected
+        for passing too near the start or the goal. A world that has an obvious
+        circuit -- up one aisle and back down the next -- states it here.
+        """
+        return []
+
     # -- helpers ------------------------------------------------------------
     @property
     def size(self) -> tuple[float, float]:
@@ -768,6 +779,35 @@ class Supermarket(Design):
         # Different aisles, so a pair always crosses at least one shelf run.
         return self.zone(start) != self.zone(goal)
 
+    def cage_loops(self, rng, colliders, margin: float):
+        """A rectangle around one gondola run: up one aisle, back down the next.
+
+        ``margin`` is the clearance the cage needs from the shelving, so the
+        rectangle sits that far off the run's faces and ends.
+        """
+        loops = []
+        for c in colliders:
+            if c.kind != "shelf":
+                continue
+            length, depth = c.size_xy
+            hx = length / 2.0 + margin
+            hy = depth / 2.0 + margin
+            cx, cy = c.xy
+            if not (self.inside((cx - hx, cy - hy), margin)
+                    and self.inside((cx + hx, cy + hy), margin)):
+                continue
+            loops.append([(cx - hx, cy - hy), (cx + hx, cy - hy),
+                          (cx + hx, cy + hy), (cx - hx, cy + hy)])
+            # Also a wider circuit that takes in the run and the aisle beyond
+            # it, which gives the search more than one option per run.
+            wide = hy + depth + margin
+            if (self.inside((cx - hx, cy - wide), margin)
+                    and self.inside((cx + hx, cy + wide), margin)):
+                loops.append([(cx - hx, cy - wide), (cx + hx, cy - wide),
+                              (cx + hx, cy + wide), (cx - hx, cy + wide)])
+        rng.shuffle(loops)
+        return loops
+
     def lane_candidates(self, rng, colliders):
         shelves = [c for c in colliders if c.kind == "shelf"]
         lanes = []
@@ -842,6 +882,21 @@ class Street(Design):
                                look={"size": (0.22, 2 * self.ROAD_HALF - 0.2, 0.025),
                                      "colour": (0.95, 0.95, 0.93)}))
 
+        # NOTE, measured this session and not yet solved. A shuttling vehicle
+        # sweeps its whole lane inside the 40 s check window, and movers must
+        # stay 0.05 m apart, so a scripted pedestrian path that crosses that
+        # lane is unavoidably rejected -- that is why the from-behind walker
+        # could not be seated here. Making the carriageway a pedestrian-only
+        # keep-out was tried and reverted: Ctx.would_accept checks a mover's
+        # swept outline against the same `walk` space for every kind, so the
+        # keep-out stopped the van driving on the road it belongs on, and the
+        # world then failed at its first mover instead of its fourth.
+        #
+        # The fix is one of: give would_accept a per-kind region (vehicles
+        # against `space`, people against `walk`), which has to be gated on
+        # placement == "ordered" so the four shipping worlds keep their bytes;
+        # or shorten each vehicle's shuttle so it stops clear of the crossing
+        # strip and confine pedestrian crossings to that strip.
         def off_road(xy, margin=0.6) -> bool:
             return not (road_low - margin < xy[1] < road_high + margin)
 

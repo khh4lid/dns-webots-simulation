@@ -485,7 +485,7 @@ def b_wandering(ctx, aid, speed):
         if loop is None or len(loop) < 3:
             continue
         perimeter = sum(math.dist(a, b) for a, b in zip(loop, loop[1:] + loop[:1]))
-        if not 6.0 <= perimeter <= 30.0:
+        if not 6.0 <= perimeter <= 45.0:
             continue
         shift = int(rng.integers(len(loop)))
         agent = pedestrian(ctx, aid, "wandering", loop[shift:] + loop[:shift], speed)
@@ -552,6 +552,15 @@ def b_overtaking(ctx, aid, speed):
     rel = ctx.walk.cells[idx] - ctx.start
     dist = np.linalg.norm(rel, axis=1)
     behind = (rel @ d < -0.4) & (dist >= 1.4) & (dist <= 4.5)
+    if ctx.design.placement == "ordered":
+        # Offset to one side of the drone's first leg. The walker's whole point
+        # is to come from behind and cut in ahead, so its path runs along the
+        # start, and in an open plaza A* takes it straight over the start --
+        # where the 0.68 m mover keep-out rejects it every time. In the four
+        # cluttered worlds the route has to detour and happens to clear it.
+        # Starting beside the line is also how a person actually overtakes.
+        side = np.array([-d[1], d[0]])
+        behind &= np.abs(rel @ side) >= 0.9
     pool = idx[behind]
     if pool.size == 0:
         return None
@@ -752,10 +761,20 @@ def b_staff_with_cage(ctx, aid, speed):
     A loop that only a person fits through would put the cage through a shelf.
     """
     rng = ctx.rng
-    for _ in range(40):
-        points = local_circuit_points(ctx, rng, CAGE_ROUTE_M, span=4.5)
-        if points is None:
-            continue
+    # Prefer a circuit the world itself names -- in a supermarket, a rectangle
+    # around one gondola run. Falling back to sampled points keeps the
+    # behaviour usable in a world that names none.
+    candidates = list(ctx.design.cage_loops(rng, ctx.space.colliders,
+                                            CAGE_ROUTE_M + 0.1))
+    for attempt in range(40):
+        if candidates and attempt < 2 * len(candidates):
+            points = candidates[attempt % len(candidates)]
+            if any(ctx.walk.clearance(q)[0] < CAGE_ROUTE_M for q in points):
+                continue
+        else:
+            points = local_circuit_points(ctx, rng, CAGE_ROUTE_M, span=4.5)
+            if points is None:
+                continue
         loop = routed_loop(ctx, points, CAGE_ROUTE_M)
         if loop is None or len(loop) < 3:
             continue
