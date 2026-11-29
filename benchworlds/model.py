@@ -151,10 +151,36 @@ class Agent:
     #: ``node.getPosition()`` has to add this to land on the footprint centre
     #: the manifest describes. Zero for pedestrians and the platform cart.
     origin_offset: float = 0.0
+    #: ``loop`` (people, pushed carts, scooters) or ``shuttle`` (vehicles).
+    #: One implementation, used by the generator, the scene director, the
+    #: audit, the runner and the ray caster, so they cannot drift apart (D-17).
+    motion: str = "loop"
+    accel: float = 1.0            # shuttle only, m/s^2
+    dwell: float = 3.0            # shuttle only, s at each end
+    phase: float = 0.0            # shuttle only, s of cycle offset
     look: dict = field(default_factory=dict)
 
     def position(self, t: float) -> np.ndarray:
+        if self.motion == "shuttle":
+            return np.asarray(shuttle_position(
+                self.waypoints[0], self.waypoints[-1], self.speed, self.accel,
+                self.dwell, self.phase, t))
         return np.asarray(loop_position(self.waypoints, self.speed, t))
+
+    def motion_record(self) -> dict:
+        """The manifest's description of how this body moves (F4.5)."""
+        if self.motion == "shuttle":
+            span = math.dist(self.waypoints[0], self.waypoints[-1])
+            return {"type": "shuttle",
+                    "a_xy": _r(self.waypoints[0]), "b_xy": _r(self.waypoints[-1]),
+                    "span_m": _r(span), "v_max_mps": _r(self.speed),
+                    "a_max_mps2": _r(self.accel), "dwell_s": _r(self.dwell),
+                    "phase_s": _r(self.phase),
+                    "period_s": _r(shuttle_period(span, self.speed, self.accel,
+                                                  self.dwell))}
+        return {"type": "loop", "waypoints": [_r(w) for w in self.waypoints],
+                "speed_mps": _r(self.speed),
+                "period_s": _r(self.perimeter / self.speed)}
 
     def placed(self, t: float) -> PlacedObstacle:
         c = self.position(t)
@@ -173,13 +199,23 @@ class Agent:
 
     @property
     def perimeter(self) -> float:
+        if self.motion == "shuttle":
+            return 2.0 * math.dist(self.waypoints[0], self.waypoints[-1])
         return loop_lengths(self.waypoints)[1]
+
+    @property
+    def period(self) -> float:
+        if self.motion == "shuttle":
+            return shuttle_period(math.dist(self.waypoints[0], self.waypoints[-1]),
+                                  self.speed, self.accel, self.dwell)
+        return self.perimeter / self.speed
 
     def record(self) -> dict:
         out = {"id": self.id, "kind": self.kind, "behaviour": self.behaviour,
                "waypoints": [_r(w) for w in self.waypoints], "speed_mps": _r(self.speed),
-               "loop_period_s": _r(self.perimeter / self.speed), "shape": self.shape,
-               "top_m": _r(self.top), "node_origin_offset_m": _r(self.origin_offset)}
+               "loop_period_s": _r(self.period), "shape": self.shape,
+               "top_m": _r(self.top), "node_origin_offset_m": _r(self.origin_offset),
+               "motion": self.motion_record()}
         if self.shape == "cylinder":
             out["radius_m"] = _r(self.radius)
         else:
@@ -211,6 +247,126 @@ def loop_position(waypoints: Sequence[Sequence[float]], speed: float,
             return (float(a[0] + u * (b[0] - a[0])), float(a[1] + u * (b[1] - a[1])))
         s -= length
     return float(waypoints[0][0]), float(waypoints[0][1])   # unreachable
+
+
+def shuttle_period(span: float, v_max: float, a_max: float, dwell: float) -> float:
+    """How long one out-and-back shuttle cycle takes."""
+    ramp = v_max / a_max                      # time to reach v_max
+    ramp_distance = 0.5 * a_max * ramp * ramp
+    if 2.0 * ramp_distance >= span:
+        # Triangular profile: it never reaches v_max.
+        leg = 2.0 * math.sqrt(span / a_max)
+    else:
+        leg = 2.0 * ramp + (span - 2.0 * ramp_distance) / v_max
+    return 2.0 * (leg + dwell)
+
+
+def shuttle_progress(span: float, v_max: float, a_max: float, dwell: float,
+                     t: float) -> tuple[float, int]:
+    """Distance along A->B at time ``t``, and +1 outbound or -1 returning.
+
+    A trapezoidal speed profile: accelerate at ``a_max``, hold ``v_max``,
+    decelerate, wait ``dwell``, then do the same in reverse. This is what a van
+    manoeuvring in an aisle actually does, and unlike a constant-speed loop it
+    never teleports the vehicle from one end back to the other.
+    """
+    ramp = v_max / a_max
+    ramp_distance = 0.5 * a_max * ramp * ramp
+    if 2.0 * ramp_distance >= span:
+        ramp = math.sqrt(span / a_max)        # triangular
+        ramp_distance = 0.5 * a_max * ramp * ramp
+        cruise = 0.0
+    else:
+        cruise = (span - 2.0 * ramp_distance) / v_max
+    leg = 2.0 * ramp + cruise
+
+    period = 2.0 * (leg + dwell)
+    phase = t % period
+    if phase < leg:
+        u, direction = phase, 1
+    elif phase < leg + dwell:
+        return (span, 1)                      # parked at B
+    elif phase < 2.0 * leg + dwell:
+        u, direction = phase - leg - dwell, -1
+    else:
+        return (0.0, -1)                      # parked at A
+
+    if u <= ramp:
+        travelled = 0.5 * a_max * u * u
+    elif u <= ramp + cruise:
+        travelled = ramp_distance + v_max * (u - ramp)
+    else:
+        rest = leg - u
+        travelled = span - 0.5 * a_max * rest * rest
+    travelled = min(max(travelled, 0.0), span)
+    return (travelled if direction > 0 else span - travelled, direction)
+
+
+def shuttle_position(a, b, v_max: float, a_max: float, dwell: float,
+                     phase: float, t: float) -> tuple[float, float]:
+    """Where a shuttling vehicle is at time ``t``.
+
+    ``phase`` shifts the cycle so two vehicles on one lane do not move in
+    lockstep. The heading is fixed along A->B: the vehicle drives forward to B
+    and **reverses** back to A, which is why it needs no turning circle.
+    """
+    ax, ay = float(a[0]), float(a[1])
+    bx, by = float(b[0]), float(b[1])
+    span = math.hypot(bx - ax, by - ay)
+    if span <= 0.0:
+        return (ax, ay)
+    travelled, _ = shuttle_progress(span, v_max, a_max, dwell, t + phase)
+    u = travelled / span
+    return (ax + u * (bx - ax), ay + u * (by - ay))
+
+
+def round_corners(waypoints: Sequence[Sequence[float]], radius: float,
+                  segment: float = 0.25) -> list[tuple[float, float]]:
+    """Replace each corner of a closed polyline with a circular arc.
+
+    A walker on a raw polyline changes direction instantly, which looks wrong
+    and makes the heading jump. Cutting each corner with an arc of ``radius``
+    and sampling it every ``segment`` metres keeps the path a constant-speed
+    closed loop while the turn becomes gradual (D-17).
+    """
+    points = [tuple(map(float, p)) for p in waypoints]
+    n = len(points)
+    if n < 3 or radius <= 0.0:
+        return points
+    out: list[tuple[float, float]] = []
+    for i in range(n):
+        previous = np.asarray(points[(i - 1) % n], float)
+        here = np.asarray(points[i], float)
+        following = np.asarray(points[(i + 1) % n], float)
+        into, away = here - previous, following - here
+        len_in, len_out = float(np.linalg.norm(into)), float(np.linalg.norm(away))
+        if len_in < 1e-9 or len_out < 1e-9:
+            continue
+        into, away = into / len_in, away / len_out
+        turn = float(np.clip(np.dot(into, away), -1.0, 1.0))
+        angle = math.acos(turn)
+        # A straight-through or doubling-back corner has no arc to cut.
+        if angle < 1e-3 or angle > math.pi - 1e-3:
+            out.append(tuple(here))
+            continue
+        # How far back from the corner the arc starts, capped so neighbouring
+        # arcs on a short leg cannot overlap.
+        cut = min(radius / math.tan((math.pi - angle) / 2.0),
+                  0.45 * len_in, 0.45 * len_out)
+        if cut < 1e-3:
+            out.append(tuple(here))
+            continue
+        start, end = here - into * cut, here + away * cut
+        steps = max(2, int(math.ceil(angle * radius / segment)) + 1)
+        for k in range(steps + 1):
+            s = k / steps
+            # Quadratic Bezier through the corner: a smooth, monotone turn
+            # that stays inside the original corner.
+            point = ((1 - s) ** 2) * start + 2 * (1 - s) * s * here + (s ** 2) * end
+            candidate = (float(point[0]), float(point[1]))
+            if not out or math.dist(out[-1], candidate) > 1e-6:
+                out.append(candidate)
+    return out or points
 
 
 def check_times() -> np.ndarray:

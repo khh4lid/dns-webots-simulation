@@ -4,28 +4,51 @@
    "behaviour": "visiting",
    "id": "ped_1",
    "kind": "pedestrian",
-   "loop_period_s": 10.6778,
+   "loop_period_s": 23.9856,
+   "motion": {
+    "period_s": 23.9856,
+    "speed_mps": 0.6208,
+    "type": "loop",
+    "waypoints": [
+     [
+      8.25,
+      3.45
+     ],
+     [
+      11.013,
+      2.5292
+     ],
+     [
+      8.25,
+      3.45
+     ],
+     [
+      3.7184,
+      3.5631
+     ]
+    ]
+   },
    "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 0.7954,
+   "speed_mps": 0.6208,
    "top_m": 1.8,
    "waypoints": [
     [
-     1.2416,
-     3.8444
+     8.25,
+     3.45
     ],
     [
-     3.85,
-     2.05
+     11.013,
+     2.5292
     ],
     [
-     4.9258,
-     2.1527
+     8.25,
+     3.45
     ],
     [
-     3.85,
-     2.05
+     3.7184,
+     3.5631
     ]
    ]
   },
@@ -33,36 +56,67 @@
    "behaviour": "visiting",
    "id": "ped_2",
    "kind": "pedestrian",
-   "loop_period_s": 11.8062,
+   "loop_period_s": 18.0358,
+   "motion": {
+    "period_s": 18.0358,
+    "speed_mps": 0.5654,
+    "type": "loop",
+    "waypoints": [
+     [
+      9.5276,
+      -0.4505
+     ],
+     [
+      6.05,
+      -0.55
+     ],
+     [
+      5.75,
+      -0.85
+     ],
+     [
+      5.8175,
+      -2.0433
+     ],
+     [
+      5.75,
+      -0.85
+     ],
+     [
+      6.05,
+      -0.55
+     ]
+    ]
+   },
    "node_origin_offset_m": 0.0,
    "radius_m": 0.3,
    "shape": "cylinder",
-   "speed_mps": 1.034,
+   "speed_mps": 0.5654,
    "top_m": 1.8,
    "waypoints": [
     [
-     6.05,
-     0.55
-    ],
-    [
-     2.773,
-     0.4212
+     9.5276,
+     -0.4505
     ],
     [
      6.05,
-     0.55
+     -0.55
     ],
     [
-     6.35,
-     0.85
+     5.75,
+     -0.85
     ],
     [
-     7.4755,
-     2.97
+     5.8175,
+     -2.0433
     ],
     [
-     6.35,
-     0.85
+     5.75,
+     -0.85
+    ],
+    [
+     6.05,
+     -0.55
     ]
    ]
   }
@@ -88,31 +142,31 @@
  "checks": {
   "agents": [
    {
-    "closest_approach_to_route_m": 2.053,
+    "closest_approach_to_route_m": 2.152,
     "hidden_from_start_at_t0": true,
     "id": "ped_1"
    },
    {
-    "closest_approach_to_route_m": 0.124,
+    "closest_approach_to_route_m": 3.779,
     "hidden_from_start_at_t0": true,
     "id": "ped_2"
    }
   ],
-  "astar_length_m": 7.5,
-  "goal_static_clearance_m": 0.79,
+  "astar_length_m": 5.373,
+  "goal_static_clearance_m": 1.328,
   "goal_visible_from_start": false,
   "problems": [],
-  "start_static_clearance_m": 0.95,
+  "start_static_clearance_m": 0.708,
   "straight_line_blocked": true,
-  "straight_line_m": 5.22,
-  "tortuosity": 1.437
+  "straight_line_m": 5.08,
+  "tortuosity": 1.058
  },
  "decor": [
   {
    "asset": "lintel",
    "id": "door_n1_lintel",
    "xy": [
-    2.4736,
+    1.7665,
     1.0
    ],
    "z_range_m": [
@@ -124,19 +178,7 @@
    "asset": "lintel",
    "id": "door_n2_lintel",
    "xy": [
-    6.426,
-    1.0
-   ],
-   "z_range_m": [
-    2.0,
-    2.5
-   ]
-  },
-  {
-   "asset": "lintel",
-   "id": "door_n3_lintel",
-   "xy": [
-    9.6466,
+    5.7239,
     1.0
    ],
    "z_range_m": [
@@ -148,7 +190,7 @@
    "asset": "lintel",
    "id": "door_s1_lintel",
    "xy": [
-    2.559,
+    2.0703,
     -1.0
    ],
    "z_range_m": [
@@ -160,7 +202,19 @@
    "asset": "lintel",
    "id": "door_s2_lintel",
    "xy": [
-    5.4505,
+    5.6963,
+    -1.0
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "door_s3_lintel",
+   "xy": [
+    10.1651,
     -1.0
    ],
    "z_range_m": [
@@ -173,7 +227,7 @@
    "id": "door_4n_lintel",
    "xy": [
     4.0,
-    1.984
+    3.489
    ],
    "z_range_m": [
     2.0,
@@ -182,10 +236,22 @@
   },
   {
    "asset": "lintel",
-   "id": "window_4s_lintel",
+   "id": "door_4s_lintel",
    "xy": [
     4.0,
-    -3.7294
+    -3.3302
+   ],
+   "z_range_m": [
+    2.0,
+    2.5
+   ]
+  },
+  {
+   "asset": "lintel",
+   "id": "window_8n_lintel",
+   "xy": [
+    8.0,
+    2.1606
    ],
    "z_range_m": [
     2.0,
@@ -194,10 +260,10 @@
   },
   {
    "asset": "sill",
-   "id": "window_4s_sill",
+   "id": "window_8n_sill",
    "xy": [
-    4.0,
-    -3.7294
+    8.0,
+    2.1606
    ],
    "z_range_m": [
     0.0,
@@ -209,7 +275,7 @@
    "id": "door_8n_lintel",
    "xy": [
     8.0,
-    2.4175
+    3.5754
    ],
    "z_range_m": [
     2.0,
@@ -217,39 +283,15 @@
    ]
   },
   {
-   "asset": "carpet",
-   "id": "carpet_1",
+   "asset": "lintel",
+   "id": "door_8s_lintel",
    "xy": [
+    8.0,
+    -3.1241
+   ],
+   "z_range_m": [
     2.0,
-    2.75
-   ],
-   "z_range_m": [
-    0.0,
-    0.02
-   ]
-  },
-  {
-   "asset": "carpet",
-   "id": "carpet_2",
-   "xy": [
-    2.0,
-    -2.75
-   ],
-   "z_range_m": [
-    0.0,
-    0.02
-   ]
-  },
-  {
-   "asset": "coffee_table",
-   "id": "coffee_table_2",
-   "xy": [
-    2.316,
-    -2.5681
-   ],
-   "z_range_m": [
-    0.0,
-    0.45
+    2.5
    ]
   },
   {
@@ -266,10 +308,22 @@
   },
   {
    "asset": "carpet",
-   "id": "carpet_5",
+   "id": "carpet_4",
+   "xy": [
+    6.0,
+    -2.75
+   ],
+   "z_range_m": [
+    0.0,
+    0.02
+   ]
+  },
+  {
+   "asset": "carpet",
+   "id": "carpet_6",
    "xy": [
     10.0,
-    2.75
+    -2.75
    ],
    "z_range_m": [
     0.0,
@@ -280,8 +334,8 @@
    "asset": "coffee_table",
    "id": "coffee_table_6",
    "xy": [
-    10.0797,
-    -2.9528
+    9.539,
+    -2.5099
    ],
    "z_range_m": [
     0.0,
@@ -298,410 +352,536 @@
  },
  "episodes": [
   {
-   "astar_length_m": 7.324,
+   "astar_length_m": 5.321,
    "goal_xy": [
-    7.15,
-    -2.65
+    1.95,
+    2.35
    ],
    "id": 0,
+   "required_speed_mps": 0.177,
+   "route_clearance_m": 0.405,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     8.95,
-     2.25
-    ],
-    [
-     7.85,
-     2.15
-    ],
-    [
-     6.65,
-     1.15
-    ],
-    [
-     5.65,
-     -0.85
-    ],
-    [
-     5.65,
-     -1.15
-    ],
-    [
-     7.15,
+     1.05,
      -2.65
+    ],
+    [
+     1.975,
+     -1.225
+    ],
+    [
+     1.975,
+     0.625
+    ],
+    [
+     1.825,
+     0.875
+    ],
+    [
+     1.95,
+     2.35
     ]
    ],
    "start_xy": [
-    8.95,
-    2.25
+    1.05,
+    -2.65
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 5.22,
-   "tortuosity": 1.403,
-   "zones": [
-    "room_Cn",
-    "room_Bs"
-   ]
-  },
-  {
-   "astar_length_m": 5.644,
-   "goal_xy": [
-    5.622,
-    2.6487
-   ],
-   "id": 1,
-   "route_waypoints": [
-    [
-     11.2581,
-     2.8781
-    ],
-    [
-     8.15,
-     2.65
-    ],
-    [
-     5.622,
-     2.6487
-    ]
-   ],
-   "start_xy": [
-    11.2581,
-    2.8781
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 5.641,
-   "tortuosity": 1.001,
-   "zones": [
-    "room_Cn",
-    "room_Bn"
-   ]
-  },
-  {
-   "astar_length_m": 7.759,
-   "goal_xy": [
-    9.3689,
-    1.8599
-   ],
-   "id": 2,
-   "route_waypoints": [
-    [
-     7.1431,
-     -2.7234
-    ],
-    [
-     5.65,
-     -1.15
-    ],
-    [
-     5.65,
-     -0.85
-    ],
-    [
-     8.15,
-     0.65
-    ],
-    [
-     9.25,
-     0.65
-    ],
-    [
-     9.45,
-     0.95
-    ],
-    [
-     9.3689,
-     1.8599
-    ]
-   ],
-   "start_xy": [
-    7.1431,
-    -2.7234
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 5.095,
-   "tortuosity": 1.523,
-   "zones": [
-    "room_Bs",
-    "room_Cn"
-   ]
-  },
-  {
-   "astar_length_m": 7.082,
-   "goal_xy": [
-    1.2311,
-    2.7263
-   ],
-   "id": 3,
-   "route_waypoints": [
-    [
-     2.2592,
-     -3.8787
-    ],
-    [
-     2.35,
-     1.65
-    ],
-    [
-     1.2311,
-     2.7263
-    ]
-   ],
-   "start_xy": [
-    2.2592,
-    -3.8787
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 6.685,
-   "tortuosity": 1.059,
+   "straight_line_m": 5.08,
+   "tortuosity": 1.047,
    "zones": [
     "room_As",
     "room_An"
    ]
   },
   {
-   "astar_length_m": 8.513,
+   "astar_length_m": 9.392,
    "goal_xy": [
-    10.9515,
-    2.5555
+    6.952,
+    2.4758
    ],
-   "id": 4,
+   "id": 1,
+   "required_speed_mps": 0.313,
+   "route_clearance_m": 0.407,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     5.1794,
-     -2.8428
+     11.3581,
+     -2.6676
     ],
     [
-     5.65,
-     -0.85
+     10.075,
+     -1.025
     ],
     [
-     5.85,
-     -0.65
+     10.075,
+     -0.775
     ],
     [
-     9.35,
-     0.75
+     8.775,
+     0.525
     ],
     [
-     10.9515,
-     2.5555
+     6.075,
+     0.525
+    ],
+    [
+     5.875,
+     0.675
+    ],
+    [
+     5.775,
+     0.925
+    ],
+    [
+     5.825,
+     1.275
+    ],
+    [
+     6.952,
+     2.4758
     ]
    ],
    "start_xy": [
-    5.1794,
-    -2.8428
+    11.3581,
+    -2.6676
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 7.903,
-   "tortuosity": 1.077,
+   "straight_line_m": 6.773,
+   "tortuosity": 1.387,
    "zones": [
-    "room_Bs",
-    "room_Cn"
+    "room_Cs",
+    "room_Bn"
    ]
   },
   {
-   "astar_length_m": 6.143,
+   "astar_length_m": 7.318,
    "goal_xy": [
-    1.7574,
-    -3.7562
+    1.4775,
+    -2.8659
    ],
-   "id": 5,
+   "id": 2,
+   "required_speed_mps": 0.244,
+   "route_clearance_m": 0.4,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     1.5248,
-     2.0589
+     5.7461,
+     2.0297
     ],
     [
-     2.25,
-     1.15
+     5.625,
+     0.775
     ],
     [
-     2.35,
-     -1.35
+     5.375,
+     0.525
     ],
     [
-     1.7574,
-     -3.7562
+     2.325,
+     -0.575
+    ],
+    [
+     2.125,
+     -0.825
+    ],
+    [
+     1.4775,
+     -2.8659
     ]
    ],
    "start_xy": [
-    1.5248,
-    2.0589
+    5.7461,
+    2.0297
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 5.82,
-   "tortuosity": 1.056,
+   "straight_line_m": 6.495,
+   "tortuosity": 1.127,
    "zones": [
-    "room_An",
+    "room_Bn",
     "room_As"
    ]
   },
   {
-   "astar_length_m": 5.643,
+   "astar_length_m": 8.303,
    "goal_xy": [
-    5.425,
-    -2.1718
+    5.1631,
+    -2.9403
    ],
-   "id": 6,
+   "id": 3,
+   "required_speed_mps": 0.277,
+   "route_clearance_m": 0.402,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     5.3732,
-     3.0661
+     1.9777,
+     2.9504
     ],
     [
-     6.15,
-     1.15
+     1.825,
+     0.425
     ],
     [
-     6.15,
-     0.05
+     2.175,
+     -1.225
     ],
     [
-     5.55,
-     -0.55
+     3.675,
+     -3.175
     ],
     [
-     5.425,
-     -2.1718
+     3.925,
+     -3.275
+    ],
+    [
+     4.875,
+     -3.225
+    ],
+    [
+     5.1631,
+     -2.9403
     ]
    ],
    "start_xy": [
-    5.3732,
-    3.0661
+    1.9777,
+    2.9504
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 5.238,
-   "tortuosity": 1.077,
+   "straight_line_m": 6.697,
+   "tortuosity": 1.24,
    "zones": [
-    "room_Bn",
+    "room_An",
     "room_Bs"
    ]
   },
   {
-   "astar_length_m": 5.83,
+   "astar_length_m": 5.99,
    "goal_xy": [
-    1.4451,
-    1.7335
+    10.7434,
+    -2.8594
    ],
-   "id": 7,
+   "id": 4,
+   "required_speed_mps": 0.2,
+   "route_clearance_m": 0.414,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     3.273,
-     -3.5762
+     4.821,
+     -3.0545
     ],
     [
-     2.25,
-     1.15
+     10.575,
+     -3.025
     ],
     [
-     1.4451,
-     1.7335
+     10.7434,
+     -2.8594
     ]
    ],
    "start_xy": [
-    3.273,
-    -3.5762
+    4.821,
+    -3.0545
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 5.926,
+   "tortuosity": 1.011,
+   "zones": [
+    "room_Bs",
+    "room_Cs"
+   ]
+  },
+  {
+   "astar_length_m": 10.324,
+   "goal_xy": [
+    9.3461,
+    1.7369
+   ],
+   "id": 5,
+   "required_speed_mps": 0.344,
+   "route_clearance_m": 0.4,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     3.1761,
+     -2.4394
+    ],
+    [
+     2.175,
+     -1.225
+    ],
+    [
+     2.125,
+     -0.925
+    ],
+    [
+     2.225,
+     -0.675
+    ],
+    [
+     2.475,
+     -0.475
+    ],
+    [
+     4.725,
+     -0.125
+    ],
+    [
+     5.775,
+     0.925
+    ],
+    [
+     5.875,
+     1.325
+    ],
+    [
+     6.075,
+     1.475
+    ],
+    [
+     7.775,
+     1.975
+    ],
+    [
+     9.075,
+     1.975
+    ],
+    [
+     9.3461,
+     1.7369
+    ]
+   ],
+   "start_xy": [
+    3.1761,
+    -2.4394
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 5.616,
-   "tortuosity": 1.038,
+   "straight_line_m": 7.451,
+   "tortuosity": 1.386,
    "zones": [
     "room_As",
+    "room_Cn"
+   ]
+  },
+  {
+   "astar_length_m": 12.003,
+   "goal_xy": [
+    3.0748,
+    -3.7636
+   ],
+   "id": 6,
+   "required_speed_mps": 0.4,
+   "route_clearance_m": 0.4,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     10.6248,
+     3.8507
+    ],
+    [
+     10.425,
+     3.475
+    ],
+    [
+     9.625,
+     2.675
+    ],
+    [
+     6.075,
+     1.475
+    ],
+    [
+     5.825,
+     1.275
+    ],
+    [
+     5.775,
+     -1.075
+    ],
+    [
+     5.075,
+     -2.675
+    ],
+    [
+     4.125,
+     -3.275
+    ],
+    [
+     3.0748,
+     -3.7636
+    ]
+   ],
+   "start_xy": [
+    10.6248,
+    3.8507
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.723,
+   "tortuosity": 1.119,
+   "zones": [
+    "room_Cn",
+    "room_As"
+   ]
+  },
+  {
+   "astar_length_m": 6.915,
+   "goal_xy": [
+    2.2366,
+    3.8708
+   ],
+   "id": 7,
+   "required_speed_mps": 0.23,
+   "route_clearance_m": 0.409,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     8.8741,
+     2.1636
+    ],
+    [
+     4.925,
+     2.925
+    ],
+    [
+     4.075,
+     3.475
+    ],
+    [
+     2.2366,
+     3.8708
+    ]
+   ],
+   "start_xy": [
+    8.8741,
+    2.1636
+   ],
+   "straight_line_blocked": false,
+   "straight_line_m": 6.854,
+   "tortuosity": 1.009,
+   "zones": [
+    "room_Cn",
     "room_An"
    ]
   },
   {
-   "astar_length_m": 8.692,
+   "astar_length_m": 7.449,
    "goal_xy": [
-    4.8583,
-    -3.3682
+    6.6361,
+    -2.2417
    ],
    "id": 8,
+   "required_speed_mps": 0.248,
+   "route_clearance_m": 0.406,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     9.947,
-     2.9779
+     0.9699,
+     1.7737
     ],
     [
-     7.85,
-     2.15
+     1.125,
+     1.775
     ],
     [
-     6.65,
-     1.15
+     1.825,
+     1.075
     ],
     [
-     5.65,
-     -0.85
+     1.875,
+     0.775
     ],
     [
-     4.8583,
-     -3.3682
+     2.075,
+     0.525
+    ],
+    [
+     5.425,
+     -0.575
+    ],
+    [
+     5.625,
+     -0.825
+    ],
+    [
+     5.625,
+     -1.225
+    ],
+    [
+     6.6361,
+     -2.2417
     ]
    ],
    "start_xy": [
-    9.947,
-    2.9779
+    0.9699,
+    1.7737
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 8.134,
-   "tortuosity": 1.069,
+   "straight_line_m": 6.945,
+   "tortuosity": 1.073,
    "zones": [
-    "room_Cn",
+    "room_An",
     "room_Bs"
    ]
   },
   {
-   "astar_length_m": 6.272,
+   "astar_length_m": 8.544,
    "goal_xy": [
-    5.3569,
-    3.7384
+    10.656,
+    3.4222
    ],
    "id": 9,
+   "required_speed_mps": 0.285,
+   "route_clearance_m": 0.405,
+   "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     6.2304,
-     -1.9693
+     3.2673,
+     2.0289
     ],
     [
-     5.65,
-     -1.35
+     3.575,
+     3.225
     ],
     [
-     5.65,
-     0.35
+     3.775,
+     3.425
     ],
     [
-     6.15,
-     0.85
+     8.225,
+     3.525
     ],
     [
-     6.15,
-     1.35
+     8.975,
+     3.225
     ],
     [
-     5.3569,
-     3.7384
+     10.475,
+     3.225
+    ],
+    [
+     10.656,
+     3.4222
     ]
    ],
    "start_xy": [
-    6.2304,
-    -1.9693
+    3.2673,
+    2.0289
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 5.774,
-   "tortuosity": 1.086,
+   "straight_line_m": 7.519,
+   "tortuosity": 1.136,
    "zones": [
-    "room_Bs",
-    "room_Bn"
+    "room_An",
+    "room_Cn"
    ]
   }
  ],
  "frame": "DNS: +x forward, +y right, metres. Webots: y = -y_dns, yaw = -yaw_dns.",
  "goal_xy": [
-  7.15,
-  -2.65
+  1.95,
+  2.35
  ],
- "layout_attempt": 0,
+ "layout_attempt": 1,
  "manifest_path": "config/benchmark_v3/BENCH3_Room_dynamic_s001.json",
  "pairs_per_seed": 10,
  "protocol": {
@@ -714,36 +894,39 @@
  },
  "route_waypoints": [
   [
-   8.95,
-   2.25
-  ],
-  [
-   7.85,
-   2.15
-  ],
-  [
-   6.65,
-   1.15
-  ],
-  [
-   5.65,
-   -0.85
-  ],
-  [
-   5.65,
-   -1.15
-  ],
-  [
-   7.15,
+   1.05,
    -2.65
+  ],
+  [
+   1.975,
+   -1.225
+  ],
+  [
+   1.975,
+   0.625
+  ],
+  [
+   1.825,
+   0.875
+  ],
+  [
+   1.95,
+   2.35
   ]
  ],
+ "rules": {
+  "episode_seconds": 30.0,
+  "max_route_m": 18.0,
+  "min_collider_width_m": 0.1,
+  "route_clearance_m": 0.4
+ },
  "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "381d26fa15270812af4d977473206ef5e9bc8d60f18b97427059305ff07444b9",
+ "sha256": "3b8de638d156170e95b57c800becb8692ebbaf084e235e50c92fd8e92f8c59bb",
+ "spec_version": "3.1",
  "start_xy": [
-  8.95,
-  2.25
+  1.05,
+  -2.65
  ],
  "static_colliders": [
   {
@@ -752,12 +935,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    1.9736,
+    1.2665,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    0.9868,
+    0.6332,
     1.0
    ],
    "yaw_rad": 0.0
@@ -768,12 +951,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    2.9524,
+    2.9575,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    4.4498,
+    3.7452,
     1.0
    ],
    "yaw_rad": 0.0
@@ -784,12 +967,28 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    2.2206,
+    2.7715,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    8.0363,
+    7.6097,
+    1.0
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "door",
+   "id": "door_n3",
+   "kind": "door",
+   "shape": "box",
+   "size_xy": [
+    1.22,
+    0.144
+   ],
+   "top_m": 2.5,
+   "xy": [
+    9.4954,
     1.0
    ],
    "yaw_rad": 0.0
@@ -800,12 +999,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    1.8534,
+    2.0046,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    11.0733,
+    10.9977,
     1.0
    ],
    "yaw_rad": 0.0
@@ -816,12 +1015,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    2.059,
+    1.5703,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    1.0295,
+    0.7852,
     -1.0
    ],
    "yaw_rad": 0.0
@@ -832,12 +1031,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    1.8915,
+    2.626,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    4.0047,
+    3.8833,
     -1.0
    ],
    "yaw_rad": 0.0
@@ -848,28 +1047,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    3.5208,
+    3.4688,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    7.7108,
-    -1.0
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "door",
-   "id": "door_s3",
-   "kind": "door",
-   "shape": "box",
-   "size_xy": [
-    1.0,
-    0.12
-   ],
-   "top_m": 2.5,
-   "xy": [
-    9.9712,
+    7.9307,
     -1.0
    ],
    "yaw_rad": 0.0
@@ -880,12 +1063,12 @@
    "kind": "wall",
    "shape": "box",
    "size_xy": [
-    1.5288,
+    1.3349,
     0.12
    ],
    "top_m": 2.5,
    "xy": [
-    11.2356,
+    11.3325,
     -1.0
    ],
    "yaw_rad": 0.0
@@ -897,12 +1080,12 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    0.424
+    1.929
    ],
    "top_m": 2.5,
    "xy": [
     4.0,
-    1.272
+    2.0245
    ],
    "yaw_rad": 0.0
   },
@@ -913,12 +1096,12 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    2.016
+    0.511
    ],
    "top_m": 2.5,
    "xy": [
     4.0,
-    3.492
+    4.2445
    ],
    "yaw_rad": 0.0
   },
@@ -929,12 +1112,12 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    0.1706
+    0.6698
    ],
    "top_m": 2.5,
    "xy": [
     4.0,
-    -4.4147
+    -4.1651
    ],
    "yaw_rad": 0.0
   },
@@ -945,44 +1128,12 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    0.5483
+    1.7702
    ],
    "top_m": 2.5,
    "xy": [
     4.0,
-    -2.8553
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "door",
-   "id": "door_4s",
-   "kind": "door",
-   "shape": "box",
-   "size_xy": [
-    0.12,
-    1.0
-   ],
-   "top_m": 2.5,
-   "xy": [
-    4.0,
-    -2.0811
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "wall",
-   "id": "wall_d4s_3",
-   "kind": "wall",
-   "shape": "box",
-   "size_xy": [
-    0.12,
-    0.5211
-   ],
-   "top_m": 2.5,
-   "xy": [
-    4.0,
-    -1.3206
+    -1.9451
    ],
    "yaw_rad": 0.0
   },
@@ -993,12 +1144,12 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    0.8575
+    0.5006
    ],
    "top_m": 2.5,
    "xy": [
     8.0,
-    1.4887
+    1.3103
    ],
    "yaw_rad": 0.0
   },
@@ -1009,12 +1160,28 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    1.5825
+    0.3148
    ],
    "top_m": 2.5,
    "xy": [
     8.0,
-    3.7087
+    2.918
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "wall",
+   "id": "wall_d8n_3",
+   "kind": "wall",
+   "shape": "box",
+   "size_xy": [
+    0.12,
+    0.4246
+   ],
+   "top_m": 2.5,
+   "xy": [
+    8.0,
+    4.2877
    ],
    "yaw_rad": 0.0
   },
@@ -1025,28 +1192,12 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    0.8463
+    0.8759
    ],
    "top_m": 2.5,
    "xy": [
     8.0,
-    -4.0768
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "door",
-   "id": "door_8s",
-   "kind": "door",
-   "shape": "box",
-   "size_xy": [
-    0.12,
-    1.0
-   ],
-   "top_m": 2.5,
-   "xy": [
-    8.0,
-    -3.1537
+    -4.062
    ],
    "yaw_rad": 0.0
   },
@@ -1057,98 +1208,50 @@
    "shape": "box",
    "size_xy": [
     0.12,
-    1.5937
+    1.5641
    ],
    "top_m": 2.5,
    "xy": [
     8.0,
-    -1.8568
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "cabinet",
-   "id": "bookcase_1",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    0.35,
-    0.9
-   ],
-   "top_m": 1.9,
-   "xy": [
-    0.325,
-    2.0893
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "cabinet",
-   "id": "filing_cabinet_2",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    0.5,
-    0.6
-   ],
-   "top_m": 1.35,
-   "xy": [
-    2.5059,
-    4.05
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "cabinet",
-   "id": "filing_cabinet_3",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    0.6,
-    0.5
-   ],
-   "top_m": 1.35,
-   "xy": [
-    0.45,
-    4.0057
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "cabinet",
-   "id": "filing_cabinet_4",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    0.6,
-    0.5
-   ],
-   "top_m": 1.35,
-   "xy": [
-    0.45,
-    -3.6781
+    -1.842
    ],
    "yaw_rad": 0.0
   },
   {
    "asset": "fridge",
-   "id": "fridge_5",
+   "id": "fridge_1",
    "kind": "furniture",
    "shape": "box",
    "size_xy": [
-    0.7,
-    0.7
+    0.87,
+    0.72
    ],
    "top_m": 1.8,
    "xy": [
-    0.5,
-    -2.1398
+    0.6681,
+    3.99
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_2",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.72,
+    0.87
+   ],
+   "top_m": 1.8,
+   "xy": [
+    0.51,
+    -3.7698
    ],
    "yaw_rad": 0.0
   },
   {
    "asset": "cabinet",
-   "id": "wardrobe_6",
+   "id": "wardrobe_3",
    "kind": "furniture",
    "shape": "box",
    "size_xy": [
@@ -1158,93 +1261,109 @@
    "top_m": 2.0,
    "xy": [
     4.45,
-    3.2675
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "fridge",
-   "id": "fridge_7",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    0.7,
-    0.7
-   ],
-   "top_m": 1.8,
-   "xy": [
-    6.328,
-    4.0
+    1.9154
    ],
    "yaw_rad": 0.0
   },
   {
    "asset": "cabinet",
-   "id": "wardrobe_8",
+   "id": "bookcase_4",
    "kind": "furniture",
    "shape": "box",
    "size_xy": [
-    1.2,
-    0.6
+    0.9,
+    0.35
+   ],
+   "top_m": 1.9,
+   "xy": [
+    6.7353,
+    4.175
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_5",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.87,
+    0.72
+   ],
+   "top_m": 1.8,
+   "xy": [
+    5.8151,
+    -3.99
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "bookcase_6",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.35,
+    0.9
+   ],
+   "top_m": 1.9,
+   "xy": [
+    7.675,
+    -1.7954
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "wardrobe_7",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.6,
+    1.2
    ],
    "top_m": 2.0,
    "xy": [
-    6.054,
-    -4.05
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "cabinet",
-   "id": "wardrobe_9",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    1.2,
-    0.6
-   ],
-   "top_m": 2.0,
-   "xy": [
-    10.7535,
-    4.05
+    4.45,
+    -1.7847
    ],
    "yaw_rad": 0.0
   },
   {
    "asset": "fridge",
-   "id": "fridge_10",
+   "id": "fridge_8",
    "kind": "furniture",
    "shape": "box",
    "size_xy": [
-    0.7,
-    0.7
+    0.87,
+    0.72
    ],
    "top_m": 1.8,
    "xy": [
-    11.5,
-    1.5501
-   ],
-   "yaw_rad": 0.0
-  },
-  {
-   "asset": "fridge",
-   "id": "fridge_11",
-   "kind": "furniture",
-   "shape": "box",
-   "size_xy": [
-    0.7,
-    0.7
-   ],
-   "top_m": 1.8,
-   "xy": [
-    8.5,
-    3.8976
+    9.5791,
+    3.99
    ],
    "yaw_rad": 0.0
   },
   {
    "asset": "cabinet",
-   "id": "filing_cabinet_12",
+   "id": "bookcase_9",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.35,
+    0.9
+   ],
+   "top_m": 1.9,
+   "xy": [
+    11.675,
+    3.7663
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "filing_cabinet_10",
    "kind": "furniture",
    "shape": "box",
    "size_xy": [
@@ -1254,7 +1373,39 @@
    "top_m": 1.35,
    "xy": [
     11.55,
-    -2.85
+    1.5765
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "cabinet",
+   "id": "filing_cabinet_11",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.5,
+    0.6
+   ],
+   "top_m": 1.35,
+   "xy": [
+    11.0357,
+    -4.05
+   ],
+   "yaw_rad": 0.0
+  },
+  {
+   "asset": "fridge",
+   "id": "fridge_12",
+   "kind": "furniture",
+   "shape": "box",
+   "size_xy": [
+    0.87,
+    0.72
+   ],
+   "top_m": 1.8,
+   "xy": [
+    9.2329,
+    -3.99
    ],
    "yaw_rad": 0.0
   }

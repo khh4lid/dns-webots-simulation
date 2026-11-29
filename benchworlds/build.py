@@ -33,7 +33,8 @@ from .model import (BENCHMARK_GOAL_TOLERANCE_M, CHECK_WINDOW_S, COLLIDER_MIN_TOP
                     COMMAND_PERIOD_S, CRUISE_ALTITUDE_M, DECOR_MAX_TOP_M, DRONE_RADIUS_M,
                     GOAL_TOLERANCE_M, HORIZON_STEPS, LIDAR_RANGE_M, LOWEST_AIRFRAME_M,
                     OVERHEAD_MIN_BOTTOM_M, SCAN_PLANE_M, Agent, Collider, Decor, band_violation,
-                    check_times, loop_position)
+                    check_times, loop_position, round_corners,
+                    shuttle_period, shuttle_position)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WORLD_DIR = PROJECT_ROOT / "worlds"
@@ -44,7 +45,19 @@ START_GOAL_CLEARANCE_M = 0.60             # spawn and goal away from static bodi
 START_AGENT_GAP_M = DRONE_RADIUS_M + 0.50  # no agent comes this close to the start
 GOAL_AGENT_GAP_M = DRONE_RADIUS_M + 0.20   # nor parks on the goal
 AGENT_AGENT_GAP_M = 0.05                   # agents never interpenetrate (within the window)
-MAX_ROUTE_M = 22.0                         # keeps the 30 s horizon reachable at 1.2 m/s
+#: D-14. 18 m at 0.6 m/s -- half the drone's per-axis cap -- fits the 30 s
+#: episode with margin, so no pair can be unreachable by construction.
+MAX_ROUTE_M = 18.0
+#: D-15. Every pair's reference route keeps this much clear of static bodies,
+#: measured from the route centreline. The narrowest passage a route uses is
+#: therefore at least 0.80 m, 2.2 times the drone's 0.36 m diameter.
+ROUTE_CLEARANCE_M = 0.40
+#: D-16. A collider narrower than this at the scan plane is not allowed inside
+#: the arena: 0.10 m subtends two beams of the 720-beam scan even at 5 m, so
+#: anything thinner can fall between beams and be invisible.
+MIN_COLLIDER_WIDTH_M = 0.10
+#: The episode length the required speed is measured against (150 x 0.2 s).
+EPISODE_SECONDS = HORIZON_STEPS * COMMAND_PERIOD_S
 
 PEDESTRIAN_RADIUS_M = 0.30
 PEDESTRIAN_TOP_M = 1.80
@@ -141,6 +154,13 @@ class Space:
         path = [tuple(map(float, a))] + path[1:-1] + [tuple(map(float, b))]
         return simplify(self, path, radius)
 
+    def route_clearance(self, path, spacing: float = 0.04) -> float:
+        """Smallest distance from a route's centreline to any static surface."""
+        if path is None or len(path) < 2:
+            return 0.0
+        return min(self.segment_clearance(p, q, spacing)
+                   for p, q in zip(path[:-1], path[1:]))
+
 
 def simplify(space: Space, path, margin: float) -> list[tuple[float, float]]:
     """Greedy line-of-sight shortcutting that keeps ``margin`` clearance."""
@@ -189,8 +209,19 @@ def distance_to_polyline(point, points) -> float:
 # ---------------------------------------------------------------------------
 # agents
 # ---------------------------------------------------------------------------
+#: Corner radius for rounded mover loops (D-17): 0.5 m for people and carts.
+LOOP_CORNER_M = 0.5
+
+
+def model_round(points, radius: float = LOOP_CORNER_M) -> list[tuple[float, float]]:
+    """Round a closed mover loop's corners, keeping it a valid closed path."""
+    return round_corners([tuple(map(float, q)) for q in points], radius)
+
+
 def positions(agent: Agent, times) -> np.ndarray:
-    return np.array([loop_position(agent.waypoints, agent.speed, t) for t in times])
+    """Track of one mover. Routed through ``Agent.position`` so a shuttling
+    vehicle is sampled with its trapezoidal profile and not as a loop."""
+    return np.array([agent.position(t) for t in times])
 
 
 def box_outline(size_xy, yaw, spacing: float = 0.1) -> np.ndarray:
@@ -494,10 +525,23 @@ def b_lane(ctx, aid, speed, kind):
             s0 = float(rng.uniform(0.0, total - length))
             p, q = a + along * s0, a + along * (s0 + length)
             look = {"colour": pick(rng, VAN_COLOURS)} if kind == "van" else {}
-            agent = Agent(aid, kind, "lane", [tuple(map(float, w)) for w in with_phase(rng, p, q)],
-                          float(speed), shape="box", size_xy=size, yaw=float(yaw), top=top,
-                          origin_offset=(VAN_BODY_OFFSET if kind == "van" else 0.0),
-                          look=look)
+            if kind == "van":
+                # D-17: a vehicle shuttles. It drives A -> B, waits, then
+                # reverses B -> A on a fixed heading, so it never needs a
+                # turning circle and never teleports back to its start.
+                agent = Agent(aid, kind, "road_vehicle",
+                              [tuple(map(float, p)), tuple(map(float, q))],
+                              float(min(speed, 2.5)), shape="box", size_xy=size,
+                              yaw=float(yaw), top=top, origin_offset=VAN_BODY_OFFSET,
+                              motion="shuttle", accel=float(rng.uniform(0.6, 1.0)),
+                              dwell=float(rng.uniform(2.0, 4.0)),
+                              phase=float(rng.uniform(0.0, 12.0)), look=look)
+            else:
+                # A pushed cart stays a constant-speed loop, with its corners
+                # rounded so it does not pivot on the spot.
+                loop = model_round(with_phase(rng, p, q))
+                agent = Agent(aid, kind, "lane", loop, float(speed), shape="box",
+                              size_xy=size, yaw=float(yaw), top=top, look=look)
             if ctx.accept(agent):
                 return agent
     return None
@@ -545,24 +589,38 @@ def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
 # ---------------------------------------------------------------------------
 @dataclass
 class Episode:
-    """One start/goal task inside a seed's layout."""
+    """One start/goal task inside a seed's layout.
+
+    ``route`` is the **reference route** (D-15): A* for a 0.40 m disc on the
+    fine grid, so its centreline is at least 0.40 m from every static body.
+    That is what ``route_waypoints`` publishes and what the 18 m cap (D-14)
+    applies to. The drone itself only needs ``PLAN_RADIUS_M``; the wider
+    reference route is the guarantee that a comfortable path exists, not a
+    limit on how the drone may fly.
+    """
     id: int
     start: np.ndarray
     goal: np.ndarray
     route: list
     zones: tuple[str, str]
+    clearance: float = 0.0
 
     def record(self, space: "Space") -> dict:
         straight = math.dist(self.start, self.goal)
-        length = path_length(self.route)
+        length = float(path_length(self.route))
         return {
             "id": self.id,
             "start_xy": [round(float(v), 4) for v in self.start],
             "goal_xy": [round(float(v), 4) for v in self.goal],
             "route_waypoints": [[round(x, 4), round(y, 4)] for x, y in self.route],
-            "astar_length_m": round(float(length), 3),
+            "astar_length_m": round(length, 3),
+            # D-14: what average speed the route demands of a 30 s episode.
+            "required_speed_mps": round(length / EPISODE_SECONDS, 3),
+            # D-15: measured, not assumed.
+            "route_clearance_m": round(float(self.clearance), 3),
+            "route_disc_radius_m": ROUTE_CLEARANCE_M,
             "straight_line_m": round(straight, 3),
-            "tortuosity": round(float(length) / straight, 3) if straight > 0 else None,
+            "tortuosity": round(length / straight, 3) if straight > 0 else None,
             "straight_line_blocked": bool(
                 space.segment_clearance(self.start, self.goal) < DRONE_RADIUS_M),
             "zones": list(self.zones),
@@ -622,8 +680,27 @@ def mover_gap_grid(space: Space, agents: list[Agent], times) -> np.ndarray:
     return gaps
 
 
-def sample_pairs(design: Design, space: Space, walk: Space, agents: list[Agent],
-                 first: Episode, rng) -> list[Episode] | None:
+def reference_route(fine: Space, start, goal) -> tuple[list, float] | None:
+    """The D-15 route for a pair, or None if no 0.40 m-clear route exists.
+
+    Planned for a 0.40 m disc on the 0.05 m grid and simplified with the same
+    margin, so shortcutting cannot quietly cut the clearance. Khaled's ruling:
+    the 0.40 m is measured from the centreline and the drone's own 0.22 m disc
+    is **not** added, so a 1.0 m doorway needs 0.80 m and the Office passes.
+    """
+    route = fine.route(start, goal, ROUTE_CLEARANCE_M)
+    if route is None:
+        return None
+    clearance = fine.route_clearance(route)
+    if clearance < ROUTE_CLEARANCE_M - 1e-6:
+        return None
+    if path_length(route) > MAX_ROUTE_M:
+        return None
+    return route, clearance
+
+
+def sample_pairs(design: Design, space: Space, walk: Space, fine: Space,
+                 agents: list[Agent], first: Episode, rng) -> list[Episode] | None:
     """Pair 0 plus nine more, every rule in §7.3 enforced on each.
 
     Returns ``None`` if the layout cannot supply ten pairs, which asks the
@@ -665,12 +742,13 @@ def sample_pairs(design: Design, space: Space, walk: Space, agents: list[Agent],
             if min(float(walk.clearance(s)[0]), float(walk.clearance(g)[0])) \
                     < START_GOAL_CLEARANCE_M:
                 continue
-            route = space.route(s, g, PLAN_RADIUS_M)
-            if route is None or path_length(route) > MAX_ROUTE_M:
+            made = reference_route(fine, s, g)
+            if made is None:
                 continue
+            route, clearance = made
             episodes.append(Episode(len(episodes), np.asarray(s, float),
                                     np.asarray(g, float), route,
-                                    (design.zone(s), design.zone(g))))
+                                    (design.zone(s), design.zone(g)), clearance))
         if len(episodes) >= PAIRS_PER_SEED:
             return episodes
     return None
@@ -693,13 +771,15 @@ class World:
     agents: list[Agent]
     space: Space
     episodes: list[Episode] = field(default_factory=list)
+    fine: Space | None = None
 
     def agents_for(self, tier: str) -> list[Agent]:
         n = len(self.design.dynamic)
         return {"static": [], "dynamic": self.agents[:n], "hard": self.agents}[tier]
 
 
-def sample_start_goal(design: Design, space: Space, walk: Space, rng):
+def sample_start_goal(design: Design, space: Space, walk: Space, fine: Space, rng):
+    """Pair 0: the same rules as every other pair, including D-14 and D-15."""
     idx = np.flatnonzero(walk.cell_clear >= START_GOAL_CLEARANCE_M)
     for _ in range(800):
         s = walk.cells[int(rng.choice(idx))]
@@ -709,10 +789,11 @@ def sample_start_goal(design: Design, space: Space, walk: Space, rng):
             continue
         if not design.zones_ok(s, g):
             continue
-        route = space.route(s, g, PLAN_RADIUS_M)
-        if route is None or path_length(route) > MAX_ROUTE_M:
+        made = reference_route(fine, s, g)
+        if made is None:
             continue
-        return np.asarray(s, float), np.asarray(g, float), route
+        route, clearance = made
+        return np.asarray(s, float), np.asarray(g, float), route, clearance
     return None
 
 
@@ -723,6 +804,9 @@ def generate(key: str, seed: int) -> World:
         colliders, decor, blockers = design.layout(rng)
         space = Space(design, colliders)
         walk = Space(design, colliders + blockers)
+        # One fine raster per layout: the D-15 reference routes are planned on
+        # it, and audit() reuses it for the exact feasibility check.
+        fine = Space(design, colliders, step=0.05)
         rng_sg = np.random.default_rng([design.index, seed, 1, layout_attempt])
         rng_ag = np.random.default_rng([design.index, seed, 2, layout_attempt])
         # A separate stream for pairs 1-9, drawn only after the movers exist.
@@ -730,21 +814,21 @@ def generate(key: str, seed: int) -> World:
         # to the preview worlds: nothing new is pulled from the old streams.
         rng_pairs = np.random.default_rng([design.index, seed, 3, layout_attempt])
         for _ in range(12):
-            pair = sample_start_goal(design, space, walk, rng_sg)
+            pair = sample_start_goal(design, space, walk, fine, rng_sg)
             if pair is None:
                 break
-            start, goal, route = pair
+            start, goal, route, clearance = pair
             ctx = Ctx(design, rng_ag, space, walk, start, goal, route)
             agents = place_agents(ctx, design.dynamic + design.extras)
             if agents is None:
                 continue
             first = Episode(0, start, goal, route,
-                            (design.zone(start), design.zone(goal)))
-            episodes = sample_pairs(design, space, walk, agents, first, rng_pairs)
+                            (design.zone(start), design.zone(goal)), clearance)
+            episodes = sample_pairs(design, space, walk, fine, agents, first, rng_pairs)
             if episodes is None:
                 continue          # this layout cannot hold ten spread-out tasks
             return World(design, seed, layout_attempt, colliders, decor, blockers,
-                         start, goal, route, agents, space, episodes)
+                         start, goal, route, agents, space, episodes, fine)
     raise RuntimeError(f"{key} seed {seed}: no valid world after 20 layouts")
 
 
@@ -758,6 +842,12 @@ def audit(world: World) -> dict:
     for c in world.colliders:
         if c.top < COLLIDER_MIN_TOP_M:
             problems.append(f"{c.id}: collider top {c.top} m is below {COLLIDER_MIN_TOP_M} m")
+        # D-16: a collider thinner than 0.10 m at the scan plane can fall
+        # between two of the 720 beams at range and be invisible to the drone.
+        narrowest = (2.0 * c.radius if c.shape == "cylinder" else min(c.size_xy))
+        if narrowest < MIN_COLLIDER_WIDTH_M - 1e-9:
+            problems.append(f"{c.id}: {narrowest:.3f} m across at the scan plane is "
+                            f"below the {MIN_COLLIDER_WIDTH_M} m thin-object limit")
     for item in world.decor:
         reason = band_violation(item.top, item.bottom)
         if reason:
@@ -866,6 +956,13 @@ def manifest(world: World, tier: str, facts: dict,
     name = stem(world, tier)
     body = {
         "schema": SCHEMA,
+        # D-19: this PR freezes the world spec. Any later change is 3.2 or
+        # later, with a changelog, and every method must be re-run.
+        "spec_version": "3.1",
+        "rules": {"max_route_m": MAX_ROUTE_M,
+                  "route_clearance_m": ROUTE_CLEARANCE_M,
+                  "min_collider_width_m": MIN_COLLIDER_WIDTH_M,
+                  "episode_seconds": EPISODE_SECONDS},
         "status": ("preview: generated and statically checked by tests/test_benchworlds.py; "
                    "not yet opened in Webots"),
         "world": d.key, "title": d.title, "tier": tier, "seed": world.seed,
