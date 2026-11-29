@@ -1,0 +1,320 @@
+{
+ "W1": {
+  "built_root_nodes": 47,
+  "declared_defs": [
+   "START_PAD",
+   "GOAL_PAD",
+   "DNS_DRONE"
+  ],
+  "declared_named_nodes": 24,
+  "declared_root_nodes": 47,
+  "declared_types": {
+   "DirectionalLight": 1,
+   "DnsQuadcopter": 1,
+   "Floor": 1,
+   "MercedesBenzSprinterSimple": 9,
+   "PlasticCrate": 2,
+   "Pose": 18,
+   "SolidBox": 7,
+   "TexturedBackground": 1,
+   "TexturedBackgroundLight": 1,
+   "Viewpoint": 1,
+   "Wall": 4,
+   "WorldInfo": 1
+  },
+  "externproto_forms": {
+   "raw": 9,
+   "relative": 1,
+   "webots": 0
+  },
+  "externprotos": 10,
+  "pass": true,
+  "problems": []
+ },
+ "W2": {
+  "interpenetrations": [],
+  "max_path_deviation_m": 0.0,
+  "movers": 0,
+  "pass": true,
+  "per_mover": {},
+  "problems": [],
+  "samples": 201,
+  "window_s": 40.2
+ },
+ "W3": {
+  "mean_abs_m": 0.0476,
+  "pass": false,
+  "per_class": {
+   "pillar": {
+    "beams": 166,
+    "mean_abs_m": 0.0076
+   },
+   "vehicle": {
+    "beams": 3144,
+    "mean_abs_m": 0.0654
+   },
+   "wall": {
+    "beams": 1198,
+    "mean_abs_m": 0.0091
+   }
+  },
+  "poses": [
+   {
+    "beams": 720,
+    "compared": 632,
+    "label": "start",
+    "max_abs_m": 0.5993,
+    "mean_abs_m": 0.0325,
+    "p95_abs_m": 0.0928,
+    "per_class": {
+     "pillar": {
+      "beams": 15,
+      "mean_abs_m": 0.0223,
+      "p95_abs_m": 0.0789
+     },
+     "vehicle": {
+      "beams": 441,
+      "mean_abs_m": 0.0434,
+      "p95_abs_m": 0.1191
+     },
+     "wall": {
+      "beams": 176,
+      "mean_abs_m": 0.0059,
+      "p95_abs_m": 0.0153
+     }
+    },
+    "t_s": 0.05,
+    "xy": [
+     14.25,
+     6.95
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 539,
+    "label": "goal",
+    "max_abs_m": 0.4503,
+    "mean_abs_m": 0.0228,
+    "p95_abs_m": 0.0716,
+    "per_class": {
+     "vehicle": {
+      "beams": 274,
+      "mean_abs_m": 0.0346,
+      "p95_abs_m": 0.0951
+     },
+     "wall": {
+      "beams": 265,
+      "mean_abs_m": 0.0106,
+      "p95_abs_m": 0.0402
+     }
+    },
+    "t_s": 0.08,
+    "xy": [
+     9.15,
+     -7.25
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 670,
+    "label": "pillar",
+    "max_abs_m": 0.7861,
+    "mean_abs_m": 0.0449,
+    "p95_abs_m": 0.1144,
+    "per_class": {
+     "pillar": {
+      "beams": 47,
+      "mean_abs_m": 0.0005,
+      "p95_abs_m": 0.001
+     },
+     "vehicle": {
+      "beams": 615,
+      "mean_abs_m": 0.0489,
+      "p95_abs_m": 0.1201
+     },
+     "wall": {
+      "beams": 8,
+      "mean_abs_m": 0.0004,
+      "p95_abs_m": 0.0007
+     }
+    },
+    "t_s": 0.11,
+    "xy": [
+     6.0,
+     4.004
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 702,
+    "label": "vehicle",
+    "max_abs_m": 0.766,
+    "mean_abs_m": 0.042,
+    "p95_abs_m": 0.133,
+    "per_class": {
+     "pillar": {
+      "beams": 20,
+      "mean_abs_m": 0.0006,
+      "p95_abs_m": 0.0012
+     },
+     "vehicle": {
+      "beams": 638,
+      "mean_abs_m": 0.0461,
+      "p95_abs_m": 0.1396
+     },
+     "wall": {
+      "beams": 44,
+      "mean_abs_m": 0.0015,
+      "p95_abs_m": 0.0028
+     }
+    },
+    "t_s": 0.14,
+    "xy": [
+     5.938,
+     5.56
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 603,
+    "label": "open",
+    "max_abs_m": 2.6322,
+    "mean_abs_m": 0.0893,
+    "p95_abs_m": 0.2873,
+    "per_class": {
+     "vehicle": {
+      "beams": 294,
+      "mean_abs_m": 0.1702,
+      "p95_abs_m": 0.5163
+     },
+     "wall": {
+      "beams": 309,
+      "mean_abs_m": 0.0122,
+      "p95_abs_m": 0.0533
+     }
+    },
+    "t_s": 0.18,
+    "xy": [
+     1.0,
+     -0.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 541,
+    "label": "open",
+    "max_abs_m": 1.9236,
+    "mean_abs_m": 0.0802,
+    "p95_abs_m": 0.2933,
+    "per_class": {
+     "pillar": {
+      "beams": 38,
+      "mean_abs_m": 0.0162,
+      "p95_abs_m": 0.0385
+     },
+     "vehicle": {
+      "beams": 362,
+      "mean_abs_m": 0.1159,
+      "p95_abs_m": 0.3212
+     },
+     "wall": {
+      "beams": 141,
+      "mean_abs_m": 0.0058,
+      "p95_abs_m": 0.0126
+     }
+    },
+    "t_s": 0.21,
+    "xy": [
+     3.667,
+     -0.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 496,
+    "label": "open",
+    "max_abs_m": 0.3958,
+    "mean_abs_m": 0.0333,
+    "p95_abs_m": 0.1072,
+    "per_class": {
+     "vehicle": {
+      "beams": 241,
+      "mean_abs_m": 0.0586,
+      "p95_abs_m": 0.1511
+     },
+     "wall": {
+      "beams": 255,
+      "mean_abs_m": 0.0093,
+      "p95_abs_m": 0.0411
+     }
+    },
+    "t_s": 0.24,
+    "xy": [
+     6.333,
+     -8.0
+    ]
+   },
+   {
+    "beams": 720,
+    "compared": 325,
+    "label": "open",
+    "max_abs_m": 0.3219,
+    "mean_abs_m": 0.0361,
+    "p95_abs_m": 0.0928,
+    "per_class": {
+     "pillar": {
+      "beams": 46,
+      "mean_abs_m": 0.006,
+      "p95_abs_m": 0.0028
+     },
+     "vehicle": {
+      "beams": 279,
+      "mean_abs_m": 0.0411,
+      "p95_abs_m": 0.1078
+     }
+    },
+    "t_s": 0.27,
+    "xy": [
+     6.333,
+     -4.0
+    ]
+   }
+  ],
+  "poses_scanned": 8,
+  "problems": [
+   "asset classes above the limit: ['vehicle']"
+  ]
+ },
+ "W4": {
+  "note": "measured headless after the asset cache was warm (D-2)",
+  "pass": true,
+  "real_time_factor": 11.937,
+  "sim_s": 40.2,
+  "wall_s": 3.37
+ },
+ "W5": {
+  "criterion": "each mover back on its t=0 trajectory to within one physics step of its own travel; a flat 0.01 m is below what the simulator can express for a 1.5 m/s walker",
+  "drone_offset_from_start_m": 0.0,
+  "mover_offsets_m": {},
+  "one_step_allowance_m": {},
+  "pass": true,
+  "problems": [],
+  "reset_survived": true,
+  "time_after_reset_s": 0.008,
+  "worst_offset_m": 0.0
+ },
+ "manifest": "config/benchmark_v3/BENCH3_Park_static_s001.json",
+ "manifest_sha256": "64ea8bd479efd259952e002a4e591b3aaa4e2ac52064614dd9647a1ca0cb7aa2",
+ "seed": 1,
+ "t0": {
+  "drone_xy": [
+   14.25,
+   6.95
+  ],
+  "movers": {},
+  "time_s": 0.016
+ },
+ "tier": "static",
+ "world": "park",
+ "world_file": "worlds/BENCH3_Park_static_s001.wbt"
+}

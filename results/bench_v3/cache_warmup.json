@@ -1,0 +1,112 @@
+{
+ "worlds": [
+  {
+   "world": "BENCH3_Factory_dynamic_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 47,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 41.86
+  },
+  {
+   "world": "BENCH3_Factory_hard_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 50,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 41.86
+  },
+  {
+   "world": "BENCH3_Factory_static_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 44,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 41.86
+  },
+  {
+   "world": "BENCH3_Park_dynamic_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 50,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 41.86
+  },
+  {
+   "world": "BENCH3_Park_hard_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 53,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 41.86
+  },
+  {
+   "world": "BENCH3_Park_static_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 47,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 41.86
+  },
+  {
+   "world": "BENCH3_Room_dynamic_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 62,
+   "cache_files_added": 32,
+   "cache_mb_added": 20.89,
+   "cache_mb_total": 62.75
+  },
+  {
+   "world": "BENCH3_Room_hard_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 64,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 62.75
+  },
+  {
+   "world": "BENCH3_Room_static_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 60,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 62.75
+  },
+  {
+   "world": "BENCH3_T_dynamic_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 34,
+   "cache_files_added": 22,
+   "cache_mb_added": 5.14,
+   "cache_mb_total": 67.89
+  },
+  {
+   "world": "BENCH3_T_hard_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 37,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 67.89
+  },
+  {
+   "world": "BENCH3_T_static_s001.wbt",
+   "seconds": 12.2,
+   "exit_code": 0,
+   "root_nodes": 30,
+   "cache_files_added": 0,
+   "cache_mb_added": 0.0,
+   "cache_mb_total": 67.89
+  }
+ ]
+}

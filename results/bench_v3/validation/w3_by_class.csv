@@ -1,0 +1,12 @@
+asset_class,mean_abs_m,worst_world_mean_m,beams,verdict,origin
+pedestrian,0.2977,0.4030,1347,over,"Webots Pedestrian mesh (a human, not a cylinder)"
+storage,0.1961,0.1961,1230,over,"Webots mesh (pallet/box/barrel stacks)"
+door,0.1530,0.1543,692,over,"Webots Door mesh (leaf plus frame)"
+vehicle,0.0653,0.0654,9416,over,"Webots MercedesBenzSprinterSimple mesh, parked"
+cart,0.0548,0.0785,115,over,"Webots PlatformCart mesh plus load, moving"
+panel,0.0305,0.0305,1023,pass,"box we draw"
+van,0.0179,0.0179,44,pass,"the same Sprinter mesh, moving (scene director)"
+pillar,0.0170,0.0195,3777,pass,"box we draw"
+furniture,0.0142,0.0142,2753,pass,"Webots mesh (Fridge) or box we draw"
+rack,0.0139,0.0147,3254,pass,"box we draw"
+wall,0.0110,0.0117,29988,pass,"box we draw"
