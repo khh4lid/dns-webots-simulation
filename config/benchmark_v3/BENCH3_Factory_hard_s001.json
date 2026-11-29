@@ -6,6 +6,7 @@
    "kind": "pedestrian",
    "loop_period_s": 11.6284,
    "motion": {
+    "lead_m": 0.0,
     "period_s": 11.6284,
     "speed_mps": 1.1867,
     "type": "loop",
@@ -50,6 +51,7 @@
    "kind": "pedestrian",
    "loop_period_s": 10.8893,
    "motion": {
+    "lead_m": 0.0,
     "period_s": 10.8893,
     "speed_mps": 0.943,
     "type": "loop",
@@ -86,6 +88,7 @@
    "kind": "pedestrian",
    "loop_period_s": 8.66,
    "motion": {
+    "lead_m": 0.0,
     "period_s": 8.66,
     "speed_mps": 1.2565,
     "type": "loop",
@@ -170,6 +173,7 @@
    "kind": "pedestrian",
    "loop_period_s": 9.0881,
    "motion": {
+    "lead_m": 0.0,
     "period_s": 9.0881,
     "speed_mps": 1.5961,
     "type": "loop",
@@ -238,6 +242,7 @@
    "kind": "cart",
    "loop_period_s": 11.8849,
    "motion": {
+    "lead_m": 0.0,
     "period_s": 11.8849,
     "speed_mps": 0.8241,
     "type": "loop",
@@ -519,147 +524,143 @@
    ]
   },
   {
-   "astar_length_m": 10.345,
+   "astar_length_m": 10.361,
    "goal_xy": [
-    8.0401,
+    8.6401,
     -5.0471
    ],
    "id": 1,
    "required_speed_mps": 0.345,
-   "route_clearance_m": 0.441,
+   "route_clearance_m": 0.418,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     10.3789,
+     10.6789,
      5.0284
     ],
     [
      8.675,
-     -1.925
+     -1.875
     ],
     [
-     8.0401,
+     8.6401,
      -5.0471
     ]
    ],
    "start_xy": [
-    10.3789,
+    10.6789,
     5.0284
    ],
-   "straight_line_blocked": false,
-   "straight_line_m": 10.343,
-   "tortuosity": 1.0,
+   "straight_line_blocked": true,
+   "straight_line_m": 10.28,
+   "tortuosity": 1.008,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 11.967,
+   "astar_length_m": 11.334,
    "goal_xy": [
-    12.0486,
-    -3.6502
+    1.159,
+    -3.2689
    ],
    "id": 2,
-   "required_speed_mps": 0.399,
-   "route_clearance_m": 0.401,
+   "required_speed_mps": 0.378,
+   "route_clearance_m": 0.4,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     1.5564,
-     0.3449
+     9.3446,
+     3.0721
     ],
     [
-     3.275,
+     7.225,
+     -0.675
+    ],
+    [
+     6.975,
+     -0.925
+    ],
+    [
+     3.925,
+     -0.925
+    ],
+    [
+     1.775,
+     -2.725
+    ],
+    [
+     1.159,
+     -3.2689
+    ]
+   ],
+   "start_xy": [
+    9.3446,
+    3.0721
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.354,
+   "tortuosity": 1.095,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.313,
+   "goal_xy": [
+    13.0486,
+    -3.6502
+   ],
+   "id": 3,
+   "required_speed_mps": 0.444,
+   "route_clearance_m": 0.411,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     1.1564,
+     0.4449
+    ],
+    [
+     3.025,
      -0.975
     ],
     [
-     9.325,
-     -1.075
+     9.725,
+     -0.975
     ],
     [
-     9.625,
-     -1.325
-    ],
-    [
-     12.0486,
+     13.0486,
      -3.6502
     ]
    ],
    "start_xy": [
-    1.5564,
-    0.3449
+    1.1564,
+    0.4449
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 11.227,
-   "tortuosity": 1.066,
+   "straight_line_m": 12.578,
+   "tortuosity": 1.059,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 14.368,
+   "astar_length_m": 12.329,
    "goal_xy": [
-    1.9534,
+    6.0534,
     4.2292
    ],
-   "id": 3,
-   "required_speed_mps": 0.479,
-   "route_clearance_m": 0.408,
-   "route_disc_radius_m": 0.4,
-   "route_waypoints": [
-    [
-     12.8473,
-     -3.662
-    ],
-    [
-     7.025,
-     0.975
-    ],
-    [
-     2.425,
-     2.175
-    ],
-    [
-     2.175,
-     2.425
-    ],
-    [
-     1.9534,
-     4.2292
-    ]
-   ],
-   "start_xy": [
-    12.8473,
-    -3.662
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 13.452,
-   "tortuosity": 1.068,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 15.08,
-   "goal_xy": [
-    4.0642,
-    4.4657
-   ],
    "id": 4,
-   "required_speed_mps": 0.503,
-   "route_clearance_m": 0.405,
+   "required_speed_mps": 0.411,
+   "route_clearance_m": 0.402,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     15.2751,
-     -3.3673
-    ],
-    [
-     12.875,
-     -2.475
+     14.2473,
+     -3.662
     ],
     [
      12.325,
@@ -690,132 +691,84 @@
      3.975
     ],
     [
-     4.0642,
-     4.4657
+     6.0534,
+     4.2292
     ]
    ],
    "start_xy": [
-    15.2751,
-    -3.3673
+    14.2473,
+    -3.662
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 13.676,
-   "tortuosity": 1.103,
+   "straight_line_m": 11.376,
+   "tortuosity": 1.084,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 8.87,
+   "astar_length_m": 8.673,
    "goal_xy": [
-    14.2392,
-    -3.9352
+    3.352,
+    4.429
    ],
    "id": 5,
-   "required_speed_mps": 0.296,
-   "route_clearance_m": 0.407,
+   "required_speed_mps": 0.289,
+   "route_clearance_m": 0.415,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     9.2472,
-     3.1306
+     1.333,
+     -3.4314
     ],
     [
-     10.275,
-     0.825
-    ],
-    [
-     12.275,
-     -1.175
-    ],
-    [
-     12.425,
-     -1.775
-    ],
-    [
-     12.425,
-     -2.075
-    ],
-    [
-     14.2392,
-     -3.9352
-    ]
-   ],
-   "start_xy": [
-    9.2472,
-    3.1306
-   ],
-   "straight_line_blocked": true,
-   "straight_line_m": 8.651,
-   "tortuosity": 1.025,
-   "zones": [
-    "all",
-    "all"
-   ]
-  },
-  {
-   "astar_length_m": 12.446,
-   "goal_xy": [
-    13.4542,
-    1.2313
-   ],
-   "id": 6,
-   "required_speed_mps": 0.415,
-   "route_clearance_m": 0.408,
-   "route_disc_radius_m": 0.4,
-   "route_waypoints": [
-    [
-     1.6583,
-     3.152
+     2.125,
+     -0.925
     ],
     [
      2.175,
-     2.425
+     3.725
     ],
     [
-     2.425,
-     2.175
+     2.325,
+     3.925
     ],
     [
-     10.975,
-     1.025
-    ],
-    [
-     13.275,
-     1.025
-    ],
-    [
-     13.4542,
-     1.2313
+     3.352,
+     4.429
     ]
    ],
    "start_xy": [
-    1.6583,
-    3.152
+    1.333,
+    -3.4314
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 11.951,
-   "tortuosity": 1.041,
+   "straight_line_m": 8.116,
+   "tortuosity": 1.069,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 10.242,
+   "astar_length_m": 11.751,
    "goal_xy": [
-    3.5544,
-    -4.6321
+    1.8653,
+    -4.7695
    ],
-   "id": 7,
-   "required_speed_mps": 0.341,
+   "id": 6,
+   "required_speed_mps": 0.392,
    "route_clearance_m": 0.409,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     12.5392,
-     -0.6461
+     12.374,
+     -0.9364
+    ],
+    [
+     11.375,
+     -0.925
     ],
     [
      11.225,
@@ -826,52 +779,92 @@
      -2.525
     ],
     [
-     9.775,
-     -2.775
+     9.725,
+     -2.825
     ],
     [
      6.825,
      -4.275
     ],
     [
-     3.5544,
-     -4.6321
+     1.8653,
+     -4.7695
     ]
    ],
    "start_xy": [
-    12.5392,
-    -0.6461
+    12.374,
+    -0.9364
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 9.829,
-   "tortuosity": 1.042,
+   "straight_line_m": 11.186,
+   "tortuosity": 1.051,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 13.717,
+   "astar_length_m": 10.245,
    "goal_xy": [
-    7.5786,
-    4.5474
+    2.3337,
+    -2.2611
    ],
-   "id": 8,
-   "required_speed_mps": 0.457,
-   "route_clearance_m": 0.403,
+   "id": 7,
+   "required_speed_mps": 0.342,
+   "route_clearance_m": 0.406,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     2.3514,
+     12.5342,
+     -2.7236
+    ],
+    [
+     9.525,
+     -2.875
+    ],
+    [
+     6.875,
+     -2.425
+    ],
+    [
+     2.3337,
+     -2.2611
+    ]
+   ],
+   "start_xy": [
+    12.5342,
+    -2.7236
+   ],
+   "straight_line_blocked": true,
+   "straight_line_m": 10.211,
+   "tortuosity": 1.003,
+   "zones": [
+    "all",
+    "all"
+   ]
+  },
+  {
+   "astar_length_m": 13.755,
+   "goal_xy": [
+    10.1786,
+    4.5474
+   ],
+   "id": 8,
+   "required_speed_mps": 0.458,
+   "route_clearance_m": 0.402,
+   "route_disc_radius_m": 0.4,
+   "route_waypoints": [
+    [
+     2.2514,
      -5.3227
     ],
     [
-     2.375,
-     -2.975
+     2.725,
+     -2.675
     ],
     [
-     3.075,
-     -2.275
+     2.925,
+     -2.425
     ],
     [
      4.525,
@@ -882,97 +875,53 @@
      -0.775
     ],
     [
-     7.275,
-     -0.575
-    ],
-    [
-     8.425,
-     2.525
-    ],
-    [
-     8.425,
-     3.675
-    ],
-    [
-     8.375,
-     3.775
-    ],
-    [
-     7.5786,
+     10.1786,
      4.5474
     ]
    ],
    "start_xy": [
-    2.3514,
+    2.2514,
     -5.3227
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 11.169,
-   "tortuosity": 1.228,
+   "straight_line_m": 12.659,
+   "tortuosity": 1.087,
    "zones": [
     "all",
     "all"
    ]
   },
   {
-   "astar_length_m": 12.109,
+   "astar_length_m": 11.215,
    "goal_xy": [
-    14.8581,
-    -2.4564
+    15.0316,
+    4.2522
    ],
    "id": 9,
-   "required_speed_mps": 0.404,
-   "route_clearance_m": 0.406,
+   "required_speed_mps": 0.374,
+   "route_clearance_m": 0.58,
    "route_disc_radius_m": 0.4,
    "route_waypoints": [
     [
-     6.4562,
-     4.3799
+     4.0443,
+     4.8379
     ],
     [
-     8.175,
-     3.975
+     14.425,
+     4.825
     ],
     [
-     10.075,
-     2.075
-    ],
-    [
-     10.075,
-     1.375
-    ],
-    [
-     10.125,
-     1.275
-    ],
-    [
-     12.625,
-     -1.225
-    ],
-    [
-     12.625,
-     -2.175
-    ],
-    [
-     12.825,
-     -2.425
-    ],
-    [
-     14.825,
-     -2.475
-    ],
-    [
-     14.8581,
-     -2.4564
+     15.0316,
+     4.2522
     ]
    ],
    "start_xy": [
-    6.4562,
-    4.3799
+    4.0443,
+    4.8379
    ],
    "straight_line_blocked": true,
-   "straight_line_m": 10.832,
-   "tortuosity": 1.118,
+   "straight_line_m": 11.003,
+   "tortuosity": 1.019,
    "zones": [
     "all",
     "all"
@@ -1021,7 +970,7 @@
  },
  "schema": "dns-bench-world-v3.1",
  "seed": 1,
- "sha256": "914f765ccd7337df65812c6b3b892b8847f517d0163de433cde8437608a2ccc9",
+ "sha256": "8159fb146cbb6a04e024393d1bf039d0f83200b360abb94f714279e8247896dd",
  "spec_version": "3.1",
  "start_xy": [
   6.35,

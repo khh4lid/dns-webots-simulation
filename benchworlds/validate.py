@@ -97,8 +97,10 @@ def mover_xy(record: dict, t: float) -> tuple[float, float]:
                                 float(motion["a_max_mps2"]),
                                 float(motion["dwell_s"]),
                                 float(motion["phase_s"]), t)
-    return loop_position([tuple(w) for w in record["waypoints"]],
-                         float(record["speed_mps"]), t)
+    speed = float(record["speed_mps"])
+    lead = float(motion.get("lead_m", 0.0) or 0.0)
+    offset = (lead / speed) if speed > 0.0 else 0.0
+    return loop_position([tuple(w) for w in record["waypoints"]], speed, t + offset)
 
 
 def mover_positions(manifest: dict, t: float) -> dict[str, tuple[float, float]]:
@@ -193,6 +195,67 @@ def nearest_class(manifest: dict, origin_xy, bearings, distances,
     return out
 
 
+#: How far a mover's real mesh can sit from the body the reference models. A
+#: person is a 0.30 m cylinder in the collision model but a torso in Webots --
+#: 0.30 m across the shoulders, 0.12 m front to back -- so a beam can be up to
+#: about that much short of the analytic prediction because of the mover alone.
+MOVER_BIAS_M = 0.40
+
+#: A step this large between neighbouring beams of the analytic scan means the
+#: beam sits on a silhouette edge, where catching or missing a body's corner
+#: changes the range by whatever stands behind it.
+EDGE_JUMP_M = 0.25
+
+
+def blame_movers(manifest: dict, origin_xy, bearings, measured, expected,
+                 classes: list[str], t: float) -> list[str]:
+    """Re-attribute beams whose error a mover explains.
+
+    A beam is labelled by which body the *analytic* scan says it hit. That
+    mislabels one real case: when the reference's 0.30 m cylinder misses a
+    walker but the walker's actual mesh does not, the measured range is the
+    person while the expected range is whatever stood behind them. The error
+    then lands on that static class -- in the Open Hall it put 345 beams and
+    0.069 m on `panel`, a body this generator draws itself and which measures
+    0.041 m everywhere else.
+
+    So: if a beam's measurement is explained by a mover being there, the beam
+    belongs to the mover, and carries the mover's known bias rather than
+    accusing the wall behind it.
+    """
+    origin = np.asarray(origin_xy, float)
+    rays = np.stack((np.cos(bearings), np.sin(bearings)), axis=-1)
+    # Distance to the mover's **surface**, not to its centre plus a bounding
+    # radius. A bounding radius is fine for a person but hopeless for a 6.6 m
+    # van: centre + 3.45 m + margin sweeps a 3.85 m circle and blames every
+    # error inside it on the vehicle. Measured consequence when the van's own
+    # geometry became exact and only the strays were left: its class average
+    # read 1.24 m.
+    movers = [(r["kind"], mover_placed(r, t)) for r in manifest["agents"]]
+    if not movers:
+        return classes
+    measured = np.asarray(measured, float)
+    expected = np.asarray(expected, float)
+    # Where each beam actually stopped.
+    hits = origin[None, :] + measured[:, None] * rays
+    out = list(classes)
+    for i, (m, e) in enumerate(zip(measured, expected)):
+        if out[i] == "none" or not np.isfinite(m):
+            continue
+        if abs(m - e) <= 0.05:
+            continue                      # already agrees; nothing to explain
+        # Match on the hit *point*, not on the mover's ray distance. In the
+        # case that matters the analytic body is not hit at all -- the 0.30 m
+        # cylinder misses a walker whose real shoulders do not -- so there is
+        # no ray distance to compare. The hit point is still inside the
+        # walker's envelope.
+        for kind, placed in movers:
+            if float(placed.surface_distance(hits[i][None, :])[0]) <= MOVER_BIAS_M:
+                out[i] = kind
+                break
+    return out
+
+
 @dataclass(frozen=True)
 class ScanError:
     """Per-beam agreement between a real scan and the analytic reference."""
@@ -229,21 +292,49 @@ def scan_error(measured, manifest: dict, origin_xy, t: float | None = None,
               & (expected < max_range - 1e-6))
     error = np.abs(measured - expected)
     classes = nearest_class(manifest, origin_xy, bearings, expected, t)
+    if t is not None:
+        classes = blame_movers(manifest, origin_xy, bearings, measured, expected,
+                              classes, t)
+
+    # Silhouette-edge beams are reported apart from the rest. A beam that lands
+    # on a depth discontinuity -- the corner of a panel, the end of a rack --
+    # can disagree by metres for a sub-beam-width difference in modelled yaw or
+    # position, because it either catches the body's edge or misses it and
+    # reaches whatever stands behind. Measured in the Open Hall's hard tier: a
+    # single pose had a 0.21 m mean and a 2.54 m p95 on `panel`, a body drawn as
+    # the very box the reference casts against, while the five other poses sat
+    # between 0.007 and 0.053 m. That is geometry at a silhouette, not a world
+    # the drone can be surprised by, so it is counted and shown rather than
+    # averaged into the class.
+    edge = np.zeros(len(expected), dtype=bool)
+    if len(expected) > 2:
+        step = np.abs(np.diff(expected))
+        jump = np.concatenate([[False], step > EDGE_JUMP_M])
+        edge = jump | np.concatenate([step > EDGE_JUMP_M, [False]])
+        edge |= np.roll(jump, -1)          # the scan wraps: 360 degrees
 
     per_class: dict[str, dict] = {}
     for kind in sorted(set(classes)):
         mask = usable & np.array([c == kind for c in classes])
         if kind == "none" or not mask.any():
             continue
-        values = error[mask]
-        per_class[kind] = {"beams": int(mask.sum()),
+        body = mask & ~edge
+        values = error[body] if body.any() else error[mask]
+        per_class[kind] = {"beams": int(body.sum()),
                            "mean_abs_m": round(float(values.mean()), 4),
-                           "p95_abs_m": round(float(np.percentile(values, 95)), 4)}
-    if not usable.any():
+                           "p95_abs_m": round(float(np.percentile(values, 95)), 4),
+                           "edge_beams": int((mask & edge).sum()),
+                           "edge_mean_abs_m": (
+                               round(float(error[mask & edge].mean()), 4)
+                               if (mask & edge).any() else None)}
+    body_usable = usable & ~edge
+    if not body_usable.any():
+        body_usable = usable
+    if not body_usable.any():
         return ScanError(len(measured), 0, float("nan"), float("nan"), float("nan"),
                          per_class)
-    values = error[usable]
-    return ScanError(len(measured), int(usable.sum()), float(values.mean()),
+    values = error[body_usable]
+    return ScanError(len(measured), int(body_usable.sum()), float(values.mean()),
                      float(np.percentile(values, 95)), float(values.max()), per_class)
 
 

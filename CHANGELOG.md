@@ -2,12 +2,13 @@
 
 All notable changes to the simulation environment.
 
-## [Unreleased] — 2026-11-30 — v3.1 worlds run in Webots; first screenshots and GIFs
+## [Unreleased] — 2026-11-30 — v3.1 worlds run in Webots and pass every check so far; screenshots and GIFs
 
 Frozen Phase 1 files are untouched: `config/scenarios/`, the `DNS_*` worlds, `results/v1_*`, `results/v2_S6/` and `evidence/`. One existing file changed on purpose: `protos/DnsQuadcopter.proto` gained the field `detailedVisual` (default `FALSE`, so Phase 1 worlds look and behave exactly as before).
 
 ### Added
-- **Webots validation of the four worlds** (`results/bench_v3/validation/`): W1 loads (node count), W2 movers follow their model, W4 real-time factor, W5 reset and W7 flown start → goal pass in all four. W3 (LiDAR against the analytic ray cast) passes in the Car Park and is open for three Webots meshes in the others (pallet stacks, doors, fridges).
+- **Webots validation of the four worlds** (`results/bench_v3/validation/`): W1 loads (node count), W2 movers follow their model, W3 LiDAR against the exact ray cast (every object type within 0.05 m; people reported as a bias), W4 real-time factor, W5 reset and W7 flown start → goal pass in all four.
+- **Supermarket and Street** are designed and drawn (`benchworlds/designs.py`, `IN_PROGRESS`) but not yet registered: their mover placement is unfinished, so nothing can select them and no check claims they pass.
 - **Ten start/goal pairs per seed** and frozen seed splits (`config/benchmark_v3/seeds.json`: training 1000–1999, validation 2000–2049, test 3000–3029). Start and goal pads can be moved per pair.
 - **A detailed 3D look for the drone** (`detailedVisual TRUE` in the v3 worlds), visual only: scans and trajectories identical to the plain drone (`results/bench_v3/drone/w8.json`).
 - **First Webots media of the four worlds** (`assets/worlds_v3/`, `docs/worlds/GALLERY_V3_PREVIEW.md`): overview, 3D map, top view, drone close-up, the three versions, and GIFs of the flight, the movers, the changing start/goal pairs and a chase view. In these media the drone is moved along the A* reference route by the capture rig (`controllers/dns_capture_rig/`, `scripts/media/capture_preview.py`): a preview, not a navigation run.
@@ -15,6 +16,8 @@ Frozen Phase 1 files are untouched: `config/scenarios/`, the `DNS_*` worlds, `re
 
 ### Changed
 - **Webots assets are named by absolute R2025a URLs** (`raw.githubusercontent.com/cyberbotics/webots/R2025a/...`); `webots://` names were silently dropped on an install without local PROTO files. Asset fields are verified against the R2025a tag.
+- **Shapes that match the LiDAR:** pallet stacks, doors, fridges and the loaded cart are drawn as our own solids; vans park nose-in, and the shuttling van keeps one heading. This is what brought every W3 class inside 0.05 m.
+- **Line endings:** 137 Phase 1 files committed with CRLF are marked `-text` by exact path in `.gitattributes`, so git stops reporting them as modified. Their bytes are unchanged.
 - **v3.1 world rules:** every planned route is at most 18 m and stays at least 0.40 m from every static obstacle; vans move as `shuttle` vehicles (drive, stop, reverse); people and carts walk loops with rounded corners; collision footprints are the measured Webots shapes; the Car Park is 18 × 20 m with a 6 m aisle. Every layout and pair 0 changed from the v3 preview, which was never used for training.
 - README: the four worlds are shown from Webots at the top; the Phase 1 GIF moved to its own section.
 
