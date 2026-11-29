@@ -299,6 +299,29 @@ def _():
     assert kept.returncode == 1, f"s001 or seeds.json is ignored: {kept.stdout}"
 
 
+@test("v3 worlds ask for the detailed drone; Phase 1 worlds never mention it")
+def _():
+    # Breaks: the promise that the drone's new look is opt-in. The field's
+    # default is FALSE so every frozen Phase 1 world keeps the visual it was
+    # measured with; only the v3 worlds turn it on (D-13).
+    assert "detailedVisual" in assets.LOCAL_PROTOS["DnsQuadcopter"].fields
+    for key, world in WORLDS.items():
+        for tier in TIERS:
+            text = wbt_path(world, tier).read_text(encoding="utf8")
+            assert "detailedVisual TRUE" in text, (key, tier)
+    frozen = sorted((PROJECT_ROOT / "worlds").glob("DNS_*.wbt"))
+    frozen += [PROJECT_ROOT / "worlds" / "dns_arena.wbt"]
+    for path in frozen:
+        if path.is_file():
+            assert "detailedVisual" not in path.read_text(encoding="utf8"), path.name
+    # The generator can still write the plain drone, which is what W8 compares.
+    plain = wbt.world_text(WORLDS["t"], "static",
+                           json.loads(manifest_path(WORLDS["t"], "static")
+                                      .read_text(encoding="utf8")),
+                           detailed_visual=False)
+    assert "detailedVisual FALSE" in plain
+
+
 @test("band rule thresholds agree with the v2 scenario and the airframe")
 def _():
     # Breaks: v3 worlds that the v2 validator would call unfair, or decor that

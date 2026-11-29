@@ -908,17 +908,19 @@ def manifest(world: World, tier: str, facts: dict,
 
 def write(world: World, tier: str, facts: dict | None = None,
           world_dir: Path = WORLD_DIR, manifest_dir: Path = MANIFEST_DIR,
-          url_form: str = DEFAULT_URL_FORM) -> tuple[Path, Path]:
+          url_form: str = DEFAULT_URL_FORM, detailed_visual: bool = True,
+          stem_suffix: str = "") -> tuple[Path, Path]:
     facts = facts or audit(world)
     if facts["problems"]:
         raise ValueError(f"{stem(world, tier)}: " + "; ".join(facts["problems"]))
     m = manifest(world, tier, facts, url_form)
     world_dir.mkdir(parents=True, exist_ok=True)
     manifest_dir.mkdir(parents=True, exist_ok=True)
-    wpath = world_dir / f"{stem(world, tier)}.wbt"
-    mpath = manifest_dir / f"{stem(world, tier)}.json"
+    wpath = world_dir / f"{stem(world, tier)}{stem_suffix}.wbt"
+    mpath = manifest_dir / f"{stem(world, tier)}{stem_suffix}.json"
     mpath.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n", encoding="utf8")
-    wpath.write_text(wbt.world_text(world, tier, m, url_form), encoding="utf8", newline="\n")
+    wpath.write_text(wbt.world_text(world, tier, m, url_form, detailed_visual),
+                     encoding="utf8", newline="\n")
     return wpath, mpath
 
 
