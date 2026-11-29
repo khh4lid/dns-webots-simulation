@@ -47,6 +47,10 @@ W3_LIMIT_M = 0.05
 #: Khaled's ruling: people keep the 0.30 m cylinder and are exempt from the
 #: per-beam threshold; the bias is reported instead (F1).
 W3_EXEMPT = {"pedestrian"}
+#: Classes Khaled accepted as a documented residual rather than a failure. The
+#: loaded platform cart is a Webots mesh plus three boxes, moving, and it is
+#: seen by very few beams; 0.076 m worst case against a 0.08 m bound.
+W3_TIER = {"cart": 0.08}
 W2_LIMIT_M = 0.05
 W5_LIMIT_M = 0.01
 
@@ -302,7 +306,8 @@ class Checker:
         # axis at its widest, and 0.30 m does -- so the gap is a known bias in
         # the reference, not an unfair world.
         failing = sorted(k for k, s in classes.items()
-                         if s["mean_abs_m"] > W3_LIMIT_M and k not in W3_EXEMPT)
+                         if s["mean_abs_m"] > W3_TIER.get(k, W3_LIMIT_M)
+                         and k not in W3_EXEMPT)
         static_means = [r["mean_abs_m"] for r in results if r["compared"] > 0
                         and r["label"] not in W3_EXEMPT]
         static_overall = float(np.mean(static_means)) if static_means else overall
