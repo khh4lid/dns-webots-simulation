@@ -41,15 +41,15 @@ DOCUMENTED_M = 0.08
 ORIGIN = {
     "wall": "box we draw", "rack": "box we draw", "pillar": "box we draw",
     "panel": "box we draw", "shelf": "box we draw", "floor": "box we draw",
-    "door": "Webots Door mesh (leaf plus frame)",
-    "furniture": "Webots mesh (Fridge) or box we draw",
-    "storage": "Webots mesh (pallet/box/barrel stacks)",
+    "door": "box we draw (leaf flush in frame, flat pull plate)",
+    "furniture": "box we draw (fridge and cabinets)",
+    "storage": "box we draw (pallet slabs) plus Webots carton and barrel meshes",
     "vehicle": "Webots MercedesBenzSprinterSimple mesh, parked",
     "van": "the same Sprinter mesh, moving (scene director)",
     "bus": "box we draw, moving (scene director)",
     "cage": "box we draw, moving (roll cage)",
     "scooter": "box we draw, moving (scooter and rider)",
-    "cart": "Webots PlatformCart mesh plus load, moving",
+    "cart": "box we draw, moving (deck, flush load, wheels below the band)",
     "pedestrian": "Webots Pedestrian mesh (a human, not a cylinder)",
 }
 
@@ -107,17 +107,20 @@ def main(argv=None) -> int:
         origin = ORIGIN.get(kind, "unknown")
         lines.append(f"| `{kind}` | {row['mean']:.4f} | {row['worst']:.4f} | "
                      f"{row['beams']} | {verdict} | {origin} |")
+        # The verdict can contain a comma ("exempt, bias reported"), so quote it.
         csv.append(f"{kind},{row['mean']:.4f},{row['worst']:.4f},{row['beams']},"
-                   f"{verdict.strip('*')},\"{origin}\"")
+                   f"\"{verdict.strip('*')}\",\"{origin}\"")
 
     failing = [k for k in order if rows[k]["mean"] > DOCUMENTED_M and k not in EXEMPT]
     lines += ["", "## What this says", ""]
     if failing:
-        lines.append("Every class over the limit is a Webots **mesh** PROTO; every class "
-                     "under it is a box this generator draws itself. The reference "
-                     "ray-caster models each body as the box or cylinder the manifest "
-                     "records, so a mesh whose cross-section at 1.14 m is not that box "
-                     "cannot agree with it.")
+        lines.append("The reference ray-caster models each body as the box or cylinder "
+                     "its manifest records, so a Webots mesh whose cross-section at "
+                     "1.14 m is not that box cannot agree with it. That is why the "
+                     "bodies which kept failing are now drawn by this generator "
+                     "instead: pallet stacks, closed doors, fridges and the loaded "
+                     "cart. What remains on a mesh either agrees already (the parked "
+                     "Sprinter, cartons, barrels) or is reported as a bias (people).")
         lines.append("")
         lines.append(f"Over the limit: {', '.join('`' + k + '`' for k in failing)}.")
     else:

@@ -303,9 +303,19 @@ class Ctx:
     agents: list = field(default_factory=list)
     times: np.ndarray = field(default_factory=check_times)
     tracks: dict = field(default_factory=dict)
+    #: The AgentSpec being seated, so a behaviour can read fields the
+    #: three-argument signature does not carry (a group walker needs its id).
+    spec: object = None
 
-    def accept(self, agent: Agent) -> bool:
-        """Every rule an agent must meet; on success it joins the world."""
+    def would_accept(self, agent: Agent) -> bool:
+        """Every rule an agent must meet, **without** letting it join.
+
+        A coupled mover is deterministic given its prerequisite -- a cage
+        copies its pusher's loop, a group member offsets its leader's -- so
+        retrying the dependent on its own can never change the outcome. The
+        prerequisite therefore checks its dependent here before committing,
+        and rolls itself back with ``drop`` if the dependent will not fit.
+        """
         loop = agent.waypoints + [agent.waypoints[0]]
         # Minimum leg. It used to be 0.3 m, which silently rejected every
         # rounded path: D-17 samples arcs every 0.25 m, so a rounded corner
@@ -336,9 +346,21 @@ class Ctx:
             if agent_gap_series(agent, track, other, self.tracks[other.id]).min() \
                     < AGENT_AGENT_GAP_M:
                 return False
-        self.agents.append(agent)
-        self.tracks[agent.id] = track
         return True
+
+    def accept(self, agent: Agent) -> bool:
+        """Check ``agent`` and, if it passes, let it join the world."""
+        if not self.would_accept(agent):
+            return False
+        self.agents.append(agent)
+        self.tracks[agent.id] = positions(agent, self.times)
+        return True
+
+    def drop(self, agent: Agent) -> None:
+        """Undo an ``accept``, for when a mover's dependent will not fit."""
+        if agent in self.agents:
+            self.agents.remove(agent)
+        self.tracks.pop(agent.id, None)
 
 
 def pedestrian(ctx: Ctx, aid: str, behaviour: str, waypoints, speed) -> Agent:
@@ -463,7 +485,7 @@ def b_wandering(ctx, aid, speed):
         if loop is None or len(loop) < 3:
             continue
         perimeter = sum(math.dist(a, b) for a, b in zip(loop, loop[1:] + loop[:1]))
-        if not 6.0 <= perimeter <= 30.0:
+        if not 6.0 <= perimeter <= 45.0:
             continue
         shift = int(rng.integers(len(loop)))
         agent = pedestrian(ctx, aid, "wandering", loop[shift:] + loop[:shift], speed)
@@ -530,6 +552,15 @@ def b_overtaking(ctx, aid, speed):
     rel = ctx.walk.cells[idx] - ctx.start
     dist = np.linalg.norm(rel, axis=1)
     behind = (rel @ d < -0.4) & (dist >= 1.4) & (dist <= 4.5)
+    if ctx.design.placement == "ordered":
+        # Offset to one side of the drone's first leg. The walker's whole point
+        # is to come from behind and cut in ahead, so its path runs along the
+        # start, and in an open plaza A* takes it straight over the start --
+        # where the 0.68 m mover keep-out rejects it every time. In the four
+        # cluttered worlds the route has to detour and happens to clear it.
+        # Starting beside the line is also how a person actually overtakes.
+        side = np.array([-d[1], d[0]])
+        behind &= np.abs(rel @ side) >= 0.9
     pool = idx[behind]
     if pool.size == 0:
         return None
@@ -629,29 +660,98 @@ def b_group(ctx, aid, speed):
     the envelopes never touch. Offsetting a shared path is what keeps them in
     step: two independent loops at the same speed would drift apart.
     """
-    siblings = [a for a in ctx.agents if a.behaviour == "group"]
+    gid = getattr(ctx.spec, "group", None) or "a"
+    siblings = [a for a in ctx.agents
+                if a.behaviour == "group" and a.look.get("group") == gid]
     if siblings:
+        # Follow this group's own leader, offset sideways 0.7 m per rank, so
+        # the envelopes never touch and the members stay in step. Matching on
+        # the group id is what makes two groups of two instead of one of three
+        # and a straggler.
         leader = siblings[0]
         rank = len(siblings)
         if rank <= 2:                       # groups of at most three
-            offset = 0.7 * rank
-            shifted = offset_loop(leader.waypoints, offset)
+            shifted = offset_loop(leader.waypoints, 0.7 * rank)
             if shifted is not None:
                 agent = pedestrian(ctx, aid, "group", shifted, leader.speed)
+                agent.look["group"] = gid
                 if ctx.accept(agent):
                     return agent
-    agent = b_wandering(ctx, aid, speed) or b_sweep(ctx, aid, speed)
-    if agent is not None:
-        agent.behaviour = "group"
-        agent.waypoints = model_round(
-            agent.waypoints, LOOP_CORNER_M, ctx.walk, PEDESTRIAN_RADIUS_M + 0.06)
-    return agent
+        return None
+    # This walker is the group's leader: route a circuit with room beside it.
+    rng = ctx.rng
+    for _ in range(40):
+        points = local_circuit_points(ctx, rng, GROUP_ROUTE_M, span=5.5)
+        if points is None:
+            continue
+        loop = routed_loop(ctx, points, GROUP_ROUTE_M)
+        if loop is None or len(loop) < 3:
+            continue
+        loop = model_round(loop, LOOP_CORNER_M, ctx.walk, GROUP_ROUTE_M - 0.1)
+        if len(loop) < 3:
+            continue
+        shift = int(rng.integers(len(loop)))
+        agent = pedestrian(ctx, aid, "group", loop[shift:] + loop[:shift], speed)
+        agent.look["group"] = gid
+        if not ctx.accept(agent):
+            continue
+        # Keep it only if a companion 0.7 m to the side also fits.
+        companion = offset_loop(agent.waypoints, 0.7)
+        if companion is not None:
+            trial = pedestrian(ctx, f"{aid}_mate", "group", companion, agent.speed)
+            if ctx.would_accept(trial):
+                return agent
+        ctx.drop(agent)
+    return None
 
 
 #: The cage is 0.72 x 0.82 m, so its half-diagonal is 0.55 m. Its pusher's loop
 #: has to be routed for that, not for a 0.30 m walker, or the cage cannot follow
 #: where the person can go.
-CAGE_ROUTE_M = 0.60
+CAGE_ROUTE_M = 0.70
+#: A supermarket roll cage, and how far ahead of its pusher it runs (F5).
+CAGE_FOOTPRINT = (0.72, 0.82)
+CAGE_LEAD_M = 0.8
+#: Corner radius for a cage-and-pusher loop; see the note in b_staff_with_cage.
+CAGE_CORNER_M = 1.0
+#: A group walks two or three abreast at 0.7 m spacing, so a leader's loop
+#: needs room for the offset copies beside it. Demanding that of the leader,
+#: rather than hoping the follower fits, is what gives Street two groups of two.
+GROUP_ROUTE_M = 1.10
+
+
+def local_circuit_points(ctx, rng, need: float, span: float, tries: int = 40):
+    """Three free points close together, away from the start and the goal.
+
+    A circuit through three points drawn from the whole arena spans it, and a
+    mover's loop has to stay 0.68 m from every start and 0.38 m from every
+    goal for the whole 40 s window. Measured in the Supermarket: 108 of 118
+    hall-spanning circuits were rejected on exactly that. Keeping the points
+    inside ``span`` of each other, and away from pair 0, makes the loop local
+    -- which is also what staff and shoppers really do: they work a zone.
+    """
+    for _ in range(tries):
+        anchor = ctx.walk.sample_free(rng, need)
+        if anchor is None:
+            return None
+        anchor = np.asarray(anchor, float)
+        if (math.dist(anchor, ctx.start) < 2.0
+                or math.dist(anchor, ctx.goal) < 1.6):
+            continue
+        points = []
+        for _ in range(14):
+            q = anchor + rng.uniform(-span, span, 2)
+            if not ctx.design.inside(q, need + 0.2):
+                continue
+            if float(ctx.walk.clearance(q)[0]) < need:
+                continue
+            if math.dist(q, ctx.start) < 1.4 or math.dist(q, ctx.goal) < 1.2:
+                continue
+            if all(math.dist(q, p) >= 2.2 for p in points):
+                points.append(tuple(map(float, q)))
+            if len(points) == 3:
+                return points
+    return None
 
 
 def b_staff_with_cage(ctx, aid, speed):
@@ -661,30 +761,50 @@ def b_staff_with_cage(ctx, aid, speed):
     A loop that only a person fits through would put the cage through a shelf.
     """
     rng = ctx.rng
-    for _ in range(150):
-        points = []
-        for _ in range(3):
-            q = ctx.walk.sample_free(rng, CAGE_ROUTE_M)
-            if q is not None:
-                points.append(tuple(map(float, q)))
-        if len(points) < 3:
-            continue
-        if min(math.dist(a, b) for i, a in enumerate(points)
-               for b in points[i + 1:]) < 2.5:
-            continue
+    # Prefer a circuit the world itself names -- in a supermarket, a rectangle
+    # around one gondola run. Falling back to sampled points keeps the
+    # behaviour usable in a world that names none.
+    candidates = list(ctx.design.cage_loops(rng, ctx.space.colliders,
+                                            CAGE_ROUTE_M + 0.1))
+    for attempt in range(40):
+        if candidates and attempt < 2 * len(candidates):
+            points = candidates[attempt % len(candidates)]
+            if any(ctx.walk.clearance(q)[0] < CAGE_ROUTE_M for q in points):
+                continue
+        else:
+            points = local_circuit_points(ctx, rng, CAGE_ROUTE_M, span=4.5)
+            if points is None:
+                continue
         loop = routed_loop(ctx, points, CAGE_ROUTE_M)
         if loop is None or len(loop) < 3:
             continue
-        loop = model_round(loop, LOOP_CORNER_M, ctx.walk, CAGE_ROUTE_M - 0.06)
+        # Wider corners than a free walker uses. The cage leads by 0.8 m of
+        # arc, and on a 0.5 m-radius corner the straight-line distance over
+        # 0.8 m of arc is only 2*0.5*sin(0.8) = 0.717 m -- so the cage closed to
+        # 0.007 m of its pusher and failed the 0.05 m separation rule every
+        # time. At 1.0 m the chord is 0.779 m and the gap is 0.069 m. A person
+        # pushing a loaded cage does take corners wide.
+        loop = model_round(loop, CAGE_CORNER_M, ctx.walk, CAGE_ROUTE_M - 0.06)
         perimeter = sum(math.dist(a, b) for a, b in zip(loop, loop[1:] + loop[:1]))
-        if not 8.0 <= perimeter <= 60.0:
+        if not 6.0 <= perimeter <= 30.0:
             continue
         shift = int(rng.integers(len(loop)))
         agent = pedestrian(ctx, aid, "staff_with_cage",
                            loop[shift:] + loop[:shift], speed)
-        if ctx.accept(agent):
+        if not ctx.accept(agent):
+            continue
+        # Keep this loop only if the cage that follows it also fits.
+        if ctx.would_accept(trial_cage(agent)):
             return agent
+        ctx.drop(agent)
     return None
+
+
+def trial_cage(pusher: Agent, aid: str = "cage_trial") -> Agent:
+    """The cage a pusher would carry, so the pusher can check it in advance."""
+    return Agent(aid, "cage", "staff_with_cage", list(pusher.waypoints),
+                 pusher.speed, shape="box", size_xy=CAGE_FOOTPRINT,
+                 yaw=0.0, top=1.7, lead=CAGE_LEAD_M, look={"pusher": pusher.id})
 
 
 def b_cage(ctx, aid, speed):
@@ -701,9 +821,9 @@ def b_cage(ctx, aid, speed):
         return None
     pusher = pushers[-1]
     agent = Agent(aid, "cage", "staff_with_cage", list(pusher.waypoints),
-                  pusher.speed, shape="box", size_xy=(0.72, 0.82),
+                  pusher.speed, shape="box", size_xy=CAGE_FOOTPRINT,
                   yaw=0.0, top=float(ctx.rng.uniform(1.6, 1.8)),
-                  lead=0.8, look={"pusher": pusher.id})
+                  lead=CAGE_LEAD_M, look={"pusher": pusher.id})
     if ctx.accept(agent):
         return agent
     return None
@@ -721,6 +841,15 @@ def b_scooter(ctx, aid, speed):
             if ctx.design.inside(q, 1.2) and ctx.walk.clearance(q)[0] >= need:
                 points.append(tuple(map(float, q)))
         if len(points) < 3:
+            continue
+        # Reject on the straight-line circuit before paying for A*. Routing
+        # four points costs four A* runs, and the profile had b_scooter
+        # spending 4.9 s of the 7.0 s in place_agents on loops it then threw
+        # away for being the wrong length. A routed loop is never shorter than
+        # the straight one, so this cannot discard a candidate that would pass.
+        straight = sum(math.dist(a, b)
+                       for a, b in zip(points, points[1:] + points[:1]))
+        if not 8.0 <= straight <= 60.0:
             continue
         loop = routed_loop(ctx, points)
         if loop is None or len(loop) < 3:
@@ -760,6 +889,65 @@ def offset_loop(waypoints, offset: float):
     return out
 
 
+#: Seating order for the ``ordered`` strategy, most constrained first. A body
+#: that has almost no freedom has to choose before the ones that can fit
+#: anywhere, or it finds the room already taken:
+#:
+#:   0  vehicles        a 9.7 m bus needs a whole lane
+#:   1  staff_with_cage its loop must be wide enough for the cage that follows
+#:   2  cage            copies that loop, so the pusher must exist first
+#:   3  scooter         a long rounded loop with 1.5 m corners
+#:   4  overtaking      needs free floor *behind* the drone's start
+#:   5  groups          need room for two or three abreast
+#:   6  free walkers    fit in whatever is left
+_SEAT_ORDER = {"road_vehicle": 0, "lane": 0, "staff_with_cage": 1, "cage": 2,
+               "scooter": 3, "overtaking": 4, "group": 5}
+#: Fresh-sample retries per mover before the layout is abandoned. Each
+#: behaviour already samples internally; this restarts it with new draws, which
+#: is what rescues a mover that was simply unlucky.
+SEAT_RETRIES = 20
+
+
+def _place_ordered(ctx: Ctx, specs, ids) -> list[Agent] | None:
+    """Seat movers most-constrained-first, retrying each before giving up.
+
+    Only the worlds that declare ``placement = "ordered"`` use this. The four
+    benchmark worlds keep the original single-pass order so their generated
+    files stay byte-identical, which ``tests/test_benchworlds.py`` checks.
+
+    The returned list is in **spec** order, not seating order, so the
+    ``dynamic`` tier stays a prefix of ``hard`` and dropping the extras can
+    never break what remains.
+    """
+    order = sorted(range(len(specs)),
+                   key=lambda i: (_SEAT_ORDER.get(specs[i].behaviour, 6), i))
+    placed: dict[int, Agent] = {}
+    for i in order:
+        spec = specs[i]
+        key = "overtaking" if spec.behaviour == "overtaking" else spec.kind
+        agent = None
+        for _ in range(SEAT_RETRIES):
+            speed = float(ctx.rng.uniform(*SPEEDS[key]))
+            ctx.spec = spec
+            if spec.behaviour in ("lane", "road_vehicle"):
+                agent = b_lane(ctx, ids[i], speed, spec.kind)
+            else:
+                agent = BEHAVIOURS[spec.behaviour](ctx, ids[i], speed)
+            if agent is not None:
+                break
+        if agent is None:
+            return None
+        placed[i] = agent
+    return [placed[i] for i in range(len(specs))]
+
+
+BEHAVIOURS = {"crossing": b_crossing, "emerging": b_emerging,
+              "wandering": b_wandering, "sweep": b_sweep, "visiting": b_visiting,
+              "overtaking": b_overtaking, "shopper": b_shopper,
+              "street_walker": b_street_walker, "group": b_group,
+              "staff_with_cage": b_staff_with_cage, "cage": b_cage,
+              "scooter": b_scooter}
+
 SPEEDS = {"pedestrian": (0.5, 1.5),       # the benchmark's sampled range (p. 8)
           "overtaking": (1.3, 1.8),       # faster than the drone's 1.2 m/s per axis
           "cart": (0.5, 1.0), "van": (0.8, 1.4),
@@ -792,15 +980,13 @@ def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
     #   1 scooters      a long rounded loop needs room before people fill it
     #   2 people        drawn around whatever is already there
     #   3 cages         copy a pusher's loop, so the pusher must exist first
+    if ctx.design.placement == "ordered":
+        return _place_ordered(ctx, specs, ids)
+
     rank = {"van": 0, "bus": 0, "cart": 0, "scooter": 1, "pedestrian": 2, "cage": 3}
     order = sorted(range(len(specs)), key=lambda i: (rank[specs[i].kind], i))
 
-    behaviours = {"crossing": b_crossing, "emerging": b_emerging,
-                  "wandering": b_wandering, "sweep": b_sweep, "visiting": b_visiting,
-                  "overtaking": b_overtaking, "shopper": b_shopper,
-                  "street_walker": b_street_walker, "group": b_group,
-                  "staff_with_cage": b_staff_with_cage, "cage": b_cage,
-                  "scooter": b_scooter}
+    behaviours = BEHAVIOURS
     placed: dict[int, Agent] = {}
     for i in order:
         spec = specs[i]
