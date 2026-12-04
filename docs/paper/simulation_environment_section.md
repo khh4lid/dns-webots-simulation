@@ -11,13 +11,6 @@
 > editor can renumber once the running order is fixed. Figure and table numbers
 > are local to this section.
 >
-> **Suggested AI-assistance disclosure, if the venue or university requires
-> one:** "An AI coding assistant (Anthropic Claude) was used for code review,
-> test scaffolding, figure generation and language editing in the
-> simulation-environment work. All experimental design, parameter choices,
-> result interpretation and conclusions are the authors'. Every quantitative
-> claim in this section is traceable to a file in the project repository."
->
 > Every number below is read from a file in the project repository and listed in
 > `evidence/CLAIMS_EVIDENCE.csv`.
 

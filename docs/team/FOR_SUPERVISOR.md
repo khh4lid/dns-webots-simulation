@@ -4,11 +4,6 @@
 **Supervisor:** the supervisor ·
 **Contribution:** the Webots simulation environment
 
-> [!NOTE]
-> Still to confirm: my full legal name for the citation file, Spencer's surname
-> and GitHub handle, and the sensor teammate's name and handle. Everything else
-> here is final.
-
 ## What was done since v1
 
 v1 built and verified one obstacle layout and ran 90 episodes on it. It could

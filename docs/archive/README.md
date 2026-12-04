@@ -4,6 +4,7 @@ Older material, kept for the record. Nothing here is deleted history: files were
 
 | File | What it is | Still valid? |
 |---|---|---|
+| [PHASE1.md](PHASE1.md) | Phase 1 at a glance: the results table, the mirror test, the verification and links to everything else. Linked from the main README. | **Yes, for Phase 1.** |
 | [README_v2_phase1.md](README_v2_phase1.md) | The full README at the end of Phase 1 (v2): world specification, the 14 design decisions, verification, the six-layout results, the mirror test, the two reset cohorts, the v1 corrections, limitations, figure gallery and references. | **Yes, for Phase 1.** Its numbers are the current verified v2 results. Only its "repository stays private" line is out of date. |
 | [GITHUB_TODO_2026-11-27.md](GITHUB_TODO_2026-11-27.md) | GitHub CLI steps planned for the 27 Nov build | No: done or superseded |
 | [GITHUB_WEB_STEPS_2026-11-27.md](GITHUB_WEB_STEPS_2026-11-27.md) | Browser steps for the same build | No: done or superseded |

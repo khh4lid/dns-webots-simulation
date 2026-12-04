@@ -1,6 +1,6 @@
 # Traditional path-planning baselines: A* and RRT
 
-**Author:** Ariana (traditional algorithms and performance evaluation; spelling of the name to confirm).
+**Author:** Ariana (traditional algorithms and performance evaluation).
 **Status:** 2D prototype complete (Google Colab), received 28 Nov 2026. The files below are her originals, unmodified.
 **Role in the project:** the traditional-algorithm baseline that the team's PPO policy will be compared against. See the [research plan](../../docs/RESEARCH_PLAN.md), work package WP-BASE.
 

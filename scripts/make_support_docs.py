@@ -97,9 +97,7 @@ title: >-
   DNS Webots simulation environment for UAV navigation among static and
   dynamic obstacles
 message: >-
-  If you use this simulation environment, please cite it. The author's given
-  name and GitHub handle are confirmed; the full legal name is still to be
-  supplied and is marked below rather than guessed.
+  If you use this simulation environment, please cite it.
 type: software
 version: "2.0"
 date-released: "2026-11-25"
@@ -121,9 +119,8 @@ keywords:
   - reproducibility
   - reinforcement-learning
 authors:
-  - given-names: Khaled
-    # family-names deliberately omitted: not on record for this release.
-    # Supply it and re-run scripts/make_support_docs.py before citing.
+  - given-names: Khaled Waleed Khamis
+    family-names: Ba Tais
     alias: khh4lid
     affiliation: "Taylor's University, Malaysia"
 """

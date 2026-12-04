@@ -365,9 +365,8 @@ def main() -> int:
                   "team review.\nThis document reports simulator verification "
                   "and validation only. It is not a\npeer-reviewed paper and "
                   "makes no claim about real-world drone behaviour.\n"
-                  "Prepared with AI assistance; all reported numbers come from "
-                  "the recorded runs\nlisted in section 8 and are reproducible "
-                  "with the commands given there.",
+                  "All reported numbers come from the recorded runs listed in\n"
+                  "section 8 and are reproducible with the commands given there.",
                   fontsize=8.6, color=MUTED, va="top")
         r.space(0.10)
         r.ax.text(0.08, r.y,

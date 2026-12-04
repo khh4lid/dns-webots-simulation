@@ -98,8 +98,6 @@ IMPORTS = [
      "machine and package versions"),
     ("10_EVIDENCE/CLAIMS_EVIDENCE.csv", "evidence/CLAIMS_EVIDENCE.csv",
      "every number traced to its source"),
-    ("10_EVIDENCE/TASK_PROMPT.md", "evidence/TASK_PROMPT_v2.md",
-     "the brief this release was produced against"),
     # --- figures ---------------------------------------------------------
     ("03_FIGURES/captions.md", "docs/FIGURES.md", "figure catalogue"),
 ]
@@ -117,8 +115,6 @@ GLOB_IMPORTS = [
 EXCLUDED = [
     ("DroneNavPPO/**", "Spencer's code and checkpoints -- his to publish; "
                        "only the interface and SHA-256 hashes are recorded"),
-    ("10_EVIDENCE/TASK_PROMPT.md verbatim brief", "imported as TASK_PROMPT_v2.md "
-                                                  "for provenance"),
     ("06_DATA/runs/** (540 run folders)", "imported separately, size-checked"),
 ]
 

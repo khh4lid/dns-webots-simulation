@@ -43,12 +43,10 @@ package; `EXCLUDE` records what is deliberately **not** committed.
 | IMPORT | `pkg/10_EVIDENCE/BASELINE_HASHES.txt` | `evidence/BASELINE_HASHES.txt` | frozen baseline manifest |
 | IMPORT | `pkg/10_EVIDENCE/ENVIRONMENT.txt` | `evidence/ENVIRONMENT.txt` | machine and package versions |
 | IMPORT | `pkg/10_EVIDENCE/CLAIMS_EVIDENCE.csv` | `evidence/CLAIMS_EVIDENCE.csv` | every number traced to its source |
-| IMPORT | `pkg/10_EVIDENCE/TASK_PROMPT.md` | `evidence/TASK_PROMPT_v2.md` | the brief this release was produced against |
 | IMPORT | `pkg/03_FIGURES/captions.md` | `docs/FIGURES.md` | figure catalogue |
 | IMPORT | `pkg/07_SCENARIOS/L0*.json` | `config/scenarios/` | 6 layouts x 2 modes (12 files) |
 | IMPORT | `pkg/03_FIGURES/core/*.png` | `assets/figures/` | core figures (3 files) |
 | IMPORT | `pkg/03_FIGURES/extended/*.png` | `assets/figures/` | extended figures (4 files) |
 | IMPORT | `pkg/09_HANDOFFS/sensor_pack/SV1_sensor_schematic.png` | `assets/diagrams/` | sensor schematic (1 files) |
 | EXCLUDE | `DroneNavPPO/**` | `-` | Spencer's code and checkpoints -- his to publish; only the interface and SHA-256 hashes are recorded |
-| EXCLUDE | `10_EVIDENCE/TASK_PROMPT.md verbatim brief` | `-` | imported as TASK_PROMPT_v2.md for provenance |
 | EXCLUDE | `06_DATA/runs/** (540 run folders)` | `-` | imported separately, size-checked |

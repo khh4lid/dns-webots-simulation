@@ -1,9 +1,11 @@
-# Benchmark worlds v3: Factory, Room, T and Park (preview)
+# Benchmark worlds v3: Factory, Room, T and Park
+
+In the README these are the **Factory**, the **Office** (Room), the **Open Hall** (T) and the **Car Park** (Park).
 
 Four Webots worlds modelled on the four scenes of the [TVT 2026 benchmark](BENCHMARK_TVT2025.md) (its Fig. 10, p. 8). They keep each scene's character and pedestrian count. They then add what the benchmark's own limitations call for: a new start, goal and layout for every seed; walkers who step out from behind obstacles or come from behind the drone; and a moving vehicle.
 
 > [!IMPORTANT]
-> **Status: preview.** The generator, its rules and the twelve committed worlds pass 16 automated checks ([`tests/test_benchworlds.py`](../../tests/test_benchworlds.py)): geometry, timing, file structure, and every Webots asset and field against the R2025a source. **No world has been opened in Webots yet.** Run the [first-run checklist](#first-run-in-webots-checklist) before any result uses them.
+> **Status (5 Dec 2026).** The generator, its rules and the twelve committed worlds pass 33 automated checks ([`tests/test_benchworlds.py`](../../tests/test_benchworlds.py)): geometry, timing, file structure, and every Webots asset and field against the R2025a source. **All four worlds pass the Webots checks W1–W5 and W7** ([validation summary](../../results/bench_v3/validation/SUMMARY.md)). Screenshots and GIFs of every world: [gallery](../worlds/GALLERY_V3_PREVIEW.md).
 
 ![Top-down maps of the four v3 worlds for seed 1 in the hard tier: Factory with racks and stacks, Room with six rooms and a corridor, T with cylinders and wall panels, Park with vans in bays; each shows start, goal, reference route and walker paths](../../assets/figures/benchmark_v3/BENCH3_overview_s001_hard.png)
 
@@ -15,7 +17,7 @@ Four Webots worlds modelled on the four scenes of the [TVT 2026 benchmark](BENCH
 
 | | |
 |---|---|
-| **Worlds** | Factory 16 × 12 m · Room 12 × 9 m · T 16 × 12 m · Park 18 × 18 m |
+| **Worlds** | Factory 16 × 12 m · Room 12 × 9 m · T 16 × 12 m · Park 18 × 20 m |
 | **Tiers** | `static` (no one moves) · `dynamic` (the benchmark's pedestrian count) · `hard` (plus a walker from behind and a moving cart or van). A seed's three tiers share one layout, start and goal, as the benchmark pairs its static and dynamic scenes. |
 | **Every seed changes** | the obstacle layout · the start and goal · each walker's path, speed, phase and clothes |
 | **Files** | worlds: `worlds/BENCH3_<World>_<tier>_s001.wbt` · manifests: `config/benchmark_v3/` · generator: [`benchworlds/`](../../benchworlds/README.md) |
@@ -53,7 +55,7 @@ Every world is checked against this rule when it is generated, and again by the 
 
 - At least **0.60 m** from every collider and every piece of floor clutter.
 - A straight-line distance inside each world's range: Factory and T 8–15 m, Room 5–11 m, Park 9–17 m.
-- An A\* route for a 0.22 m disc, no longer than 22 m, so the 30 s horizon is reachable at 1.2 m/s.
+- An A\* route that stays at least **0.40 m** from every static body, measured from its centreline, and is **no longer than 18 m**, so it fits the 30 s horizon at 0.6 m/s, half the drone's per-axis cap. The longest route in the committed worlds is 15.08 m.
 - In the Room, start and goal are in **different rooms**.
 - The same start and goal in all three tiers of a seed.
 - The drone keeps a fixed heading, as in v2, so no start heading is drawn.
@@ -184,15 +186,15 @@ The steel racks are built from basic shapes, because Webots R2025a has no pallet
 | Who | What changes |
 |---|---|
 | **Khaled (WP-ENV)** | Read the manifest into the evaluation harness, like the v2 scenario JSON. Two things are needed first: a closed-path motion type in `dns/scenario.py`, and an episode reset that restarts simulation time at 0, because agent positions are defined from time 0. |
-| **Spencer (WP-PPO)** | The observation is unchanged. Check that the goal-distance scaling covers start–goal distances up to 17 m and routes up to 22 m. Train on many seeds; test on seeds never used in training. |
-| **Sensor teammate (WP-SENS)** | Run checklist item W3: the real scan against the manifest's ray cast. Bring the noise model. |
+| **Spencer (WP-PPO)** | The observation is unchanged. Check that the goal-distance scaling covers start–goal distances up to 17 m and routes up to 18 m. Train on many seeds; test on seeds never used in training. |
+| **Tao Wan (WP-SENS)** | Run checklist item W3: the real scan against the manifest's ray cast. Bring the noise model. |
 | **Ariana (WP-BASE)** | Plan A\* and RRT on the manifest's static colliders (the oracle map), then with LiDAR-only replanning. |
 
 ---
 
 ## First-run in Webots checklist
 
-Run on the team laptop with Webots R2025a. Each item passes or fails; record the result in this file.
+Run with Webots R2025a by `scripts/validate_worlds_v3.py`. Each item passes or fails; the results are in the [validation summary](../../results/bench_v3/validation/SUMMARY.md).
 
 | # | Check | Pass if |
 |---|---|---|
@@ -202,8 +204,9 @@ Run on the team laptop with Webots R2025a. Each item passes or fails; record the
 | **W4** | Measure the real-time factor with all agents moving | report it; ≥ 1× on the team laptop |
 | **W5** | Reset the simulation | every agent restarts from its t = 0 pose |
 | **W6** | Capture one image per world | replaces the schematic maps in the README and the deck |
+| **W7** | Fly start/goal pairs of the `static` tier with the A\* follower (`tests/client_follow_v3.py`; 3 pairs per world by default) | every flown pair reaches its goal |
 
-## Known limits of the preview
+## Known limits
 
 - Pedestrians do not react to the drone; neither do the benchmark's (p. 12).
 - Walkers and vehicles are kinematic, so a hit is a geometric overlap, as for the v2 cart (ADR-006).

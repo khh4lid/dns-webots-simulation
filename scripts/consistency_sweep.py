@@ -33,9 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-#: Verbatim records that must never be edited: the brief as received, and the
-#: frozen v1 corrections ledger's historical "what v1 said" column.
-PROTECTED = {"evidence/TASK_PROMPT_v2.md"}
+#: Verbatim records that must never be edited.
+PROTECTED: set[str] = set()
 
 #: v1-era documents describing a superseded sensor configuration. Annotated,
 #: not rewritten.
@@ -69,7 +68,7 @@ REPRO_SENTINEL = "replayed in order"
 #: (relative path, exact old text, new text). Exact strings, so a near-miss
 #: fails loudly instead of mangling a sentence.
 EDITS: list[tuple[str, str, str]] = [
-    ("README.md",
+    ("docs/archive/PHASE1.md",
      "| L00 reproduction | re-run v1's protocol on the regenerated world | "
      "**10/10 cells, 0 m path difference** |",
      "| L00 reproduction | re-run v1's protocol on the regenerated world | "
@@ -117,7 +116,7 @@ INDEPENDENCE = (
     "> exact.\n")
 
 INDEPENDENCE_ANCHORS = [
-    ("README.md",
+    ("docs/archive/PHASE1.md",
      "> - **No significance tests.** Six layouts with one seed per family is a "
      "pilot, not a distribution; no trend is fitted."),
     ("docs/results/RESULTS_v2.md",

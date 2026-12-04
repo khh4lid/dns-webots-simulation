@@ -1,7 +1,7 @@
-# For the sensor and perception teammate
+# For Tao Wan — the LiDAR as configured, and where your processing plugs in
 
 **Owner of this document:** Khaled (@khh4lid) ·
-**You:** name to confirm (handle to confirm)
+**You:** Tao Wan
 
 > [!NOTE]
 > I own sensor **mounting and configuration** inside the simulator. You own raw

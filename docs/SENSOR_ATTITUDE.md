@@ -131,7 +131,7 @@ rather than engineered away:
    sensitive to attitude faults but immune to +-1 sector re-attribution. Strict
    per-sector counts are still reported alongside.
 
-**Limitation for the sensor teammate and for PPO:** obstacle *bearing* carries
+**Limitation for the LiDAR processing (Tao Wan) and for PPO:** obstacle *bearing* carries
 a +-1 sector ambiguity near boundaries, and a grazed sector reports the full
 5 m cap rather than a partial range. Do not treat a single clear sector flanked
 by a near return as verified free space.
@@ -183,7 +183,7 @@ ranges and samples surfaces at a tilt-dependent height.
 | Wall height | 1.2 m | **2.5 m** | A 1.2 m parapet is not a credible boundary for a drone cruising at 1.0 m, and it left only 0.125 m of headroom |
 | Beams | 360 (1.0 deg) | **720 (0.5 deg)** | Halves worst-case grazing error; halved measured baseline RMS |
 
-**Flagged interface change for Spencer and the sensor teammate:** the beam
+**Flagged interface change for Spencer and Tao Wan:** the beam
 count moved from 360 to 720. The 12-sector output, its units, the 5 m cap and
 the `(0.0, False)` / `(5.0, True)` encoding are all unchanged, so nothing
 downstream of `pack_scan` is affected — but anyone consuming the *raw* range

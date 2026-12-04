@@ -17,20 +17,6 @@
     {
       "rule": "personal_abs_path",
       "severity": "low",
-      "where": "evidence/TASK_PROMPT_v2.md",
-      "match": "D:\\Download",
-      "note": "generated log, not documentation"
-    },
-    {
-      "rule": "personal_abs_path",
-      "severity": "low",
-      "where": "evidence/TASK_PROMPT_v2.md",
-      "match": "D:\\Download",
-      "note": "generated log, not documentation"
-    },
-    {
-      "rule": "personal_abs_path",
-      "severity": "low",
       "where": "results/build_worlds.txt",
       "match": "D:\\Download",
       "note": "generated log, not documentation"

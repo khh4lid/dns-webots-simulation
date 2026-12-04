@@ -1,18 +1,20 @@
 # Research plan: LiDAR-only UAV navigation among moving obstacles, benchmark phase
 
-**From:** 28 Nov 2026. **Updated:** 28 Nov 2026, after reading the benchmark in full.
-**Benchmark:** Wang, Zhou & Wu, *IEEE Transactions on Vehicular Technology* (2026). Analysis: [BENCHMARK_TVT2025](benchmark/BENCHMARK_TVT2025.md).
-**Objectives O1–O7:** in the [README](../README.md#objectives). This plan says who does what to meet them.
+**From:** 28 Nov 2026. **Updated:** 5 Dec 2026.
+**Benchmark:** H. Wang, F. Zhou and Q. Wu, "A Robust and Intelligent Obstacle Avoidance Method for Uncrewed Aerial Vehicles Under the Complex and Dynamic Environment", *IEEE Transactions on Vehicular Technology* 75(3), 4019–4031, 2026, [doi:10.1109/TVT.2025.3614493](https://doi.org/10.1109/TVT.2025.3614493). Our analysis: [BENCHMARK_TVT2025](benchmark/BENCHMARK_TVT2025.md).
 **Direction:** the supervisor. **Target:** a journal paper in a Q1 venue.
 
 | Work package | Owner |
 |---|---|
-| WP-ENV, WP-EVAL | Khaled |
-| WP-PPO | Spencer |
-| WP-SENS | the sensor teammate |
-| WP-BASE | Ariana |
+| WP-ENV (worlds), WP-EVAL (harness) | Khaled |
+| WP-PPO (policy) | Spencer |
+| WP-SENS (LiDAR processing) | Tao Wan |
+| WP-BASE (A\* and RRT baselines) | Ariana |
+| WP-BENCH (benchmark review) | Raina, with Khaled |
 
-This plan builds on what is already verified in this repository. Each work package has a *done when*. Nothing here is a result yet.
+This plan builds on what is already verified in this repository. Each objective and each work package has a *done when*. The four v3 worlds pass their Webots checks; no controller has been evaluated on them so far.
+
+<img src="../assets/diagrams/team.png" width="100%" alt="Who does what: Khaled builds the worlds and runs the evaluation; Spencer trains the PPO policy; Tao Wan processes the LiDAR; Ariana builds the A* and RRT baselines; Raina reviews the worlds and the protocol against the benchmark; the supervisor sets the direction.">
 
 ---
 
@@ -20,13 +22,31 @@ This plan builds on what is already verified in this repository. Each work packa
 
 > Can a PPO policy that sees only a 360° 2D LiDAR fly a quadrotor in Webots to a **new goal every episode**, among **changing obstacles** and **moving people and vehicles**, including those that appear **from behind cover or from behind the drone**? Can it do so more reliably than classical planners, under the **benchmark's own protocol**, with **intervals**?
 
+### Objectives
+
+**Where they come from:**
+- the supervisor's direction for this phase: the benchmark paper, LiDAR input, Webots, dynamic obstacles, a dynamic start and goal, an improved PPO, and a Q1 journal;
+- the gaps we confirmed in the benchmark ([G1–G19](benchmark/BENCHMARK_TVT2025.md#7-weaknesses-and-gaps-confirmed));
+- Ariana's planning study, whose next step is the same planners in Webots with moving obstacles;
+- what Phase 1 taught us: verify the world, count distinct configurations, report intervals.
+
+| # | Objective | Closes | Done when | Owner |
+|---|---|---|---|---|
+| **O1** | **LiDAR only.** Navigate with the 360° LiDAR, the goal vector and the drone's own velocity. No camera, no map, no privileged sensor at test time. | G1, G3 | every result in the paper uses only these inputs | Tao Wan, Spencer |
+| **O2** | **Dynamic tasks.** A new start and goal every episode, and a new obstacle layout every seed, in four worlds matched to the benchmark's scenes. | G5, G6 | PPO trained on one set of seeds and tested on a disjoint set, in all four v3 worlds | Khaled; Raina reviews the worlds against the benchmark |
+| **O3** | **Hard moving obstacles.** Walkers who step out from behind cover, walkers who come from behind the drone, and moving vehicles. The benchmark reports that collisions still occur when people approach from behind. | G2, G4, G10, G11 | success and collision rates reported separately for each of these cases | Khaled, Spencer |
+| **O4** | **A better PPO that generalises.** It must beat the Phase 1 PPO and the A\*/RRT baselines on worlds it never trained on. | G7, G15 | ≥ 5 training seeds per variant; the gain over each baseline separated at 95 % after Holm correction; one ablation per change | Spencer, Ariana |
+| **O5** | **A benchmark-grade evaluation.** Use the benchmark's protocol, add the uncertainty it omits, and use metrics that do not depend on any method's reward. | G8, G12–G16 | 300 episodes per method and scene; 150-step horizon; success at 1 m *and* 0.4 m; collision type, clearance, near misses, path efficiency, time, speed near obstacles; Wilson intervals; Holm-corrected tests | Khaled (harness), Raina (protocol check), everyone |
+| **O6** | **Robust to LiDAR errors.** Range noise, missing beams and a tilting mount. | sensor realism | success against at least 4 levels of each error, with intervals | Tao Wan |
+| **O7** | **Verified and reproducible.** Every world solvable, every number traceable, everything public. | G17, G18 | every world passes the A\* check and the Webots checks W1–W7; every published number has a row in a claims register ([Phase 1](../evidence/CLAIMS_EVIDENCE.csv), [Phase 2](../evidence/CLAIMS_EVIDENCE_PHASE2.csv)) | Khaled |
+
 ### Hypotheses (each tested by an experiment in §5)
 
 | | Hypothesis | Experiment |
 |---|---|---|
 | **H-a** | A temporal LiDAR encoding (stacked frames or a recurrent layer) raises success among moving obstacles compared with a single frame. | E5 |
 | **H-b** | Randomising LiDAR noise and dropout in training raises robustness without lowering nominal success. | E3 |
-| **H-c** | Training on many seeds (new start, goal and layout per episode) carries over to held-out seeds. | E1, E2 |
+| **H-c** | Training on many seeds (a new layout every seed, a new start and goal every episode) carries over to held-out seeds. | E1, E2 |
 | **H-d** | Compared with replanning A\* and RRT, PPO has fewer collisions in dynamic scenes, while the planners give shorter paths in static scenes. | E1 |
 | **H-e** | All-round sensing is what prevents the benchmark's reported failure: masking our LiDAR to the benchmark camera's 90° forward field raises collisions with walkers from behind, and the full 360° scan removes most of them. | E7 |
 
@@ -37,7 +57,7 @@ This plan builds on what is already verified in this repository. Each work packa
 ```mermaid
 flowchart LR
   G["benchworlds (v3)<br/>layout + start/goal + walkers<br/>seeded, hashed manifest"] --> W["Webots world<br/>8 ms physics · 125 Hz autopilot"]
-  W -->|"raw scan<br/>720 beams, 360°, 5 m"| P["Perception module<br/>(sensor teammate)"]
+  W -->|"raw scan<br/>720 beams, 360°, 5 m"| P["LiDAR processing<br/>(Tao Wan)"]
   P -->|"observation"| A{"Controller"}
   A -->|"PPO (Spencer)"| C["command vx, vy<br/>every 0.2 s"]
   A -->|"A* / RRT + tracker (Ariana)"| C
@@ -60,12 +80,12 @@ flowchart LR
 
 ---
 
-## 3. Interfaces (contracts to agree first)
+## 3. Interfaces (contracts)
 
 | Contract | Version | Owner | Content |
 |---|---|---|---|
-| Scenario | v3 | Khaled | **Drafted as the v3 manifest** (`config/benchmark_v3/*.json`, schema `dns-bench-world-v3-preview`). It holds the arena, start and goal, static colliders with heights, decor, agents on closed paths with speed, the protocol, and the checks. It becomes `dns-scenario-v3` once the worlds pass W1–W6 in Webots. |
-| Sensor | v3 | sensor teammate | Input: the raw 720-beam scan, timestamp and attitude. Output 1, kept for compatibility: the 12-sector (range, valid) pairs that `pack_scan` produces now. Output 2: an extended representation (for example 36 or 72 minimum-range bins, motion cues, per-bin validity or uncertainty). |
+| Scenario | v3 | Khaled | **Drafted as the v3 manifest** (`config/benchmark_v3/*.json`, schema `dns-bench-world-v3-preview`). It holds the arena, start and goal, static colliders with heights, decor, agents on closed paths with speed, the protocol, and the checks. It becomes `dns-scenario-v3` when the harness reads it (WP-ENV, step 1). |
+| Sensor | v3 | Tao Wan | Input: the raw 720-beam scan, timestamp and attitude. Output 1, kept for compatibility: the 12-sector (range, valid) pairs that `pack_scan` produces now. Output 2: an extended representation (for example 36 or 72 minimum-range bins, motion cues, per-bin validity or uncertainty). |
 | Policy | v3 | Spencer | Observation layout and normalisation; action = 2 floats in [−1, 1] × 1.2 m/s, every 0.2 s (unchanged). The goal scaling must cover start–goal distances up to 17 m. |
 | Evaluation record | v3 | Khaled | Today's per-episode fields, plus: world, tier, seed, manifest hash, success at 0.4 m **and** 1 m, collision partner (static, walker, vehicle, wall), speed within 1 m of static obstacles, noise setting, controller version. |
 
@@ -77,19 +97,21 @@ flowchart LR
 
 ### WP-ENV: dynamic worlds (Khaled)
 
-**Done so far (preview):** the four benchmark-matched worlds Factory, Room, T and Park, in `static`, `dynamic` and `hard` tiers. Each seed brings a new start, goal and layout. They include walkers who step out from cover, walkers from behind, carts and vans. Generated by [`benchworlds/`](../benchworlds/README.md) and checked by 16 tests; design in [WORLDS_V3](benchmark/WORLDS_V3.md).
+**Done:**
+- The four benchmark-matched worlds, Open Hall (the benchmark's T), Factory, Office (Room) and Car Park (Park), in `static`, `dynamic` and `hard` tiers. Each seed brings a new layout with 10 start/goal pairs. They include walkers who step out from cover, walkers from behind, carts and a van. Generated by [`benchworlds/`](../benchworlds/README.md) and checked by 33 tests; design in [WORLDS_V3](benchmark/WORLDS_V3.md).
+- All four pass the Webots checks W1–W5 and W7 ([summary](../results/bench_v3/validation/SUMMARY.md)); W3, the LiDAR scan against the manifest, is shared with WP-SENS.
+- Seed lists frozen in [`seeds.json`](../config/benchmark_v3/seeds.json): training 1000–1999, validation 2000–2049, test 3000–3029.
 
 **Next:**
 
-1. **Open the worlds in Webots** and pass checks W1–W6 ([checklist](benchmark/WORLDS_V3.md#first-run-in-webots-checklist)). W3, the LiDAR scan against the manifest, is shared with WP-SENS.
-2. **Join the manifests to the harness.** Add a closed-path motion type to `dns/scenario.py`. Load v3 manifests next to the v2 scenarios. Restart simulation time at each episode reset, because agent positions are defined from time 0.
-3. **Pass the strict reset gate (D2).** The deterministic reset currently misses it on 1 of 5 targets (see the [archived Phase 1 README](archive/README_v2_phase1.md#reset-reproducibility-two-cohorts-kept-apart)). Training data meant for publication waits for this.
-4. **Seed sets.** Freeze a list of training seeds and a disjoint list of test seeds per world, before any training.
-5. **Training surrogate** (with Spencer). Build the kinematic environment from the manifests and run the equivalence test for gate D3.
+1. **Join the manifests to the harness.** Add a closed-path motion type to `dns/scenario.py`. Load v3 manifests next to the v2 scenarios. Restart simulation time at each episode reset, because agent positions are defined from time 0.
+2. **Pass the strict reset gate (D2).** The deterministic reset misses it on 1 of 5 targets (see the [archived Phase 1 README](archive/README_v2_phase1.md#reset-reproducibility-two-cohorts-kept-apart)). Training data meant for publication waits for this.
+3. **Training surrogate** (with Spencer). Build the kinematic environment from the manifests and run the equivalence test for gate D3.
+4. **Supermarket and Street**, on the `feature/six-worlds-v3` branch: they join the set when they pass the same checks.
 
-**Done when:** all four worlds pass W1–W6; the harness runs v3 manifests; the seed lists are frozen and hashed; contract tests pass.
+**Done when:** all four worlds pass W1–W7; the harness runs v3 manifests; contract tests pass.
 
-### WP-SENS: LiDAR processing (the sensor teammate)
+### WP-SENS: LiDAR processing (Tao Wan)
 
 1. **Plug in at the existing swap point.** This is `dns/sensing.lidar_scan` (see *Plugging in your processing* in the [sensor guide](team/FOR_SENSOR_TEAM.md)). Keep output 1 in the 12-sector encoding that `navigation.pack_scan` produces today, so the current PPO still runs.
 2. **Extended representation (output 2).** Finer bins, and motion cues from consecutive scans such as frame differences or clustered moving returns, with per-bin validity.
@@ -108,7 +130,7 @@ flowchart LR
 1. **Document the current baseline** in this repository: reward terms, network size, training budget, seeds.
 2. **Observation.** Use the sensor v3 extended representation. Keep the relative goal (distance, bearing) and own velocity. Add temporal context by frame stacking (k = 3–4) or a recurrent layer (H-a).
 3. **Training.**
-   - Many seeds of the four v3 worlds: a new start, goal and layout every episode.
+   - Many seeds of the four v3 worlds: a new layout every seed, a new start and goal every episode.
    - A curriculum: `static`, then `dynamic`, then `hard`.
    - Domain randomisation of the LiDAR noise model (H-b).
 4. **Candidate improvements**, each kept only if an ablation shows it helps:
@@ -133,6 +155,14 @@ flowchart LR
 3. **Fly the plans** with the existing reference tracker under the same command interface and speed limit as PPO.
 
 **Done when:** both planners run on every v3 world and tier through the evaluation harness, with the same episode counts as PPO.
+
+### WP-BENCH: benchmark review (Raina, with Khaled)
+
+1. **The worlds against the benchmark's scenes.** For each of the four worlds, compare the scene type, obstacle types and sizes, the number, speed and paths of the pedestrians, and the start and goal placement with the paper (pp. 8–9 and 12) and with [WORLDS_V3](benchmark/WORLDS_V3.md). Mark every difference as *matches*, *differs on purpose* (with the reason) or *to fix*.
+2. **The protocol against the paper.** Check the harness settings: 300 episodes per method and scene, the 150-step horizon, success at 1 m (theirs) and 0.4 m (ours), and the metrics below (WP-EVAL).
+3. **The comparison table for the paper:** their setting, ours, and why each difference keeps the comparison fair. The starting point is [§9 of the analysis](benchmark/BENCHMARK_TVT2025.md#9-how-we-will-compare-fairly-decision-d1).
+
+**Done when:** every row of the comparison is marked, every *to fix* is fixed or explained, and the supervisor has reviewed the table.
 
 ### WP-EVAL: one harness, one standard (Khaled, used by all)
 
@@ -178,31 +208,31 @@ flowchart LR
 
 | Gate | When | Passes if | Status |
 |---|---|---|---|
-| **D1** | after the benchmark is read | the comparison mode is chosen | **Recommended: protocol-matched** ([reasons](benchmark/BENCHMARK_TVT2025.md#9-how-we-will-compare-fairly-decision-d1)). Team to agree. |
+| **D1** | after the benchmark is read | the supervisor chooses the comparison mode | open; our recommendation is **protocol-matched** ([reasons](benchmark/BENCHMARK_TVT2025.md#9-how-we-will-compare-fairly-decision-d1)) |
 | **D2** | before training data is used for publication | the deterministic reset meets the strict order-independence gate on every target | open (1 of 5 targets fails) |
-| **D3** | before large-scale surrogate training | the surrogate agrees with Webots on logged runs. Proposed: sector error ≤ 0.05 m, comparable to the 0.048 m LiDAR-vs-ray-caster agreement; outcome agreement ≥ 90 % on a fixed test set. To be agreed by the team. | open |
+| **D3** | before large-scale surrogate training | the surrogate agrees with Webots on logged runs: sector error ≤ 0.05 m, comparable to the 0.048 m LiDAR-vs-ray-caster agreement, and outcome agreement ≥ 90 % on a fixed test set | open |
 | **D4** | before the L04 result is used | the supervisor decides: keep L04 excluded, or run a longer-horizon diagnostic | open |
-| **W1–W6** | before any result uses the v3 worlds | the worlds behave in Webots as their manifests say ([checklist](benchmark/WORLDS_V3.md#first-run-in-webots-checklist)) | not yet run |
+| **W1–W7** | before any result uses the v3 worlds | the worlds behave in Webots as their manifests say ([checklist](benchmark/WORLDS_V3.md#first-run-in-webots-checklist)); W7 flies start/goal pairs with the A\* follower (3 per world) | **W1–W5 and W7 pass in all four worlds** ([summary](../results/bench_v3/validation/SUMMARY.md)); W6 is the media record |
 
 ---
 
-## 7. Timeline (relative weeks; dates set at the next team meeting)
+## 7. Timeline (weeks from 28 Nov 2026, the start of the benchmark phase)
 
-| Week | Khaled (ENV, EVAL) | Sensor teammate (SENS) | Spencer (PPO) | Ariana (BASE) |
-|---|---|---|---|---|
-| 0 | ✔ benchmark read, gaps listed, v3 worlds generated (preview); W1–W6 in Webots; gate D1 | Agree sensor v3; join W3 | Document the current PPO; agree policy v3 | Plan the port |
-| 1–2 | Harness reads v3 manifests; reset gate D2; freeze seed lists | Output 1 and the noise model; forward-only mask | Surrogate with Khaled; gate D3 | A\* and RRT on v2 and v3 geometry |
-| 3–5 | Harness v3 with the benchmark protocol | Output 2 (extended) | PPO v3 variants, 5 seeds each | LiDAR replanning; tracker runs |
-| 6–7 | Run E1, E2, E4, E7 | Robustness sweeps (E3) | Ablations (E5) | Baseline runs (E1) |
-| 8–10 | Paper: environment, evaluation | Paper: sensing | Paper: learning | Paper: baselines |
+| Week | Khaled (ENV, EVAL) | Tao Wan (SENS) | Spencer (PPO) | Ariana (BASE) | Raina (BENCH) |
+|---|---|---|---|---|---|
+| 0 | ✔ benchmark read, gaps listed; ✔ v3 worlds generated, passing W1–W5 and W7 in Webots; ✔ seed lists frozen; gate D1 | Agree sensor v3; join W3 | Document the current PPO; agree policy v3 | Plan the port | |
+| 1–2 | Harness reads v3 manifests; reset gate D2 | Output 1 and the noise model; forward-only mask | Surrogate with Khaled; gate D3 | A\* and RRT on v2 and v3 geometry | Review the four worlds against the benchmark's scenes |
+| 3–5 | Harness v3 with the benchmark protocol | Output 2 (extended) | PPO v3 variants, 5 seeds each | LiDAR replanning; tracker runs | Check the harness protocol against the paper |
+| 6–7 | Run E1, E2, E4, E7 | Robustness sweeps (E3) | Ablations (E5) | Baseline runs (E1) | Comparison table with the results |
+| 8–10 | Paper: environment, evaluation | Paper: sensing | Paper: learning | Paper: baselines | Paper: comparison with the benchmark |
 
 ---
 
-## 8. Paper outline (draft)
+## 8. Paper outline
 
 - **Working title:** LiDAR-only PPO navigation for quadrotors among moving people and vehicles with randomised goals: a verified Webots benchmark.
 - **Candidate contributions.** We claim only those the experiments support.
-  1. An open, verified Webots benchmark with the TVT 2026 benchmark's four scene types. It draws a new start, goal and layout every episode, and includes occlusion and from-behind cases.
+  1. An open, verified Webots benchmark with the TVT 2026 benchmark's four scene types. It draws a new layout every seed and a new start and goal every episode, and includes occlusion and from-behind cases.
   2. An improved PPO for 360° LiDAR input, with temporal encoding and uncertainty-aware training (E5 shows which parts matter).
   3. A comparison with traditional planners under identical sensing, and under the benchmark's protocol, with intervals, corrected tests and held-out seeds (E1, E2).
   4. Evidence on *why* all-round sensing matters (E7), and robustness to LiDAR uncertainty and to simulation fidelity (E3, E6).
@@ -215,7 +245,7 @@ flowchart LR
 
 | Risk | Mitigation |
 |---|---|
-| The v3 worlds misbehave in Webots (W1–W6) | they are generated, so a fix is one change in `benchworlds/` and a rerun; the tests catch regressions |
+| The v3 worlds misbehave in Webots (W1–W7) | they are generated, so a fix is one change in `benchworlds/` and a rerun; the tests catch regressions |
 | Vehicles or walkers look different to the LiDAR than to the manifest (W3) | measure per asset class; drop or re-model any asset that fails; vans were chosen because a sedan's bonnet is below the scan plane |
 | Webots is too slow for PPO training | train in the surrogate (gate D3); use Webots for evaluation |
 | Reset residual state contaminates training | gate D2 before any publication data |

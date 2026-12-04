@@ -3,7 +3,7 @@
 *The v1 interface document is unchanged; this is the v2 revision.*
 
 **Owner of this document:** Khaled (@khh4lid) ·
-**You:** Spencer (handle to confirm)
+**You:** Spencer
 
 > [!IMPORTANT]
 > **Nothing of yours is in this repository.** Your `DroneNavPPO/` tree, your

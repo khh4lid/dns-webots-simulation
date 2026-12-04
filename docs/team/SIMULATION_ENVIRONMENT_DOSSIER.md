@@ -6,7 +6,7 @@ What I was responsible for, what I delivered, and where the evidence is.
 **Supervisor:** the supervisor
 
 My contribution is the **simulation environment**. I do not own the PPO policy
-(Spencer) or raw sensor processing (the perception teammate), and neither is in
+(Spencer) or raw sensor processing (Tao Wan), and neither is in
 this repository.
 
 | # | Responsibility | Delivered | Evidence | Status |

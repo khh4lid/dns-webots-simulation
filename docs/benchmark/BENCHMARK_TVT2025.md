@@ -158,7 +158,7 @@ Each gap is confirmed in the text (page given) and maps to one of our objectives
 
 ## 9. How we will compare fairly (decision D1)
 
-**Recommendation for D1: protocol-matched comparison.** To be agreed by the team and the supervisor.
+**Recommendation for D1: protocol-matched comparison.** The supervisor makes the final call at gate D1.
 
 **Why:**
 - Their method needs an RGB-D camera, a 30 GB pretraining set and a 14 M-parameter network; we have none of these, and a LiDAR-adapted re-implementation would no longer be their method.
@@ -168,7 +168,7 @@ Each gap is confirmed in the text (page given) and maps to one of our objectives
 **What "protocol-matched" means for us:**
 - the same four scene types, each with a static and a dynamic version (our `static` and `dynamic` tiers), plus our `hard` tier;
 - 2–4 pedestrians as in the paper, at 0.5–1.5 m/s;
-- **300 episodes** per method and scene, over many seeds, so every episode has its own start, goal and layout;
+- **300 episodes** per method and scene: 30 test seeds × 10 start/goal pairs, so every episode has its own start and goal, and every seed its own layout;
 - a **150-step** horizon at 0.2 s per step;
 - success reported at **both** 1 m (theirs) and 0.4 m (ours);
 - their time and speed metrics, including **speed within 1 m of static obstacles** (their Fig. 13), plus our clearance, near-miss and path-efficiency metrics;

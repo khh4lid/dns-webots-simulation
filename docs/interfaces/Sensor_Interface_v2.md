@@ -3,7 +3,7 @@
 *The v1 interface document is unchanged; this is the v2 revision.*
 
 **Owner of this document:** Khaled (@khh4lid) ·
-**You:** name to confirm (handle to confirm)
+**You:** Tao Wan
 
 > [!NOTE]
 > I own sensor **mounting and configuration** inside the simulator. You own raw

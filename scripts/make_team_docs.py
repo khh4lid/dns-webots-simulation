@@ -4,9 +4,8 @@ Four role guides plus two interface specifications. Numbers are pulled from the
 result files at generation time, so a document cannot quote a figure that the
 data no longer supports.
 
-Identity fields are resolved only as far as the project record supports; what
-is not on record is shown as an explicit "to confirm" rather than guessed, and
-is listed at the top of each document that needs it.
+Names come from the team list below. GitHub handles are shown only where they
+are on record.
 
 Run::
 
@@ -23,30 +22,17 @@ RESULTS = ROOT / "results" / "v2_S6"
 TEAM = ROOT / "docs" / "team"
 INTERFACES = ROOT / "docs" / "interfaces"
 
-#: Identity fields, each resolved ONLY as far as the project record supports.
-#: The brief's Section 0 was submitted twice with every field still in
-#: brackets, so nothing here is guessed: a value is filled in only where it
-#: appears in the repository or the GitHub URL. Anything else stays an explicit
-#: "to confirm", because a plausible-looking invented surname on a citation
-#: file is worse than a visible gap.
+#: The team, as named in the README and the research plan.
 #:
 #: The supervisor is referred to by role only. The name was removed from the
 #: repository at the owner's request, so this field must stay a role noun --
 #: do not reintroduce a personal name here.
 PEOPLE = {
-    # Given name and handle are on record (repository owner, project docs).
-    # The full legal name for CITATION.cff is not.
     "me_name": "Khaled",
     "me_handle": "@khh4lid",
-    "me_fullname_status": "full name to confirm",
-    # Used consistently throughout the project; surname and handle never given.
     "spencer_name": "Spencer",
-    "spencer_handle": "handle to confirm",
-    # Nothing at all is on record for this teammate.
-    "sensor_name": "name to confirm",
-    "sensor_handle": "handle to confirm",
+    "sensor_name": "Tao Wan",
     "supervisor_name": "the supervisor",
-    "supervisor_handle": "handle to confirm",
 }
 
 
@@ -113,11 +99,6 @@ FOR_SUPERVISOR = f"""# For the supervisor — one page
 **Student:** {PEOPLE['me_name']} ({PEOPLE['me_handle']}) ·
 **Supervisor:** {PEOPLE['supervisor_name']} ·
 **Contribution:** the Webots simulation environment
-
-> [!NOTE]
-> Still to confirm: my full legal name for the citation file, Spencer's surname
-> and GitHub handle, and the sensor teammate's name and handle. Everything else
-> here is final.
 
 ## What was done since v1
 
@@ -207,7 +188,7 @@ Full list: [ASSUMPTIONS.md](../verification/ASSUMPTIONS.md).
 FOR_SPENCER = f"""# For Spencer — evaluating checkpoints on the layout ladder
 
 **Owner of this document:** {PEOPLE['me_name']} ({PEOPLE['me_handle']}) ·
-**You:** {PEOPLE['spencer_name']} ({PEOPLE['spencer_handle']})
+**You:** {PEOPLE['spencer_name']}
 
 > [!IMPORTANT]
 > **Nothing of yours is in this repository.** Your `DroneNavPPO/` tree, your
@@ -317,10 +298,10 @@ rule, so there is no separate out-of-bounds outcome.
 """
 
 
-FOR_SENSOR = f"""# For the sensor and perception teammate
+FOR_SENSOR = f"""# For {PEOPLE['sensor_name']} — the LiDAR as configured, and where your processing plugs in
 
 **Owner of this document:** {PEOPLE['me_name']} ({PEOPLE['me_handle']}) ·
-**You:** {PEOPLE['sensor_name']} ({PEOPLE['sensor_handle']})
+**You:** {PEOPLE['sensor_name']}
 
 > [!NOTE]
 > I own sensor **mounting and configuration** inside the simulator. You own raw
@@ -450,7 +431,7 @@ What I was responsible for, what I delivered, and where the evidence is.
 **Supervisor:** {PEOPLE['supervisor_name']}
 
 My contribution is the **simulation environment**. I do not own the PPO policy
-(Spencer) or raw sensor processing (the perception teammate), and neither is in
+(Spencer) or raw sensor processing ({PEOPLE['sensor_name']}), and neither is in
 this repository.
 
 | # | Responsibility | Delivered | Evidence | Status |
@@ -502,15 +483,14 @@ def main() -> int:
                              "# PPO interface, v2\n\n*The v1 interface document is "
                              "unchanged; this is the v2 revision.*")),
         (INTERFACES / "Sensor_Interface_v2.md",
-         FOR_SENSOR.replace("# For the sensor and perception teammate",
+         FOR_SENSOR.replace(f"# For {PEOPLE['sensor_name']} — the LiDAR as configured, and where your "
+                            "processing plugs in",
                             "# Sensor interface, v2\n\n*The v1 interface document "
                             "is unchanged; this is the v2 revision.*")),
     ]
     for path, text in written:
         path.write_text(text, encoding="utf8")
         print(f"wrote {path.relative_to(ROOT)}")
-    tbc = [k for k, v in PEOPLE.items() if v == "TBC"]
-    print(f"\nTBC identity fields carried into the docs: {', '.join(tbc)}")
     return 0
 
 
