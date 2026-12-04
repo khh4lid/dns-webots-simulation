@@ -8,11 +8,12 @@ All notable changes to the simulation environment.
 - **Four diagrams** in `assets/diagrams/`: how the system works (`architecture.png`), the objectives (`objectives.png`), the benchmark next to our study (`benchmark.png`) and who does what (`team.png`). Built from HTML by `scripts/make_diagrams.py`.
 - **`docs/archive/PHASE1.md`**: the Phase 1 results, mirror test and verification, moved out of the README with their wording unchanged.
 - **WP-BENCH** in the research plan: Raina reviews the worlds and the evaluation protocol against the benchmark paper, with Khaled.
+- **From `feature/six-worlds-v3` (PR #10):** ordered mover seating, walking groups, cage circuits and an offset from-behind walker for the Supermarket and Street designs, which stay unregistered; the W3 table's origin column corrected. The four benchmark worlds are byte-identical (33/33 world tests).
 
 ### Changed
 - **README rebuilt**, image-first: the objectives, the system, the benchmark comparison and the team are diagrams; the paper's DOI is at the top; the plan, the decision gates and the O1–O7 table moved to `docs/RESEARCH_PLAN.md`; Phase 1 is an archive card.
 - **The team is named throughout:** Tao Wan (LiDAR processing) and Raina (benchmark review). Name placeholders are gone from the generated team guides (`scripts/make_team_docs.py`), the baselines README and `CITATION.cff`.
-- **Research plan:** objectives O1–O7 with their "done when" tests; WP-ENV status (the four worlds pass W1–W5 and W7, seed lists frozen); gates restated with their pass criteria; the timeline counts weeks from 28 Nov 2026 and has Raina's column.
+- **Research plan:** objectives O1–O7 with their "done when" tests; WP-ENV status (the four worlds pass W1–W5 and W7, seed lists frozen); gates restated with their pass criteria; the timeline counts weeks from 28 Nov 2026 and has Raina's column; teammates' week-0 tasks moved into weeks 1–2.
 - **Consistency:** one wording everywhere for what changes: a new layout every seed and a new start and goal every episode (a seed fixes one layout with 10 start/goal pairs). `WORLDS_V3.md` now states the Webots status, the Car Park's 18 × 20 m, the route rule (at most 18 m, 0.40 m clear of static bodies) and check W7.
 - `scripts/consistency_sweep.py` checks the Phase 1 wording in `docs/archive/PHASE1.md`.
 

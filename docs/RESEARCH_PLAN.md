@@ -107,7 +107,7 @@ flowchart LR
 1. **Join the manifests to the harness.** Add a closed-path motion type to `dns/scenario.py`. Load v3 manifests next to the v2 scenarios. Restart simulation time at each episode reset, because agent positions are defined from time 0.
 2. **Pass the strict reset gate (D2).** The deterministic reset misses it on 1 of 5 targets (see the [archived Phase 1 README](archive/README_v2_phase1.md#reset-reproducibility-two-cohorts-kept-apart)). Training data meant for publication waits for this.
 3. **Training surrogate** (with Spencer). Build the kinematic environment from the manifests and run the equivalence test for gate D3.
-4. **Supermarket and Street**, on the `feature/six-worlds-v3` branch: they join the set when they pass the same checks.
+4. **Supermarket and Street** (designed in `benchworlds/designs.py`, not registered): they join the set when they pass the same checks.
 
 **Done when:** all four worlds pass W1–W7; the harness runs v3 manifests; contract tests pass.
 
@@ -220,8 +220,8 @@ flowchart LR
 
 | Week | Khaled (ENV, EVAL) | Tao Wan (SENS) | Spencer (PPO) | Ariana (BASE) | Raina (BENCH) |
 |---|---|---|---|---|---|
-| 0 | ✔ benchmark read, gaps listed; ✔ v3 worlds generated, passing W1–W5 and W7 in Webots; ✔ seed lists frozen; gate D1 | Agree sensor v3; join W3 | Document the current PPO; agree policy v3 | Plan the port | |
-| 1–2 | Harness reads v3 manifests; reset gate D2 | Output 1 and the noise model; forward-only mask | Surrogate with Khaled; gate D3 | A\* and RRT on v2 and v3 geometry | Review the four worlds against the benchmark's scenes |
+| 0 | ✔ benchmark read, gaps listed; ✔ v3 worlds generated, passing W1–W5 and W7 in Webots; ✔ seed lists frozen | | | | |
+| 1–2 | Harness reads v3 manifests; reset gate D2; gate D1 (the supervisor) | Agree sensor v3; output 1 and the noise model; forward-only mask | Document the current PPO; agree policy v3; surrogate with Khaled (gate D3) | Plan the port; A\* and RRT on v2 and v3 geometry | Review the four worlds against the benchmark's scenes |
 | 3–5 | Harness v3 with the benchmark protocol | Output 2 (extended) | PPO v3 variants, 5 seeds each | LiDAR replanning; tracker runs | Check the harness protocol against the paper |
 | 6–7 | Run E1, E2, E4, E7 | Robustness sweeps (E3) | Ablations (E5) | Baseline runs (E1) | Comparison table with the results |
 | 8–10 | Paper: environment, evaluation | Paper: sensing | Paper: learning | Paper: baselines | Paper: comparison with the benchmark |

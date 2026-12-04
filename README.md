@@ -68,7 +68,7 @@ Their camera sees only forward, and they report collisions with pedestrians who 
 
 ## The worlds
 
-Four worlds matched to the benchmark's scenes. Every seed gives a new layout, and every episode a new start and goal. A Supermarket and a Street are on the [`feature/six-worlds-v3`](https://github.com/khh4lid/dns-webots-simulation/tree/feature/six-worlds-v3) branch.
+Four worlds matched to the benchmark's scenes. Every seed gives a new layout, and every episode a new start and goal. A Supermarket and a Street are designed in [`benchworlds/designs.py`](benchworlds/designs.py) but not registered, so no test or result uses them.
 
 <table>
 <tr>
