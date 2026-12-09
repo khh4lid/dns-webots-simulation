@@ -778,6 +778,69 @@ def _():
                                     0.0, leave + 1e-9)[3]
 
 
+def load_pedestrian():
+    """Import the scheduled-pedestrian controller as a module, by path."""
+    path = (PROJECT_ROOT / "controllers" / "dns_pedestrian" / "dns_pedestrian.py")
+    stub = types.ModuleType("controller")
+    stub.Supervisor = object
+    sys.modules.setdefault("controller", stub)
+    spec = importlib.util.spec_from_file_location("dns_pedestrian_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@test("the pedestrian controller's schedule matches the model's to 1e-6 m")
+def _():
+    # Breaks: the walker in Webots standing somewhere other than where the
+    # collision test, the ray caster and W2 all think it is. The controller
+    # cannot import the generator, so the function is copied; this is what
+    # keeps the two copies honest.
+    walker = load_pedestrian()
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    assert abs(walker.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+               - period) <= 1e-12
+    worst = 0.0
+    worst_heading = 0.0
+    for t in np.arange(0.0, 2.0 * period, 0.01):
+        mx, my, mh, mp = model.schedule_state(_SCHED_WPS, _SCHED_SPEEDS,
+                                              _SCHED_DWELL, 0.7, float(t))
+        cx, cy, ch, cp = walker.schedule_state(_SCHED_WPS, _SCHED_SPEEDS,
+                                               _SCHED_DWELL, 0.7, float(t))
+        worst = max(worst, math.dist((mx, my), (cx, cy)))
+        worst_heading = max(worst_heading, abs(mh - ch))
+        assert mp == cp, t
+    assert worst <= 1e-6, worst
+    assert worst_heading <= 1e-9, worst_heading
+
+
+@test("the controller's gait is driven by distance, so a pause stops the legs")
+def _():
+    # Breaks: a paused walker sliding or skating -- the gait advancing while the
+    # body is still, or a slow segment walked with a fast stride.
+    walker = load_pedestrian()
+    args = (_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0)
+    # distance never decreases, and matches the path length actually covered
+    previous = -1.0
+    for t in np.arange(0.0, 30.0, 0.05):
+        here = walker.schedule_distance(*args, float(t))
+        assert here >= previous - 1e-12, t
+        previous = here
+    # during the 3.5 s pause at waypoint 2 the distance is constant
+    leave = math.dist(_SCHED_WPS[0], _SCHED_WPS[1]) / _SCHED_SPEEDS[0]
+    arrive = leave + math.dist(_SCHED_WPS[1], _SCHED_WPS[2]) / _SCHED_SPEEDS[1]
+    held = {round(walker.schedule_distance(*args, arrive + d), 9)
+            for d in (0.05, 1.0, 2.0, 3.4)}
+    assert len(held) == 1, held
+    # and over one period it advances by exactly the perimeter
+    perimeter = model.loop_lengths(_SCHED_WPS)[1]
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    grew = (walker.schedule_distance(*args, period + 1.3)
+            - walker.schedule_distance(*args, 1.3))
+    assert abs(grew - perimeter) <= 1e-9, (grew, perimeter)
+
+
 @test("phase_s shifts a schedule in time and nothing else")
 def _():
     # Breaks: two scheduled walkers seeded with different phases no longer being
