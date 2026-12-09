@@ -195,3 +195,29 @@ worlds/_shell_S8d_z10.wbt -text
 worlds/_shell_S8e_back_to_ground.wbt -text
 worlds/dns_arena.wbt -text
 worlds/dns_empty.wbt -text
+
+# --------------------------------------------------------------------------
+# Phase 1 generator inputs, whose bytes are hashed.
+#
+# The opposite case to the block above. Here the committed blobs are correctly
+# LF, but `* text=auto` checks them out CRLF on Windows, and
+# `dns.generator.config_sha256` hashes the file as it is on disk:
+#
+#     sha256(generator_config.yaml)  LF  = 16f0f82d...   <- what all 12
+#                                                           scenarios record
+#     sha256(generator_config.yaml)  CRLF = 1e3df222...  <- what Windows read
+#
+# So every regenerated scenario got a new generator_config_sha256, and through
+# it a new scenario_sha256, and `reproduce.py --fast` could never report the
+# layouts as byte-identical. Nothing was wrong with the committed files.
+#
+# -text stops the filter, so the working copy is the blob byte for byte on
+# every platform. One file only: it is the generator's *input*, read and
+# hashed. config/scenarios/**' would be wrong, because the scenarios and
+# HASHES.txt are the generator's *output*, written through Python's text mode
+# and so CRLF on Windows; -text on those compares CRLF bytes against an LF
+# blob and reports all 13 as modified after every run -- the same trap as the
+# note above. They keep the `text` rule, and their recorded hashes are taken
+# from parsed content, not from file bytes, so line endings cannot reach them.
+# --------------------------------------------------------------------------
+config/scenarios/generator_config.yaml -text
