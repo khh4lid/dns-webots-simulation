@@ -50,6 +50,10 @@ WORKSPACE = PROJECT_ROOT.parent
 # clone verification, not by any test running in the dev tree.
 CONFIG_PATH = PROJECT_ROOT / "config" / "scenarios" / "generator_config.yaml"
 SCENARIO_DIR = PROJECT_ROOT / "config" / "scenarios"
+#: Where the draw report goes. The migration moved the package's 06_DATA/ to
+#: results/v2_S6/ but left `DATA` undefined, so `main()` raised NameError after
+#: writing every scenario.
+DATA = PROJECT_ROOT / "results" / "v2_S6"
 
 #: Decimal places every float in a canonical scenario is rounded to. Six is
 #: well past the simulator's own resolution (the reset error is 2.8e-6 m) and it
