@@ -703,6 +703,91 @@ def _():
         assert float(np.abs(world.space.clearance(pts) - ref).max()) < 1e-12, key
 
 
+# ---------------------------------------------------------------------------
+# the schedule motion (C1, D-20)
+# ---------------------------------------------------------------------------
+#: A four-corner circuit with a slow segment, a fast segment and two pauses.
+_SCHED_WPS = [(0.0, 0.0), (3.0, 0.0), (3.0, 2.0), (1.0, 2.5)]
+_SCHED_SPEEDS = [0.6, 1.4, 0.9, 1.25]
+_SCHED_DWELL = [2.0, 0.0, 3.5, 0.0]
+
+
+@test("a schedule with no pauses and one speed is exactly a constant-speed loop")
+def _():
+    # Breaks: the new motion drifting from loop_position, which would make every
+    # existing walker's path depend on which code path drew it.
+    speeds = [1.1] * len(_SCHED_WPS)
+    zero = [0.0] * len(_SCHED_WPS)
+    worst = max(math.dist(model.schedule_position(_SCHED_WPS, speeds, zero, 0.0, t),
+                          model.loop_position(_SCHED_WPS, 1.1, t))
+                for t in np.arange(0.0, 40.0, 0.01))
+    assert worst <= 1e-9, worst
+
+
+@test("a scheduled walker's position is continuous in time")
+def _():
+    # Breaks: a walker teleporting at a waypoint or at the end of a pause, which
+    # the LiDAR would see as an obstacle appearing from nowhere.
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    step = 1e-4
+    ceiling = max(_SCHED_SPEEDS) * step + 1e-9
+    for k in range(int(2.0 * period / step)):
+        t = k * step
+        gap = math.dist(model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t),
+                        model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t + step))
+        assert gap <= ceiling, (t, gap)
+
+
+@test("the schedule period is every segment plus every pause, and the motion repeats")
+def _():
+    # Breaks: period_s in the manifest disagreeing with the motion, so W2 would
+    # compare the checker against the wrong phase of the cycle.
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    expected = sum(_SCHED_DWELL) + sum(
+        math.dist(_SCHED_WPS[i], _SCHED_WPS[(i + 1) % len(_SCHED_WPS)]) / _SCHED_SPEEDS[i]
+        for i in range(len(_SCHED_WPS)))
+    assert abs(period - expected) <= 1e-12, (period, expected)
+    worst = max(math.dist(model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t),
+                          model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t + period))
+                for t in np.arange(0.0, 20.0, 0.01))
+    assert worst <= 1e-12, worst
+
+
+@test("a pause holds the waypoint and the incoming heading, then turns")
+def _():
+    # Breaks: the sudden turn. If the heading changed during the pause, or the
+    # walker crept, there would be no stop and no turn for the drone to meet.
+    leave = math.dist(_SCHED_WPS[0], _SCHED_WPS[1]) / _SCHED_SPEEDS[0]
+    arrive = leave + math.dist(_SCHED_WPS[1], _SCHED_WPS[2]) / _SCHED_SPEEDS[1]
+    incoming = math.atan2(_SCHED_WPS[2][1] - _SCHED_WPS[1][1],
+                          _SCHED_WPS[2][0] - _SCHED_WPS[1][0])
+    outgoing = math.atan2(_SCHED_WPS[3][1] - _SCHED_WPS[2][1],
+                          _SCHED_WPS[3][0] - _SCHED_WPS[2][0])
+    for offset in (0.01, 1.0, 3.49):
+        x, y, heading, paused = model.schedule_state(
+            _SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, arrive + offset)
+        assert paused, offset
+        assert math.dist((x, y), _SCHED_WPS[2]) <= 1e-12, offset
+        assert abs(heading - incoming) <= 1e-12, offset
+    _x, _y, heading, paused = model.schedule_state(
+        _SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, arrive + _SCHED_DWELL[2] + 1e-6)
+    assert not paused
+    assert abs(heading - outgoing) <= 1e-9, (heading, outgoing)
+    # A zero pause is no pause: the walker must not stand at waypoint 1.
+    assert not model.schedule_state(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL,
+                                    0.0, leave + 1e-9)[3]
+
+
+@test("phase_s shifts a schedule in time and nothing else")
+def _():
+    # Breaks: two scheduled walkers seeded with different phases no longer being
+    # the same walk, so a seed's movers could not be reasoned about one at a time.
+    worst = max(math.dist(model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 1.7, t),
+                          model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t + 1.7))
+                for t in np.arange(0.0, 20.0, 0.02))
+    assert worst <= 1e-12, worst
+
+
 if __name__ == "__main__":
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed, {len(SKIPPED)} skipped")
     sys.exit(1 if FAILED else 0)

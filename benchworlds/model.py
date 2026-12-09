@@ -137,7 +137,8 @@ class Agent:
     """
     id: str
     kind: str                     # pedestrian, cart, van
-    behaviour: str                # crossing, emerging, wandering, overtaking, sweep, lane
+    behaviour: str                # crossing, emerging, wandering, overtaking,
+                                  # sweep, lane, stop_and_go, sudden_turn
     waypoints: list[tuple[float, float]]
     speed: float
     shape: str = "cylinder"
@@ -151,13 +152,20 @@ class Agent:
     #: ``node.getPosition()`` has to add this to land on the footprint centre
     #: the manifest describes. Zero for pedestrians and the platform cart.
     origin_offset: float = 0.0
-    #: ``loop`` (people, pushed carts, scooters) or ``shuttle`` (vehicles).
+    #: ``loop`` (people, pushed carts, scooters), ``shuttle`` (vehicles) or
+    #: ``schedule`` (a walker who changes speed and stops, D-20).
     #: One implementation, used by the generator, the scene director, the
     #: audit, the runner and the ray caster, so they cannot drift apart (D-17).
     motion: str = "loop"
     accel: float = 1.0            # shuttle only, m/s^2
     dwell: float = 3.0            # shuttle only, s at each end
     phase: float = 0.0            # shuttle only, s of cycle offset
+    #: ``schedule`` only. ``speeds`` is the speed on segment i -> i+1, the last
+    #: entry closing the loop back to waypoint 0; ``dwells`` is the pause on
+    #: arriving at waypoint i, so ``dwells[0]`` is the pause on returning to 0.
+    #: Both are as long as ``waypoints``.
+    speeds: list[float] = field(default_factory=list)
+    dwells: list[float] = field(default_factory=list)
     #: Metres ahead of the loop's own phase. A roll cage shares its pusher's
     #: waypoints and leads by 0.8 m, which is what keeps the pair coupled
     #: without a second path to keep in step (F5 ``staff_with_cage``).
@@ -169,8 +177,31 @@ class Agent:
             return np.asarray(shuttle_position(
                 self.waypoints[0], self.waypoints[-1], self.speed, self.accel,
                 self.dwell, self.phase, t))
+        if self.motion == "schedule":
+            return np.asarray(schedule_position(
+                self.waypoints, self.speeds, self.dwells, self.phase, t))
         lead_t = (self.lead / self.speed) if self.speed > 0.0 else 0.0
         return np.asarray(loop_position(self.waypoints, self.speed, t + lead_t))
+
+    def heading(self, t: float) -> float:
+        """Where the body faces at ``t``. Only ``schedule`` holds a heading
+        through a pause; the others face the way they are travelling."""
+        if self.motion == "schedule":
+            return schedule_state(self.waypoints, self.speeds, self.dwells,
+                                  self.phase, t)[2]
+        if self.motion == "shuttle":
+            return self.yaw
+        step = 1e-3
+        here, ahead = self.position(t), self.position(t + step)
+        delta = ahead - here
+        return float(math.atan2(delta[1], delta[0]))
+
+    def paused(self, t: float) -> bool:
+        """True while a scheduled walker is standing at a waypoint (W2)."""
+        if self.motion != "schedule":
+            return False
+        return schedule_state(self.waypoints, self.speeds, self.dwells,
+                              self.phase, t)[3]
 
     def motion_record(self) -> dict:
         """The manifest's description of how this body moves (F4.5)."""
@@ -183,6 +214,14 @@ class Agent:
                     "phase_s": _r(self.phase),
                     "period_s": _r(shuttle_period(span, self.speed, self.accel,
                                                   self.dwell))}
+        if self.motion == "schedule":
+            return {"type": "schedule",
+                    "waypoints": [_r(w) for w in self.waypoints],
+                    "speeds_mps": [_r(v) for v in self.speeds],
+                    "dwell_s": [_r(d) for d in self.dwells],
+                    "phase_s": _r(self.phase),
+                    "period_s": _r(schedule_period(self.waypoints, self.speeds,
+                                                   self.dwells))}
         return {"type": "loop", "waypoints": [_r(w) for w in self.waypoints],
                 "speed_mps": _r(self.speed), "lead_m": _r(self.lead),
                 "period_s": _r(self.perimeter / self.speed)}
@@ -213,6 +252,8 @@ class Agent:
         if self.motion == "shuttle":
             return shuttle_period(math.dist(self.waypoints[0], self.waypoints[-1]),
                                   self.speed, self.accel, self.dwell)
+        if self.motion == "schedule":
+            return schedule_period(self.waypoints, self.speeds, self.dwells)
         return self.perimeter / self.speed
 
     def record(self) -> dict:
@@ -252,6 +293,81 @@ def loop_position(waypoints: Sequence[Sequence[float]], speed: float,
             return (float(a[0] + u * (b[0] - a[0])), float(a[1] + u * (b[1] - a[1])))
         s -= length
     return float(waypoints[0][0]), float(waypoints[0][1])   # unreachable
+
+
+# --- the timed closed loop (D-20) ------------------------------------------
+# A walker who only ever holds one speed cannot be the pedestrian the benchmark
+# names in gap G2: someone who stops, or turns on the spot, in front of the
+# drone. ``schedule`` keeps the closed loop of ``loop_position`` and adds two
+# things to it: a speed per segment, and a pause on arriving at each waypoint.
+# Both stay exact functions of time -- no integrator, no state -- so the
+# generator, the controller inside Webots, the W2 checker and the evaluation
+# harness can each compute the same position without talking to one another.
+# That is why the three functions below are copied verbatim into
+# ``controllers/dns_pedestrian``, ``tests/client_validate_v3.py`` and
+# ``dns/scenario.py`` rather than imported: those run in separate processes,
+# and a test pins every copy to this one to 1e-6 m (D-20).
+def schedule_period(waypoints: Sequence[Sequence[float]],
+                    speeds_mps: Sequence[float],
+                    dwell_s: Sequence[float]) -> float:
+    """One full cycle: every segment walked, every pause taken."""
+    n = len(waypoints)
+    total = float(sum(dwell_s[i] for i in range(n)))
+    for i in range(n):
+        length = math.dist(waypoints[i], waypoints[(i + 1) % n])
+        speed = speeds_mps[i]
+        if speed > 0.0:
+            total += length / speed
+    return total
+
+
+def schedule_state(waypoints: Sequence[Sequence[float]],
+                   speeds_mps: Sequence[float],
+                   dwell_s: Sequence[float],
+                   phase_s: float, t: float) -> tuple[float, float, float, bool]:
+    """``(x, y, heading_rad, paused)`` for a walker on a timed closed loop.
+
+    At ``tau = 0`` the walker leaves waypoint 0 towards waypoint 1. On arriving
+    at waypoint k it pauses ``dwell_s[k]`` seconds, holding the heading it came
+    in on, then turns onto the next segment; ``dwell_s[0]`` is the pause on
+    returning to waypoint 0, at the end of the cycle. A large angle at the end
+    of a pause is the sudden turn (D-22).
+    """
+    n = len(waypoints)
+    period = schedule_period(waypoints, speeds_mps, dwell_s)
+    if period <= 0.0:
+        return (float(waypoints[0][0]), float(waypoints[0][1]), 0.0, True)
+    tau = (t + phase_s) % period
+    for i in range(n):
+        a, b = waypoints[i], waypoints[(i + 1) % n]
+        length = math.dist(a, b)
+        speed = speeds_mps[i]
+        heading = (math.atan2(b[1] - a[1], b[0] - a[0]) if length > 0.0 else 0.0)
+        walk = (length / speed) if speed > 0.0 else 0.0
+        if tau < walk:
+            u = tau / walk
+            return (float(a[0] + u * (b[0] - a[0])),
+                    float(a[1] + u * (b[1] - a[1])), heading, False)
+        tau -= walk
+        rest = dwell_s[(i + 1) % n]
+        if tau < rest:
+            return (float(b[0]), float(b[1]), heading, True)
+        tau -= rest
+    # Floating-point residue in the last pause: hold waypoint 0 on the heading
+    # of the closing segment.
+    a, b = waypoints[n - 1], waypoints[0]
+    return (float(b[0]), float(b[1]),
+            math.atan2(b[1] - a[1], b[0] - a[0]), True)
+
+
+def schedule_position(waypoints: Sequence[Sequence[float]],
+                      speeds_mps: Sequence[float],
+                      dwell_s: Sequence[float],
+                      phase_s: float, t: float) -> tuple[float, float]:
+    """Where a scheduled walker is at time ``t``."""
+    x, y, _heading, _paused = schedule_state(waypoints, speeds_mps, dwell_s,
+                                             phase_s, t)
+    return (x, y)
 
 
 def shuttle_period(span: float, v_max: float, a_max: float, dwell: float) -> float:
