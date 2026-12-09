@@ -331,7 +331,7 @@ def schedule_state(waypoints: Sequence[Sequence[float]],
     at waypoint k it pauses ``dwell_s[k]`` seconds, holding the heading it came
     in on, then turns onto the next segment; ``dwell_s[0]`` is the pause on
     returning to waypoint 0, at the end of the cycle. A large angle at the end
-    of a pause is the sudden turn (D-22).
+    of a pause is a turn on the spot.
     """
     n = len(waypoints)
     period = schedule_period(waypoints, speeds_mps, dwell_s)
