@@ -766,8 +766,30 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
     path_w = [tuple(round(v, 5) for v in to_w(p)) for p in a.waypoints]
     if a.kind == "pedestrian":
         (x0, y0), (x1, y1) = path_w[0], path_w[1]
-        trajectory = ", ".join(f"{num(px)} {num(py)}" for px, py in path_w)
         look = a.look
+        if a.motion == "schedule":
+            # A scheduled walker needs our own controller: Webots' pedestrian
+            # takes one speed and no pauses. The schedule goes across in
+            # Webots coordinates, like --trajectory before it, and the node is
+            # placed where the model says the walker is at t = 0, because
+            # phase_s shifts the cycle and simulationReset() restores the
+            # world file's pose for W5 to compare against.
+            plan = {"waypoints": [[px, py] for px, py in path_w],
+                    "speeds_mps": [round(v, 9) for v in a.speeds],
+                    "dwell_s": [round(d, 9) for d in a.dwells],
+                    "phase_s": round(a.phase, 9)}
+            x0, y0 = to_w(tuple(a.position(0.0)))
+            node = w.node("Pedestrian", f"AGENT_{a.id.upper()}",
+                          translation=(round(x0, 5), round(y0, 5), PEDESTRIAN_ROOT_Z),
+                          rotation=rot(-a.heading(0.0)), name=a.id,
+                          controller="dns_pedestrian",
+                          controllerArgs=MF((
+                              "--schedule="
+                              + json.dumps(plan, separators=(",", ":")),)),
+                          shirtColor=colour(look["shirt"]), pantsColor=colour(look["pants"]),
+                          shoesColor=colour(look["shoes"]), skinColor=colour(look["skin"]))
+            return node, None
+        trajectory = ", ".join(f"{num(px)} {num(py)}" for px, py in path_w)
         node = w.node("Pedestrian", f"AGENT_{a.id.upper()}",
                       translation=(x0, y0, PEDESTRIAN_ROOT_Z),
                       rotation=rot(math.atan2(y1 - y0, x1 - x0)), name=a.id,

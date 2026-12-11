@@ -29,11 +29,13 @@ from .assets import (DEFAULT_URL_FORM, RAW_BASE, URL_FORMS, WEBOTS_COMMIT, WEBOT
                      tag_source_dir, verify_against_source)
 from .designs import (DESIGNS, PANTS, SHIRTS, SHOES, SKIN, TIERS, VAN_COLOURS, Design,
                       footprint_gap, pick, wall_gap)
-from .model import (BENCHMARK_GOAL_TOLERANCE_M, CHECK_WINDOW_S, COLLIDER_MIN_TOP_M,
+from .model import (BENCHMARK_GOAL_TOLERANCE_M, CHECK_DT_S, CHECK_WINDOW_S,
+                    COLLIDER_MIN_TOP_M,
                     COMMAND_PERIOD_S, CRUISE_ALTITUDE_M, DECOR_MAX_TOP_M, DRONE_RADIUS_M,
                     GOAL_TOLERANCE_M, HORIZON_STEPS, LIDAR_RANGE_M, LOWEST_AIRFRAME_M,
                     OVERHEAD_MIN_BOTTOM_M, SCAN_PLANE_M, Agent, Collider, Decor, band_violation,
-                    check_times, loop_position, round_corners,
+                    check_times, loop_lengths, loop_position, round_corners,
+                    schedule_period, schedule_position, schedule_state,
                     shuttle_period, shuttle_position)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +80,50 @@ PAIR_SPREAD_M = 1.5
 #: mover-clearance threshold so the rule holds for the point actually chosen
 #: and not merely for the cell centre it came from.
 SAMPLE_MARGIN_M = 0.10
+
+# ---------------------------------------------------------------------------
+# v3.2 movers: the numbers behind rules R1-R7
+# ---------------------------------------------------------------------------
+#: R1 (D-23). The benchmark samples walking speed in this range (p. 8), so a
+#: segment speed outside it would not be a pedestrian any more. A
+#: ``stop_and_go`` walker must also hold one segment at or below
+#: ``SLOW_SEGMENT_MAX`` and one at or above ``FAST_SEGMENT_MIN``, or "its speed
+#: changes" would be true on paper and invisible in a scan.
+WALK_SPEED_RANGE = (0.5, 1.5)
+SLOW_SEGMENT_MAX = 0.7
+FAST_SEGMENT_MIN = 1.2
+#: R2 (D-24). Shorter than 1.5 s is a stumble rather than a stop, and longer
+#: than 4.0 s and the drone has usually passed before the walker moves again.
+DWELL_RANGE = (1.5, 4.0)
+MAX_PAUSES = 2
+#: R2. A passage is "narrow" when a static body is closer than half of 1.6 m,
+#: which is how a doorway is excluded without naming doors: a 1.0 m door gives
+#: 0.5 m of clearance at its centre. Standing still there would seal the only
+#: way through, which is a blocked world, not a hazard.
+PAUSE_PASSAGE_MIN_M = 1.6
+PAUSE_START_GOAL_MIN_M = 1.5
+#: R3 (D-25). Close enough that the drone meets the walker inside the 5 m the
+#: LiDAR sees, far enough that it is never standing on the centreline. It must
+#: hold for at least ``MEET_MIN_PAIRS`` of the seed's ten pairs, so the hazard
+#: is not a private feature of one episode.
+MEET_RANGE_M = (0.6, 1.5)
+MEET_MIN_PAIRS = 3
+#: R4 (D-21). A turn the drone cannot plan around: at least a right angle,
+#: completed inside one 0.2 s control step.
+TURN_RANGE_RAD = (math.pi / 2, math.pi)
+#: R5 (D-27). Two walkers at 0.30 m radius touch at 0.60 m centre to centre,
+#: so 0.65 m is the smallest separation that is never a collision, sampled over
+#: a window long enough to cover the slowest loop.
+WALKER_GAP_M = 0.65
+WALKER_GAP_WINDOW_S = 120.0
+#: R7 (D-28). A route point blocked for longer than this has no free passage
+#: left: at the drone's 0.6 m/s planning speed, 4.0 s is 2.4 m of its route.
+#: The footprint is inflated by the D-15 route clearance, so "covered" means
+#: the drone could not pass even on the centreline.
+COVER_MAX_S = 4.0
+COVER_HORIZON_S = EPISODE_SECONDS
+COVER_DT_S = 0.1
+ROUTE_SAMPLE_M = 0.2
 
 
 # ---------------------------------------------------------------------------
@@ -306,6 +352,21 @@ class Ctx:
     #: The AgentSpec being seated, so a behaviour can read fields the
     #: three-argument signature does not carry (a group walker needs its id).
     spec: object = None
+    #: All ten episodes, set only for the v3.2 stream-4 pass. When present,
+    #: ``would_accept`` widens R6 from pair 0 to every pair (D-22): the pairs
+    #: already exist by then, so a new mover can be held to all of them.
+    episodes: list = field(default_factory=list)
+    #: R5 is sampled over 120 s, six times the 20 s check window, so the tracks
+    #: it needs are cached per seated mover. Rebuilding them for every rejected
+    #: draw made the stream-4 pass the slowest thing in the generator.
+    long_tracks: dict = field(default_factory=dict)
+
+    def long_track(self, agent: Agent) -> np.ndarray:
+        """``agent``'s track over the R5 window. Only for seated movers, whose
+        ids are stable: a candidate is redrawn under the same id."""
+        if agent.id not in self.long_tracks:
+            self.long_tracks[agent.id] = positions(agent, long_times())
+        return self.long_tracks[agent.id]
 
     def would_accept(self, agent: Agent) -> bool:
         """Every rule an agent must meet, **without** letting it join.
@@ -342,10 +403,33 @@ class Ctx:
             return False
         if surface_gap_series(agent, track, self.goal).min() < GOAL_AGENT_GAP_M:
             return False
+        # R6, widened. Pair 0 is checked above because that is all v3.1 had;
+        # the stream-4 pass knows all ten and holds a new mover to every one.
+        for episode in self.episodes:
+            if surface_gap_series(agent, track, episode.start).min() < START_AGENT_GAP_M:
+                return False
+            if surface_gap_series(agent, track, episode.goal).min() < GOAL_AGENT_GAP_M:
+                return False
         for other in self.agents:
             if agent_gap_series(agent, track, other, self.tracks[other.id]).min() \
                     < AGENT_AGENT_GAP_M:
                 return False
+        # R5: walkers keep further apart than the bare no-overlap rule, over a
+        # window long enough for the slowest loop to come round. Screened on
+        # the 40 s track already in hand, which rejects most draws, before
+        # paying for the full 120 s one.
+        if agent.kind == "pedestrian" and self.episodes:
+            walkers = [o for o in self.agents if o.kind == "pedestrian"]
+            for other in walkers:
+                if float(np.linalg.norm(track - self.tracks[other.id],
+                                        axis=1).min()) < WALKER_GAP_M:
+                    return False
+            if walkers:
+                mine = positions(agent, long_times())
+                for other in walkers:
+                    if float(np.linalg.norm(mine - self.long_track(other),
+                                            axis=1).min()) < WALKER_GAP_M:
+                        return False
         return True
 
     def accept(self, agent: Agent) -> bool:
@@ -575,6 +659,478 @@ def b_overtaking(ctx, aid, speed):
         if ctx.accept(agent):
             return agent
     return None
+
+
+# ---------------------------------------------------------------------------
+# v3.2 behaviours: a walker who stops, a walker who turns, a van in a bay
+# ---------------------------------------------------------------------------
+def meeting_pairs(episodes, point) -> int:
+    """How many of the seed's pairs a point is a hazard for (R3).
+
+    "Hazard" is the D-25 band: far enough off the centreline that the walker is
+    never standing on the route, close enough that the drone meets it.
+    """
+    low, high = MEET_RANGE_M
+    return sum(1 for e in episodes
+               if low <= distance_to_polyline(point, e.route) <= high)
+
+
+def pause_allowed(ctx, point) -> bool:
+    """R2's placement rules for a point a walker stands still at."""
+    if float(ctx.walk.clearance(point)[0]) < PAUSE_PASSAGE_MIN_M / 2.0:
+        return False
+    for e in ctx.episodes:
+        if min(math.dist(point, e.start), math.dist(point, e.goal)) \
+                < PAUSE_START_GOAL_MIN_M:
+            return False
+    return True
+
+
+_LONG_TIMES: np.ndarray | None = None
+
+
+def long_times() -> np.ndarray:
+    """The R5 sampling grid: every 0.1 s over 120 s. Built once."""
+    global _LONG_TIMES
+    if _LONG_TIMES is None:
+        _LONG_TIMES = np.arange(0.0, WALKER_GAP_WINDOW_S + 1e-9, CHECK_DT_S)
+    return _LONG_TIMES
+
+
+def polyline_distances(points: np.ndarray, route) -> np.ndarray:
+    """Distance from every point to a polyline. Vectorised ``distance_to_polyline``."""
+    best = np.full(len(points), np.inf)
+    for a, b in zip(route[:-1], route[1:]):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        along = b - a
+        length2 = float(along @ along)
+        if length2 <= 1e-18:
+            best = np.minimum(best, np.linalg.norm(points - a, axis=1))
+            continue
+        u = np.clip(((points - a) @ along) / length2, 0.0, 1.0)
+        foot = a + u[:, None] * along
+        best = np.minimum(best, np.linalg.norm(points - foot, axis=1))
+    return best
+
+
+def hazard_points(ctx, need: float, n: int = 90,
+                  clear_of_movers: bool = False) -> list[tuple[float, float]]:
+    """Free cells that satisfy R3 and R2, in random order.
+
+    Sampling the hazard first and building the walk around it is what makes
+    these behaviours placeable: picking a loop and hoping one of its corners
+    lands in a 0.9 m-wide band beside three different routes almost never
+    works. Done over the whole cell grid at once, because doing it cell by cell
+    costs ten polyline distances per cell and dominated the generator.
+    """
+    floor = max(need, PAUSE_PASSAGE_MIN_M / 2.0)
+    idx = np.flatnonzero(ctx.walk.cell_clear >= floor)
+    if idx.size == 0:
+        return []
+    cells = ctx.walk.cells[idx]
+    low, high = MEET_RANGE_M
+    # Narrowed to where R3 and R7 can both hold -- see WALK_ROUTE_GAP_M.
+    low = max(low, WALK_ROUTE_GAP_M)
+    met = np.zeros(len(cells), int)
+    keep = np.ones(len(cells), bool)
+    for e in ctx.episodes:
+        d = polyline_distances(cells, e.route)
+        met += ((d >= low) & (d <= high)).astype(int)
+        keep &= d >= WALK_ROUTE_GAP_M
+        keep &= np.linalg.norm(cells - np.asarray(e.start, float), axis=1) \
+            >= PAUSE_START_GOAL_MIN_M
+        keep &= np.linalg.norm(cells - np.asarray(e.goal, float), axis=1) \
+            >= PAUSE_START_GOAL_MIN_M
+    if clear_of_movers:
+        # A walker that stands still has no timing left to save it: for the
+        # seconds it is stopped it is a fixed body, so anyone whose path runs
+        # through that spot will reach it sooner or later. The point is
+        # therefore screened against every seated mover's whole path, not
+        # against where it happens to be at some sampled instant (R5, D-27).
+        for mover in ctx.agents:
+            closed = list(mover.waypoints) + [mover.waypoints[0]]
+            d = polyline_distances(cells, closed)
+            if mover.kind == "pedestrian":
+                keep &= d >= WALKER_GAP_M
+            else:
+                keep &= d >= (mover.bounding_radius + PEDESTRIAN_RADIUS_M
+                              + AGENT_AGENT_GAP_M)
+    ok = np.flatnonzero((met >= MEET_MIN_PAIRS) & keep)
+    if ok.size == 0:
+        return []
+    picked = ctx.rng.permutation(ok)[:n]
+    return [tuple(map(float, cells[i])) for i in picked]
+
+
+def schedule_from_anchors(ctx, anchors, speeds, pauses, radius):
+    """Route a closed walk through ``anchors`` and spread the schedule onto it.
+
+    The brief's "3 to 5 waypoints" are these anchors: one speed per anchor-to-
+    anchor leg, and a pause at the anchors named in ``pauses``. A straight leg
+    between two anchors walks through walls in the Office, so each leg is routed
+    the way every other walker's is, and every sub-segment of a leg inherits
+    that leg's speed. The number of anchors is therefore still readable off the
+    result, as the number of runs of equal speed (D-23).
+
+    Returns ``(waypoints, segment_speeds, dwells)`` or ``None``.
+    """
+    waypoints: list[tuple[float, float]] = []
+    segment_speeds: list[float] = []
+    at: list[int] = []
+    for i, (a, b) in enumerate(zip(anchors, anchors[1:] + anchors[:1])):
+        leg = ctx.walk.route(a, b, radius)
+        if leg is None or len(leg) < 2:
+            return None
+        at.append(len(waypoints))
+        waypoints.extend(tuple(map(float, p)) for p in leg[:-1])
+        segment_speeds.extend([speeds[i]] * (len(leg) - 1))
+    if len(waypoints) < 3 or len(waypoints) != len(segment_speeds):
+        return None
+    # Duplicate vertices would make a zero-length segment, which is a divide by
+    # zero in the schedule and a rejected leg in would_accept.
+    closed = waypoints + waypoints[:1]
+    if min(math.dist(p, q) for p, q in zip(closed[:-1], closed[1:])) < 0.05:
+        return None
+    dwells = [0.0] * len(waypoints)
+    for i, hold in pauses.items():
+        dwells[at[i]] = hold
+    return waypoints, segment_speeds, dwells
+
+
+def clears_mover_paths(ctx, xy, radius: float) -> bool:
+    """Is a point clear of every seated mover's whole path? R5 in space alone.
+
+    Stronger than R5 needs, because R5 compares positions at the same instant.
+    Used while drawing, where it is far cheaper to keep a new walker's loop out
+    of the existing traffic than to redraw its phase until the two happen to
+    miss each other.
+    """
+    here = np.asarray([xy], float)
+    for mover in ctx.agents:
+        closed = list(mover.waypoints) + [mover.waypoints[0]]
+        gap = float(polyline_distances(here, closed)[0])
+        if mover.kind == "pedestrian":
+            if gap < WALKER_GAP_M:
+                return False
+        elif gap < mover.bounding_radius + radius + AGENT_AGENT_GAP_M:
+            return False
+    return True
+
+
+#: R3's band, raised to where a walker can satisfy R7 at the same time (D-28).
+#: R3 asks for 0.6-1.5 m from a route centreline; a 0.30 m walker inflated by
+#: the D-15 route clearance reaches 0.70 m, so anything inside 0.70 m covers
+#: route points by construction. The band is therefore narrowed, never widened:
+#: every point in it still satisfies R3 as written.
+WALK_ROUTE_GAP_M = ROUTE_CLEARANCE_M + PEDESTRIAN_RADIUS_M
+
+
+def path_clears_routes(ctx, waypoints, gap: float) -> bool:
+    """Does a closed walk keep ``gap`` from every pair's route centreline?
+
+    This is how a v3.2 walker satisfies R7 exactly rather than on average: if
+    no point of the walk ever comes within the inflated footprint's reach of a
+    route, no route point is covered for any time at all.
+
+    Both directions are measured. Checking only the walk's vertices against the
+    route would miss a long leg sliding past a route corner.
+    """
+    closed = list(waypoints) + [waypoints[0]]
+    mine = np.asarray(closed, float)
+    for e in ctx.episodes:
+        theirs = np.asarray(e.route, float)
+        if float(polyline_distances(mine, e.route).min()) < gap:
+            return False
+        if float(polyline_distances(theirs, closed).min()) < gap:
+            return False
+    return True
+
+
+def point_clears_endpoints(ctx, xy, radius: float) -> bool:
+    """R6 for one point: outside every pair's start and goal keep-out."""
+    for e in ctx.episodes:
+        if math.dist(xy, e.start) < START_AGENT_GAP_M + radius:
+            return False
+        if math.dist(xy, e.goal) < GOAL_AGENT_GAP_M + radius:
+            return False
+    return True
+
+
+def path_clears_endpoints(ctx, waypoints, radius: float) -> bool:
+    """R6 for a whole walk, measured against the path rather than its samples.
+
+    A walker only ever occupies its own closed path, so the distance from each
+    pair's start and goal to that path is the exact test; checking sampled
+    positions, as ``would_accept`` does, can only be looser. Screening here is
+    what makes these walkers placeable at all: R3 pulls them onto the route
+    corridors, and the twenty start and goal points sit on those same routes.
+    """
+    if not ctx.episodes:
+        return True
+    closed = list(waypoints) + [waypoints[0]]
+    starts = np.asarray([e.start for e in ctx.episodes], float)
+    goals = np.asarray([e.goal for e in ctx.episodes], float)
+    return (float(polyline_distances(starts, closed).min()) >= START_AGENT_GAP_M + radius
+            and float(polyline_distances(goals, closed).min()) >= GOAL_AGENT_GAP_M + radius)
+
+
+def turn_angle(waypoints, k: int) -> float:
+    """Heading change at waypoint ``k`` of a closed walk, in radians."""
+    n = len(waypoints)
+    a, b, c = waypoints[(k - 1) % n], waypoints[k], waypoints[(k + 1) % n]
+    into = math.atan2(b[1] - a[1], b[0] - a[0])
+    away = math.atan2(c[1] - b[1], c[0] - b[0])
+    return abs((away - into + math.pi) % (2.0 * math.pi) - math.pi)
+
+
+def schedule_speeds(rng, n: int) -> list[float]:
+    """``n`` segment speeds in the walking range, one slow and one brisk (R1)."""
+    lo, hi = WALK_SPEED_RANGE
+    speeds = [float(rng.uniform(lo, hi)) for _ in range(n)]
+    slow = int(rng.integers(n))
+    fast = int(rng.integers(n))
+    while fast == slow:
+        fast = int(rng.integers(n))
+    speeds[slow] = float(rng.uniform(lo, SLOW_SEGMENT_MAX))
+    speeds[fast] = float(rng.uniform(FAST_SEGMENT_MIN, hi))
+    return speeds
+
+
+def walker_look(rng) -> dict:
+    return {"shirt": pick(rng, SHIRTS), "pants": pick(rng, PANTS),
+            "shoes": pick(rng, SHOES), "skin": pick(rng, SKIN)}
+
+
+def b_stop_and_go(ctx, aid, speed):
+    """A short circuit walked at changing speed, with one or two stops (D-23).
+
+    The stop is the point of it: the benchmark names a pedestrian who halts in
+    front of the drone as a failure case, and a walker holding one speed for
+    ever can never produce one.
+    """
+    rng = ctx.rng
+    need = PEDESTRIAN_RADIUS_M + 0.15
+    radius = PEDESTRIAN_RADIUS_M + 0.06
+    # Two passes. The first keeps the pause out of every existing mover's path,
+    # which is what a walker standing still really needs. A world as tight as
+    # the Office can leave no such cell at all, so the second pass drops that
+    # screen and leans on redrawing the phase instead; if neither seats the
+    # walker, the world keeps the largest count that passes (C5).
+    for strict in (True, False):
+        spots = hazard_points(ctx, need, n=20, clear_of_movers=strict)
+        for stop in spots:
+            for _ in range(6):
+                count = int(rng.integers(3, 6))          # 3 to 5 anchors
+                anchors = [stop]
+                for _ in range(count - 1):
+                    for _try in range(40):
+                        q = np.asarray(stop, float) + rng.uniform(-3.0, 3.0, 2)
+                        if (ctx.design.inside(q, 0.5)
+                                and ctx.walk.clearance(q)[0] >= need
+                                and point_clears_endpoints(ctx, q, PEDESTRIAN_RADIUS_M)
+                                and (not strict
+                                     or clears_mover_paths(ctx, q, PEDESTRIAN_RADIUS_M))):
+                            anchors.append((float(q[0]), float(q[1])))
+                            break
+                if len(anchors) != count:
+                    continue
+                agent = _try_stop_and_go(ctx, aid, anchors, count, radius)
+                if agent is not None:
+                    return agent
+    return None
+
+
+def _try_stop_and_go(ctx, aid, anchors, count, radius):
+    """One stop_and_go geometry: build its schedule and look for a free phase."""
+    rng = ctx.rng
+    speeds = schedule_speeds(rng, count)
+    # The pause on returning to anchor 0, the hazard this walk is built around.
+    # A second one is allowed at another anchor that also meets R3 and R2 --
+    # never more, so R2's cap of two always holds.
+    pauses = {0: float(rng.uniform(*DWELL_RANGE))}
+    if rng.random() < 0.5:
+        spare = [k for k in range(1, count)
+                 if meeting_pairs(ctx.episodes, anchors[k]) >= MEET_MIN_PAIRS
+                 and pause_allowed(ctx, anchors[k])]
+        if spare:
+            pauses[int(rng.choice(spare))] = float(rng.uniform(*DWELL_RANGE))
+    made = schedule_from_anchors(ctx, anchors, speeds, pauses, radius)
+    if made is None:
+        return None
+    waypoints, segment_speeds, dwells = made
+    if not 5.0 <= loop_lengths(waypoints)[1] <= 40.0:
+        return None
+    if not path_clears_endpoints(ctx, waypoints, PEDESTRIAN_RADIUS_M):
+        return None
+    # The geometry is settled; whether this walker clears the others is a
+    # question of timing, so the phase is redrawn before the routing is thrown
+    # away -- routing is by far the expensive part.
+    for _ in range(16):
+        agent = Agent(aid, "pedestrian", "stop_and_go", waypoints,
+                      max(segment_speeds),
+                      radius=PEDESTRIAN_RADIUS_M, top=PEDESTRIAN_TOP_M,
+                      motion="schedule", speeds=segment_speeds, dwells=dwells,
+                      phase=float(rng.uniform(0.0, 20.0)), look=walker_look(rng))
+        if ctx.accept(agent):
+            return agent
+    return None
+
+
+def b_sudden_turn(ctx, aid, speed):
+    """A walker who changes heading by 90-180 degrees in one step (D-21).
+
+    The corner is left sharp, which is the deliberate exception to D-17. In the
+    four benchmark worlds walker loops were never rounded anyway -- D-17's arcs
+    are applied to carts and to the unregistered worlds' movers -- so what is
+    new here is that the angle is *forced* into the 90-180 degree band at a
+    point the drone actually reaches, instead of being whatever the draw gave.
+    """
+    rng = ctx.rng
+    need = PEDESTRIAN_RADIUS_M + 0.15
+    radius = PEDESTRIAN_RADIUS_M + 0.06
+    low, high = TURN_RANGE_RAD
+    for turn in hazard_points(ctx, need, n=20):
+        for _ in range(8):
+            heading = float(rng.uniform(0.0, 2.0 * math.pi))
+            change = float(rng.uniform(low, high)) * float(pick(rng, (-1.0, 1.0)))
+            into = np.array([math.cos(heading), math.sin(heading)])
+            away = np.array([math.cos(heading + change), math.sin(heading + change)])
+            a = np.asarray(turn, float) - into * float(rng.uniform(1.5, 3.5))
+            b = np.asarray(turn, float) + away * float(rng.uniform(1.5, 3.5))
+            if not (ctx.design.inside(a, 0.5) and ctx.design.inside(b, 0.5)):
+                continue
+            if min(ctx.walk.clearance(a)[0], ctx.walk.clearance(b)[0]) < need:
+                continue
+            if not (point_clears_endpoints(ctx, a, PEDESTRIAN_RADIUS_M)
+                    and point_clears_endpoints(ctx, b, PEDESTRIAN_RADIUS_M)):
+                continue
+            anchors = [(float(a[0]), float(a[1])), turn, (float(b[0]), float(b[1]))]
+            # Speed may change after the turn, so this is a schedule too, with
+            # no pause: the hazard is the heading, not a stop.
+            speeds = [float(rng.uniform(*WALK_SPEED_RANGE)) for _ in anchors]
+            made = schedule_from_anchors(ctx, anchors, speeds, {}, radius)
+            if made is None:
+                continue
+            waypoints, segment_speeds, dwells = made
+            # Routing the legs can soften the corner it was drawn for, so the
+            # angle is measured on the path that will actually be walked. The
+            # turn waypoint is anchor 1, and A* leaves anchors in place.
+            try:
+                k = waypoints.index(turn)
+            except ValueError:
+                continue
+            if not low <= turn_angle(waypoints, k) <= high:
+                continue
+            if not path_clears_endpoints(ctx, waypoints, PEDESTRIAN_RADIUS_M):
+                continue
+            for _ in range(16):
+                agent = Agent(aid, "pedestrian", "sudden_turn", waypoints,
+                              max(segment_speeds),
+                              radius=PEDESTRIAN_RADIUS_M, top=PEDESTRIAN_TOP_M,
+                              motion="schedule", speeds=segment_speeds, dwells=dwells,
+                              phase=float(rng.uniform(0.0, 20.0)),
+                              look=walker_look(rng))
+                if ctx.accept(agent):
+                    return agent
+    return None
+
+
+def b_bay_vehicle(ctx, aid, speed):
+    """A van reversing out of an empty bay and driving back in (D-26).
+
+    A shuttle, so it keeps one heading and never needs a turning circle: it
+    backs out towards the aisle, waits, and drives forward into the bay again.
+    """
+    rng = ctx.rng
+    bays = ctx.design.free_bays(ctx.space.colliders)
+    if not bays:
+        return None
+    for idx in rng.permutation(len(bays)):
+        x, sign, parked_y = bays[int(idx)]
+        for _ in range(24):
+            # A little freedom across the bay and in how deep it sits: the
+            # neighbouring vans are parked with a yaw jitter, so a bay is not
+            # always square, and one free bay per seed is common.
+            here = x + float(rng.uniform(-0.25, 0.25))
+            deep = parked_y - sign * float(rng.uniform(0.0, 0.3))
+            span = float(rng.uniform(1.5, 3.5))
+            agent = Agent(aid, "van", "bay_vehicle",
+                          [(here, deep), (here, deep - sign * span)],
+                          float(min(speed, 1.4)), shape="box", size_xy=VAN_SIZE,
+                          yaw=float(sign * math.pi / 2), top=VAN_TOP,
+                          origin_offset=VAN_BODY_OFFSET, motion="shuttle",
+                          accel=float(rng.uniform(0.5, 0.9)),
+                          dwell=float(rng.uniform(*DWELL_RANGE)),
+                          phase=float(rng.uniform(0.0, 20.0)),
+                          look={"colour": pick(rng, VAN_COLOURS)})
+            if ctx.accept(agent):
+                return agent
+    return None
+
+
+# ---------------------------------------------------------------------------
+# R7: free passage
+# ---------------------------------------------------------------------------
+def route_points(route) -> np.ndarray:
+    """A route's centreline sampled every ``ROUTE_SAMPLE_M``."""
+    pts = [np.asarray(route[0], float)]
+    for a, b in zip(route[:-1], route[1:]):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        length = float(np.linalg.norm(b - a))
+        steps = max(1, int(math.ceil(length / ROUTE_SAMPLE_M)))
+        for k in range(1, steps + 1):
+            pts.append(a + (b - a) * (k / steps))
+    return np.asarray(pts, float)
+
+
+def blocked_grid(agents, pts: np.ndarray) -> np.ndarray:
+    """``(time, route point)`` mask: is the point inside an inflated footprint?"""
+    times = np.arange(0.0, COVER_HORIZON_S + 1e-9, COVER_DT_S)
+    blocked = np.zeros((len(times), len(pts)), bool)
+    for agent in agents:
+        track = positions(agent, times)
+        if agent.shape == "cylinder":
+            gap = np.linalg.norm(track[:, None, :] - pts[None, :, :], axis=2) - agent.radius
+        else:
+            centres = np.repeat(track, len(pts), axis=0)
+            points = np.tile(pts, (len(times), 1))
+            gap = box_gap(agent.size_xy, agent.yaw, centres,
+                          points).reshape(len(times), len(pts))
+        blocked |= gap < ROUTE_CLEARANCE_M
+    return blocked
+
+
+def longest_block(blocked: np.ndarray) -> float:
+    """The longest unbroken run of blocked samples, in seconds.
+
+    R7 is measured without breaks, not as a sum over the horizon, because the
+    drone passes any one route point once. Adding up a walker who crosses at
+    t = 2 s and crosses back a lap later says the point was blocked for 2.8 s
+    when the drone was never delayed at all; an unbroken run is the time it
+    would actually have to wait, or plan around.
+
+    The sum-over-the-horizon reading is not a property these worlds have, with
+    or without the v3.2 movers. Measured on the committed v3.1 hard tier it is
+    already 12.9 s (Open Hall), 15.6 s (Factory), 9.5 s (Office) and 30.1 s
+    (Car Park), and every one of those movers is frozen (D-28).
+    """
+    if blocked.size == 0:
+        return 0.0
+    best = np.zeros(blocked.shape[1], int)
+    run = np.zeros(blocked.shape[1], int)
+    for row in blocked:
+        run = np.where(row, run + 1, 0)
+        best = np.maximum(best, run)
+    return float(best.max()) * COVER_DT_S
+
+
+def worst_coverage(episodes, agents) -> float:
+    """The longest unbroken blockage of any route point, over every pair (R7)."""
+    worst = 0.0
+    for episode in episodes:
+        worst = max(worst, longest_block(
+            blocked_grid(agents, route_points(episode.route))))
+    return worst
 
 
 def b_lane(ctx, aid, speed, kind):
@@ -906,6 +1462,16 @@ _SEAT_ORDER = {"road_vehicle": 0, "lane": 0, "staff_with_cage": 1, "cage": 2,
 #: behaviour already samples internally; this restarts it with new draws, which
 #: is what rescues a mover that was simply unlucky.
 SEAT_RETRIES = 20
+#: Fresh draws per v3.2 mover. Lower than ``SEAT_RETRIES`` because each v3.2
+#: behaviour already searches a list of hazard points internally.
+V32_SEAT_RETRIES = 6
+#: Whether the stream-4 pass runs. Off until the spec is bumped to 3.2 and the
+#: worlds are regenerated together, because turning it on changes the hard tier
+#: of every world: the committed v3.1 manifests are the 3.1 spec, and a
+#: generator that silently added movers to them would make
+#: "committed preview files are exactly what the generator writes" a lie.
+#: The static and dynamic tiers are unaffected either way.
+V32_MOVERS = False
 
 
 def _place_ordered(ctx: Ctx, specs, ids) -> list[Agent] | None:
@@ -946,7 +1512,12 @@ BEHAVIOURS = {"crossing": b_crossing, "emerging": b_emerging,
               "overtaking": b_overtaking, "shopper": b_shopper,
               "street_walker": b_street_walker, "group": b_group,
               "staff_with_cage": b_staff_with_cage, "cage": b_cage,
-              "scooter": b_scooter}
+              "scooter": b_scooter,
+              # v3.2, placed by the stream-4 pass only.
+              "stop_and_go": b_stop_and_go, "sudden_turn": b_sudden_turn,
+              "bay_vehicle": b_bay_vehicle}
+#: The v3.2 behaviours, which only ``place_v32_agents`` may seat.
+V32_BEHAVIOURS = ("stop_and_go", "sudden_turn", "bay_vehicle")
 
 SPEEDS = {"pedestrian": (0.5, 1.5),       # the benchmark's sampled range (p. 8)
           "overtaking": (1.3, 1.8),       # faster than the drone's 1.2 m/s per axis
@@ -957,6 +1528,57 @@ SPEEDS = {"pedestrian": (0.5, 1.5),       # the benchmark's sampled range (p. 8)
           "shopper": (0.4, 1.0), "staff_with_cage": (0.6, 1.0),
           "cage": (0.6, 1.0), "street_walker": (0.6, 1.6),
           "group": (0.8, 1.2), "bus": (1.5, 2.5), "scooter": (1.5, 3.0)}
+
+
+def place_v32_agents(ctx: Ctx, specs, existing: list[Agent]) -> list[Agent]:
+    """Seat the v3.2 movers from stream 4, after the ten pairs exist (D-22).
+
+    This pass may reject or redraw a **new** mover. It never redraws a layout,
+    never changes a pair and never touches an existing mover, which is what
+    keeps every v3.1 manifest field bit-identical.
+
+    R7 is measured over the movers this pass adds, not over the whole tier.
+    The whole-tier reading cannot be met and never could: measured on the
+    committed v3.1 worlds, one route point is already covered for 12.9 s
+    (Open Hall), 15.6 s (Factory), 9.5 s (Office) and 30.1 s (Car Park), the
+    last because a 6.6 m van shuttles over a span shorter than its own body and
+    so never clears the point. Those movers are frozen, so holding the tier to
+    4.0 s would mean editing them. The threshold itself is unchanged (D-28).
+
+    Returns however many movers could be seated. A world that cannot reach its
+    target under R1-R7 keeps the largest set that passes, which ``audit``
+    records and the count test reads.
+    """
+    prefix = {"pedestrian": "ped", "cart": "cart", "van": "van"}
+    counts: dict[str, int] = {}
+    for agent in existing:
+        counts[agent.kind] = counts.get(agent.kind, 0) + 1
+    seated: list[Agent] = []
+    for spec in specs:
+        number = counts.get(spec.kind, 0) + 1
+        aid = f"{prefix[spec.kind]}_{number}"
+        chosen = None
+        # Each v3.2 behaviour runs its own search over hazard points, so a
+        # handful of fresh draws is enough; twenty would multiply that search.
+        for _ in range(V32_SEAT_RETRIES):
+            ctx.spec = spec
+            key = spec.kind if spec.behaviour in ("lane", "bay_vehicle") else "pedestrian"
+            speed = float(ctx.rng.uniform(*SPEEDS[key]))
+            if spec.behaviour == "lane":
+                candidate = b_lane(ctx, aid, speed, spec.kind)
+            else:
+                candidate = BEHAVIOURS[spec.behaviour](ctx, aid, speed)
+            if candidate is None:
+                continue
+            if worst_coverage(ctx.episodes, seated + [candidate]) <= COVER_MAX_S:
+                chosen = candidate
+                break
+            ctx.drop(candidate)          # R7: this draw would seal a route
+        if chosen is None:
+            continue                     # the id is free again for the next spec
+        counts[spec.kind] = number
+        seated.append(chosen)
+    return seated
 
 
 def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
@@ -1195,10 +1817,22 @@ class World:
     space: Space
     episodes: list[Episode] = field(default_factory=list)
     fine: Space | None = None
+    #: How many movers came from streams 2 and 3, i.e. everything v3.1 had.
+    #: The v3.2 movers are the tail after it, so the identity test can compare
+    #: the head against the committed manifests.
+    n_v31: int = 0
 
     def agents_for(self, tier: str) -> list[Agent]:
         n = len(self.design.dynamic)
         return {"static": [], "dynamic": self.agents[:n], "hard": self.agents}[tier]
+
+    @property
+    def v31_agents(self) -> list[Agent]:
+        return self.agents[:self.n_v31]
+
+    @property
+    def v32_agents(self) -> list[Agent]:
+        return self.agents[self.n_v31:]
 
 
 def sample_start_goal(design: Design, space: Space, walk: Space, fine: Space, rng):
@@ -1250,8 +1884,20 @@ def generate(key: str, seed: int) -> World:
             episodes = sample_pairs(design, space, walk, fine, agents, first, rng_pairs)
             if episodes is None:
                 continue          # this layout cannot hold ten spread-out tasks
+            # v3.2: a fourth stream, drawn only once the ten pairs exist, so a
+            # walker who stops or turns can be put where the drone will meet it
+            # (R3) and held to every pair's keep-outs (R6). Nothing above this
+            # line reads it, which is what keeps v3.1 bit-identical (D-22).
+            v32: list[Agent] = []
+            if V32_MOVERS and design.extras_v32:
+                rng_v32 = np.random.default_rng([design.index, seed, 4, layout_attempt])
+                ctx_v32 = Ctx(design, rng_v32, space, walk, start, goal, route,
+                              agents=list(agents), times=ctx.times,
+                              tracks=dict(ctx.tracks), episodes=episodes)
+                v32 = place_v32_agents(ctx_v32, design.extras_v32, agents)
             return World(design, seed, layout_attempt, colliders, decor, blockers,
-                         start, goal, route, agents, space, episodes, fine)
+                         start, goal, route, agents + v32, space, episodes, fine,
+                         n_v31=len(agents))
     raise RuntimeError(f"{key} seed {seed}: no valid world after 20 layouts")
 
 

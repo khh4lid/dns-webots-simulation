@@ -851,6 +851,148 @@ def _():
     assert worst <= 1e-12, worst
 
 
+# ---------------------------------------------------------------------------
+# the v3.2 stream-4 mover pass (D-22), exercised with the switch forced on
+# ---------------------------------------------------------------------------
+def with_v32(key: str, seed: int = 1):
+    """Generate ``key`` with the stream-4 pass on, whatever the default is."""
+    was = build.V32_MOVERS
+    build.V32_MOVERS = True
+    try:
+        return build.generate(key, seed)
+    finally:
+        build.V32_MOVERS = was
+
+
+@test("the v3.2 pass leaves every v3.1 mover, tier and pair bit-identical")
+def _():
+    # Breaks: C6. The whole point of drawing the new movers from their own
+    # stream, after the pairs, is that nothing already committed moves. If this
+    # fails, the v3.1 worlds are not reproducible from the v3.2 generator.
+    for key in ("t", "park"):
+        before, after = build.generate(key, 1), with_v32(key, 1)
+        assert after.n_v31 == len(before.agents), key
+        assert [a.id for a in after.v31_agents] == [a.id for a in before.agents], key
+        for old, new in zip(before.agents, after.v31_agents):
+            assert build.canonical(old.record()) == build.canonical(new.record()), \
+                (key, old.id)
+        for tier in ("static", "dynamic"):
+            assert ([a.id for a in before.agents_for(tier)]
+                    == [a.id for a in after.agents_for(tier)]), (key, tier)
+            assert all(build.canonical(x.record()) == build.canonical(y.record())
+                       for x, y in zip(before.agents_for(tier), after.agents_for(tier))), \
+                (key, tier)
+        assert len(before.episodes) == len(after.episodes) == 10, key
+        for old, new in zip(before.episodes, after.episodes):
+            assert np.allclose(old.start, new.start) and np.allclose(old.goal, new.goal), key
+            assert len(old.route) == len(new.route) and np.allclose(old.route, new.route), key
+        # and the static layout itself
+        assert all(build.canonical(x.record()) == build.canonical(y.record())
+                   for x, y in zip(before.colliders, after.colliders)), key
+
+
+@test("every v3.2 walker obeys R1, R2 and R4")
+def _():
+    # Breaks: a walker whose speed leaves the benchmark's range, which pauses
+    # too long or too often, or a sudden_turn with no sudden turn in it.
+    lo, hi = build.WALK_SPEED_RANGE
+    seen = set()
+    for key in ("t", "factory", "park"):
+        world = with_v32(key, 1)
+        for agent in world.v32_agents:
+            if agent.kind != "pedestrian":
+                continue
+            seen.add(agent.behaviour)
+            assert agent.motion == "schedule", agent.id
+            assert len(agent.speeds) == len(agent.waypoints) == len(agent.dwells)
+            assert all(lo - 1e-9 <= v <= hi + 1e-9 for v in agent.speeds), \
+                (key, agent.id, agent.speeds)
+            holds = [d for d in agent.dwells if d > 0.0]
+            assert len(holds) <= build.MAX_PAUSES, (key, agent.id, holds)
+            for d in holds:
+                assert build.DWELL_RANGE[0] - 1e-9 <= d <= build.DWELL_RANGE[1] + 1e-9, \
+                    (key, agent.id, d)
+            # The anchors are readable back as runs of equal segment speed.
+            runs = sum(1 for i, v in enumerate(agent.speeds)
+                       if v != agent.speeds[i - 1])
+            assert 3 <= runs <= 5, (key, agent.id, runs)
+            if agent.behaviour == "stop_and_go":
+                assert holds, (key, agent.id)          # it must actually stop
+            if agent.behaviour == "sudden_turn":
+                low, high = build.TURN_RANGE_RAD
+                angles = [build.turn_angle(agent.waypoints, k)
+                          for k in range(len(agent.waypoints))]
+                assert any(low - 1e-9 <= a <= high + 1e-9 for a in angles), \
+                    (key, agent.id, max(angles))
+    assert {"stop_and_go", "sudden_turn"} <= seen, seen
+
+
+@test("every v3.2 pause stands clear of the routes, the doors and the pairs")
+def _():
+    # Breaks: R2 and R3. A walker standing in a doorway seals the only way
+    # through, and one standing on a centreline is not a hazard, it is a wall.
+    for key in ("t", "factory", "park"):
+        world = with_v32(key, 1)
+        walk = build.Space(world.design, world.colliders + world.blockers)
+        for agent in world.v32_agents:
+            if agent.motion != "schedule":
+                continue
+            for k, hold in enumerate(agent.dwells):
+                if hold <= 0.0:
+                    continue
+                here = agent.waypoints[k]
+                assert float(walk.clearance(here)[0]) \
+                    >= build.PAUSE_PASSAGE_MIN_M / 2.0, (key, agent.id, k)
+                met = 0
+                for e in world.episodes:
+                    gap = build.distance_to_polyline(here, e.route)
+                    assert gap >= build.WALK_ROUTE_GAP_M - 1e-6, (key, agent.id, gap)
+                    if build.MEET_RANGE_M[0] <= gap <= build.MEET_RANGE_M[1]:
+                        met += 1
+                    assert math.dist(here, e.start) >= build.PAUSE_START_GOAL_MIN_M, key
+                    assert math.dist(here, e.goal) >= build.PAUSE_START_GOAL_MIN_M, key
+                assert met >= build.MEET_MIN_PAIRS, (key, agent.id, met)
+
+
+@test("the v3.2 movers leave free passage on every pair's route")
+def _():
+    # Breaks: R7. A new mover that parks across a route takes the episode away
+    # from the drone entirely.
+    for key in ("t", "factory", "park"):
+        world = with_v32(key, 1)
+        if not world.v32_agents:
+            continue
+        worst = build.worst_coverage(world.episodes, world.v32_agents)
+        assert worst <= build.COVER_MAX_S, (key, worst)
+
+
+@test("a v3.2 walker keeps R5 and R6 against everything already in the world")
+def _():
+    # Breaks: a new walker inside an old one, or standing on a start or goal.
+    for key in ("t", "factory", "park"):
+        world = with_v32(key, 1)
+        new = [a for a in world.v32_agents if a.kind == "pedestrian"]
+        if not new:
+            continue
+        times = build.long_times()
+        tracks = {a.id: build.positions(a, times) for a in world.agents}
+        for agent in new:
+            for other in world.agents:
+                if other.id == agent.id or other.kind != "pedestrian":
+                    continue
+                gap = float(np.linalg.norm(tracks[agent.id] - tracks[other.id],
+                                           axis=1).min())
+                assert gap >= build.WALKER_GAP_M - 1e-9, (key, agent.id, other.id, gap)
+            closed = agent.waypoints + agent.waypoints[:1]
+            for e in world.episodes:
+                starts = np.asarray([e.start], float)
+                goals = np.asarray([e.goal], float)
+                assert float(build.polyline_distances(starts, closed).min()) \
+                    >= build.START_AGENT_GAP_M + agent.radius - 1e-6, (key, agent.id)
+                assert float(build.polyline_distances(goals, closed).min()) \
+                    >= build.GOAL_AGENT_GAP_M + agent.radius - 1e-6, (key, agent.id)
+
+
 if __name__ == "__main__":
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed, {len(SKIPPED)} skipped")
     sys.exit(1 if FAILED else 0)
