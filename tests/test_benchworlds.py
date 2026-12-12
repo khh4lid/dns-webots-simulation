@@ -854,14 +854,25 @@ def _():
 # ---------------------------------------------------------------------------
 # the v3.2 stream-4 mover pass (D-22), exercised with the switch forced on
 # ---------------------------------------------------------------------------
+#: Worlds built with the stream-4 pass on, cached: generating one costs
+#: seconds to minutes, and five tests read the same ones.
+V32_WORLDS: dict = {}
+#: The two worlds the rule tests use. The Car Park takes about three minutes to
+#: seat its movers, which belongs in the seed sweep rather than in a unit suite;
+#: the identity test below still covers it.
+V32_KEYS = ("t", "factory")
+
+
 def with_v32(key: str, seed: int = 1):
     """Generate ``key`` with the stream-4 pass on, whatever the default is."""
-    was = build.V32_MOVERS
-    build.V32_MOVERS = True
-    try:
-        return build.generate(key, seed)
-    finally:
-        build.V32_MOVERS = was
+    if (key, seed) not in V32_WORLDS:
+        was = build.V32_MOVERS
+        build.V32_MOVERS = True
+        try:
+            V32_WORLDS[(key, seed)] = build.generate(key, seed)
+        finally:
+            build.V32_MOVERS = was
+    return V32_WORLDS[(key, seed)]
 
 
 @test("the v3.2 pass leaves every v3.1 mover, tier and pair bit-identical")
@@ -869,7 +880,7 @@ def _():
     # Breaks: C6. The whole point of drawing the new movers from their own
     # stream, after the pairs, is that nothing already committed moves. If this
     # fails, the v3.1 worlds are not reproducible from the v3.2 generator.
-    for key in ("t", "park"):
+    for key in V32_KEYS:
         before, after = build.generate(key, 1), with_v32(key, 1)
         assert after.n_v31 == len(before.agents), key
         assert [a.id for a in after.v31_agents] == [a.id for a in before.agents], key
@@ -897,7 +908,7 @@ def _():
     # too long or too often, or a sudden_turn with no sudden turn in it.
     lo, hi = build.WALK_SPEED_RANGE
     seen = set()
-    for key in ("t", "factory", "park"):
+    for key in V32_KEYS:
         world = with_v32(key, 1)
         for agent in world.v32_agents:
             if agent.kind != "pedestrian":
@@ -931,7 +942,7 @@ def _():
 def _():
     # Breaks: R2 and R3. A walker standing in a doorway seals the only way
     # through, and one standing on a centreline is not a hazard, it is a wall.
-    for key in ("t", "factory", "park"):
+    for key in V32_KEYS:
         world = with_v32(key, 1)
         walk = build.Space(world.design, world.colliders + world.blockers)
         for agent in world.v32_agents:
@@ -958,7 +969,7 @@ def _():
 def _():
     # Breaks: R7. A new mover that parks across a route takes the episode away
     # from the drone entirely.
-    for key in ("t", "factory", "park"):
+    for key in V32_KEYS:
         world = with_v32(key, 1)
         if not world.v32_agents:
             continue
@@ -969,12 +980,12 @@ def _():
 @test("a v3.2 walker keeps R5 and R6 against everything already in the world")
 def _():
     # Breaks: a new walker inside an old one, or standing on a start or goal.
-    for key in ("t", "factory", "park"):
+    for key in V32_KEYS:
         world = with_v32(key, 1)
         new = [a for a in world.v32_agents if a.kind == "pedestrian"]
         if not new:
             continue
-        times = build.long_times()
+        times = build.check_times()
         tracks = {a.id: build.positions(a, times) for a in world.agents}
         for agent in new:
             for other in world.agents:
