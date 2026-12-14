@@ -40,6 +40,7 @@ from benchworlds import validate as V             # noqa: E402
 from benchworlds.census import census             # noqa: E402
 from benchworlds.model import (COMMAND_PERIOD_S, CRUISE_ALTITUDE_M,  # noqa: E402
                                LIDAR_RANGE_M)
+from tests.raw_scan import RawScanLog             # noqa: E402
 
 from controller import Supervisor                 # noqa: E402
 
@@ -60,9 +61,17 @@ def agent_def(agent_id: str) -> str:
 
 
 class Checker:
-    def __init__(self, world: Path, manifest: dict):
+    def __init__(self, world: Path, manifest: dict, raw_scans: Path | None = None):
         self.world = world
         self.manifest = manifest
+        #: Step 7. The W3 poses are the only place in this client where a full
+        #: 720-beam scan is taken, so they are what gets recorded for the
+        #: sensor team. None means record nothing, which keeps W3 as it was.
+        self.raw_path = raw_scans
+        self.raw = None
+        if raw_scans is not None:
+            self.raw = RawScanLog(manifest,
+                                  f"{manifest['world']}/{manifest['tier']}")
         self.robot = Supervisor()
         self.ts = int(self.robot.getBasicTimeStep())
         self.steps_per_command = max(1, round(COMMAND_PERIOD_S * 1000.0 / self.ts))
@@ -105,6 +114,11 @@ class Checker:
 
     def drone_xy(self) -> tuple[float, float]:
         return V.to_dns(self.drone.getPosition())
+
+    def drone_yaw(self) -> float:
+        """Heading in the DNS frame. Webots yaw is the negative of ours."""
+        axis_angle = self.drone.getField("rotation").getSFRotation()
+        return float(-axis_angle[3] if axis_angle[2] >= 0.0 else axis_angle[3])
 
     # -- W1 -----------------------------------------------------------------
     def w1(self) -> dict:
@@ -283,6 +297,9 @@ class Checker:
             # Compare against where the airframe really is, not where it was
             # asked to be, so a millimetre of settling cannot look like error.
             origin = self.drone_xy()
+            if self.raw is not None:
+                self.raw.add(image, t, origin, yaw=self.drone_yaw(),
+                             tag=f"w3:{pose['label']}")
             error = V.scan_error(image, self.manifest, origin, t,
                                  resolution=len(image), max_range=LIDAR_RANGE_M)
             entry = {"label": pose["label"],
@@ -403,11 +420,14 @@ def main(argv=None) -> int:
     parser.add_argument("--seconds", type=float, default=40.0)
     parser.add_argument("--only-t0", action="store_true",
                         help="record the t=0 fingerprint and exit (fresh-launch W5)")
+    parser.add_argument("--raw-scans", type=Path, default=None,
+                        help="write the 720-beam scans taken at the W3 poses here "
+                             "(.npz), for the sensor team")
     args = parser.parse_args(argv)
 
     manifest = json.loads(args.manifest.read_text(encoding="utf8"))
     world = args.world or (PROJECT_ROOT / manifest["webots"]["world_file"])
-    checker = Checker(world, manifest)
+    checker = Checker(world, manifest, raw_scans=args.raw_scans)
 
     out: dict = {"world_file": str(Path(manifest["webots"]["world_file"]).as_posix()),
                  "manifest": str(args.manifest.relative_to(PROJECT_ROOT).as_posix()),
@@ -435,6 +455,9 @@ def main(argv=None) -> int:
             print(f"CHECK {key}: {state}")
             for problem in out[key].get("problems", [])[:6]:
                 print(f"    - {problem}")
+    if out.get("raw_scans", {}).get("frames"):
+        print(f"CHECK raw scans: {out['raw_scans']['frames']} frame(s), "
+              f"{out['raw_scans']['bytes'] / 1e6:.2f} MB -> {args.raw_scans}")
     print(f"CHECK wrote {args.out}")
     return 0
 

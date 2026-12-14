@@ -925,6 +925,49 @@ def without_v32(key: str, seed: int = 1):
     return _generate_with(key, seed, False)
 
 
+@test("a raw scan record keeps inf, the 12 sectors and the ray-cast truth")
+def _():
+    # Breaks: Step 7, and with it the only record that could name the beam
+    # behind a spike. The archived lidar.npz files hold packed sectors only,
+    # which is why the 0.0536 m reading cannot be traced; and the capture
+    # client's inf -> 0.0 defect is exactly what writing a no-return as a
+    # distance looks like.
+    from tests.raw_scan import RESOLUTION, RawScanLog
+
+    key = "t"
+    world = WORLDS[key]
+    manifest = json.loads(manifest_path(world, "hard").read_text(encoding="utf8"))
+    log = RawScanLog(manifest, "test")
+    # A scan with real returns, a no-return beam and a beam at exactly the
+    # range limit, taken at pair 0's start.
+    origin = tuple(manifest["start_xy"])
+    image = list(build.np.full(RESOLUTION, 3.5))
+    image[7] = float("inf")
+    image[11] = 5.0
+    log.add(image, 1.4, origin, yaw=0.0, tag="probe")
+    frame = log.frames[0]
+    assert frame["range_m"].dtype == np.float32
+    assert not np.isfinite(frame["range_m"][7]), "inf was not kept"
+    assert frame["no_return"][7] and frame["no_return"].sum() == 1
+    assert frame["sector_range_m"].size == 12 and frame["sector_valid"].dtype == bool
+    assert frame["truth_range_m"].size == 12 and frame["truth_valid"].dtype == bool
+    assert (frame["sector_range_m"] >= 0.0).all()
+    assert (frame["sector_range_m"] <= model.LIDAR_RANGE_M + 1e-9).all()
+    assert abs(frame["t_s"] - 1.4) < 1e-12
+    # The written file round-trips, and carries the manifest it was taken from.
+    out = PROJECT_ROOT / "results" / "bench_v3" / "_raw_scan_probe.npz"
+    try:
+        info = log.write(out)
+        assert info["frames"] == 1 and info["no_return_beams"] == 1
+        with np.load(out, allow_pickle=False) as data:
+            assert not np.isfinite(data["range_m"][0, 7])
+            assert bool(data["no_return"][0, 7])
+            assert str(data["manifest_sha256"]) == manifest["sha256"]
+            assert int(data["resolution"]) == RESOLUTION
+    finally:
+        out.unlink(missing_ok=True)
+
+
 @test("the vectorised mover track is bit-identical to Agent.position")
 def _():
     # Breaks: everything downstream. positions() is what every gap, clearance
