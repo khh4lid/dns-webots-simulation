@@ -59,6 +59,10 @@ def gather() -> dict[str, dict]:
     rows: dict[str, dict] = {}
     for path in sorted(VALIDATION.glob("*.json")):
         document = json.loads(path.read_text(encoding="utf8"))
+        # The folder also holds flights.json, which is a list of recording
+        # flights rather than a world's sessions.
+        if not isinstance(document, dict):
+            continue
         for session in document.get("sessions", []):
             w3 = session.get("W3")
             if not isinstance(w3, dict):

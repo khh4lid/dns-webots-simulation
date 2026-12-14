@@ -196,11 +196,15 @@ class Checker:
         # the body keeps that offset, i.e. keeps facing the way it travels.
         heading_bias: dict[str, float] = {}
         # A scheduled walker must be *still* while it is paused, not merely
-        # near its waypoint: the stop is the hazard. Sampled every control
-        # step, so a pause boundary can fall up to one step either side; a
-        # sample within 0.1 s of a boundary is not counted against it.
+        # near its waypoint: the stop is the hazard. Only a step whose *both*
+        # ends are inside the pause counts -- the step that enters a pause
+        # carries real travel, which is one control step of walking and would
+        # read as 0.08 to 0.14 m of creep that is not creep. Samples within
+        # 0.1 s of a boundary are skipped as well, because the pause can start
+        # between two samples.
         pause_motion = {i: 0.0 for i in nodes}
         pause_samples = {i: 0 for i in nodes}
+        was_paused: dict[str, bool] = {}
         overlaps = []
         t0_wall = time.perf_counter()
         t0_sim = self.robot.getTime()
@@ -243,11 +247,13 @@ class Checker:
                             motion["dwell_s"], float(motion["phase_s"]),
                             t + d)[3] != paused
                         for d in (-0.1, 0.1))
-                    if paused and not edge and record["id"] in last:
+                    if (paused and not edge and record["id"] in last
+                            and was_paused.get(record["id"])):
                         pause_samples[record["id"]] += 1
                         pause_motion[record["id"]] = max(
                             pause_motion[record["id"]],
                             math.dist(xy, last[record["id"]]))
+                    was_paused[record["id"]] = paused
                 last[record["id"]] = xy
             for a in range(len(records)):
                 for b in range(a + 1, len(records)):

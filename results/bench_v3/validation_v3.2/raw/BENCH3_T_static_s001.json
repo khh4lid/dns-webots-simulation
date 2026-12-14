@@ -35,6 +35,7 @@
   "max_path_deviation_m": 0.0,
   "movers": 0,
   "pass": true,
+  "paused_still": {},
   "per_mover": {},
   "problems": [],
   "samples": 201,
@@ -45,6 +46,9 @@
    "pedestrian"
   ],
   "mean_abs_m": 0.0099,
+  "mean_abs_m_note": "every beam, people included, so it carries the bias below; the gate is non_exempt_mean_m",
+  "non_exempt_beams": 3590,
+  "non_exempt_mean_m": 0.0099,
   "pass": true,
   "people_bias_note": "a person is a 0.30 m cylinder in the collision model; the Webots mesh measures 0.30 m across and 0.12 m front-to-back, so beams hitting a walker carry that known bias",
   "per_class": {
@@ -336,9 +340,9 @@
  "W4": {
   "note": "measured headless after the asset cache was warm (D-2)",
   "pass": true,
-  "real_time_factor": 12.726,
+  "real_time_factor": 13.897,
   "sim_s": 40.2,
-  "wall_s": 3.16
+  "wall_s": 2.89
  },
  "W5": {
   "criterion": "each mover back on its t=0 trajectory to within one physics step of its own travel; a flat 0.01 m is below what the simulator can express for a 1.5 m/s walker",
