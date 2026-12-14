@@ -146,9 +146,12 @@ def mover_heading(record: dict, t: float, lead: float = 0.05) -> float | None:
     """Direction of travel, radians in the DNS frame, or None if stationary."""
     motion = record.get("motion") or {}
     if motion.get("type") == "schedule":
-        # A paused walker keeps the heading it arrived on, which a difference
-        # quotient cannot see: it reads zero movement and returns None.
-        x, y, heading, paused = schedule_state(
+        # None while the walker is paused, so no heading is checked then. The
+        # schedule holds the incoming heading through a pause, but the node's
+        # yaw is free to settle, and W2 calibrates its bias from the first
+        # sample -- a paused sample would calibrate against a body that is not
+        # travelling. The heading is checked over every moving sample instead.
+        _x, _y, heading, paused = schedule_state(
             motion["waypoints"], motion["speeds_mps"], motion["dwell_s"],
             float(motion["phase_s"]), t)
         return None if paused else heading

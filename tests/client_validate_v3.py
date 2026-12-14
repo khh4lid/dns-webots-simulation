@@ -195,6 +195,12 @@ class Checker:
         # calibrated on the first sample; what matters afterwards is whether
         # the body keeps that offset, i.e. keeps facing the way it travels.
         heading_bias: dict[str, float] = {}
+        # A scheduled walker must be *still* while it is paused, not merely
+        # near its waypoint: the stop is the hazard. Sampled every control
+        # step, so a pause boundary can fall up to one step either side; a
+        # sample within 0.1 s of a boundary is not counted against it.
+        pause_motion = {i: 0.0 for i in nodes}
+        pause_samples = {i: 0 for i in nodes}
         overlaps = []
         t0_wall = time.perf_counter()
         t0_sim = self.robot.getTime()
@@ -226,6 +232,22 @@ class Checker:
                     bias = heading_bias.setdefault(record["id"], diff)
                     error = abs((diff - bias + math.pi) % (2 * math.pi) - math.pi)
                     heading_error[record["id"]] = max(heading_error[record["id"]], error)
+                motion = record.get("motion") or {}
+                if motion.get("type") == "schedule":
+                    paused = V.schedule_state(
+                        motion["waypoints"], motion["speeds_mps"],
+                        motion["dwell_s"], float(motion["phase_s"]), t)[3]
+                    edge = any(
+                        V.schedule_state(
+                            motion["waypoints"], motion["speeds_mps"],
+                            motion["dwell_s"], float(motion["phase_s"]),
+                            t + d)[3] != paused
+                        for d in (-0.1, 0.1))
+                    if paused and not edge and record["id"] in last:
+                        pause_samples[record["id"]] += 1
+                        pause_motion[record["id"]] = max(
+                            pause_motion[record["id"]],
+                            math.dist(xy, last[record["id"]]))
                 last[record["id"]] = xy
             for a in range(len(records)):
                 for b in range(a + 1, len(records)):
@@ -255,6 +277,9 @@ class Checker:
             problems.append(f"movers that never moved (pedestrian controller? D-10): {still}")
         if overlaps:
             problems.append(f"movers interpenetrated: {overlaps[:4]}")
+        creeping = sorted(i for i, m in pause_motion.items() if m > W2_LIMIT_M)
+        if creeping:
+            problems.append(f"walkers that moved while paused: {creeping}")
         if not ok:
             problems.append("the simulation ended before the window closed")
 
@@ -268,6 +293,9 @@ class Checker:
                               "max_step_m": round(jumps[i], 4),
                               "max_heading_error_deg": round(math.degrees(heading_error[i]), 1)}
                           for i in sorted(nodes)},
+            "paused_still": {i: {"samples": pause_samples[i],
+                                 "max_motion_m": round(pause_motion[i], 4)}
+                             for i in sorted(nodes) if pause_samples[i]},
             "interpenetrations": overlaps,
             "problems": problems,
             "pass": not problems,
@@ -325,19 +353,34 @@ class Checker:
         failing = sorted(k for k, s in classes.items()
                          if s["mean_abs_m"] > W3_TIER.get(k, W3_LIMIT_M)
                          and k not in W3_EXEMPT)
-        static_means = [r["mean_abs_m"] for r in results if r["compared"] > 0
-                        and r["label"] not in W3_EXEMPT]
-        static_overall = float(np.mean(static_means)) if static_means else overall
+        # The gated aggregate: one mean over every beam whose class is not
+        # exempt, weighted by beams because that is what the per-class lists
+        # hold. Until this fix it filtered on the *pose* label -- start, goal,
+        # pillar, vehicle, open -- against a *class* name, so it excluded
+        # nothing and every walker's beams sat in a mean the message called
+        # "static". It has read that way since v3.1 (30 Nov); the per-class
+        # verdicts below were always right, and the v3.1 results stay as they
+        # were recorded. The limit and the exempt class are unchanged, and the
+        # van and the carts are in the aggregate, so it was never "static"
+        # either (D-36).
+        non_exempt = [m for k, v in per_class.items() if k not in W3_EXEMPT for m in v]
+        non_exempt_mean = float(np.mean(non_exempt)) if non_exempt else None
         problems = []
         if len(results) < 8:
             problems.append(f"only {len(results)} poses scanned, 8 required")
-        if not means or static_overall > W3_LIMIT_M:
-            problems.append(f"mean per-beam error {static_overall:.4f} m over static "
+        if not means or non_exempt_mean is None or non_exempt_mean > W3_LIMIT_M:
+            shown = "n/a" if non_exempt_mean is None else f"{non_exempt_mean:.4f} m"
+            problems.append(f"mean per-beam error {shown} over non-exempt "
                             f"classes exceeds {W3_LIMIT_M} m")
         if failing:
             problems.append(f"asset classes above the limit: {failing}")
         return {"poses": results, "poses_scanned": len(results),
                 "mean_abs_m": round(overall, 4) if means else None,
+                "mean_abs_m_note": ("every beam, people included, so it carries the "
+                                    "bias below; the gate is non_exempt_mean_m"),
+                "non_exempt_mean_m": (round(non_exempt_mean, 4)
+                                      if non_exempt_mean is not None else None),
+                "non_exempt_beams": len(non_exempt),
                 "per_class": classes,
                 "exempt_classes": sorted(W3_EXEMPT),
                 "people_bias_note": ("a person is a 0.30 m cylinder in the collision "

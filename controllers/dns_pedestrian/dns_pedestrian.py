@@ -115,9 +115,8 @@ def schedule_distance(waypoints, speeds_mps, dwell_s, phase_s, t):
 
 # ---------------------------------------------------------------------------
 # the gait, Cyberbotics' originals. Module level so the scene director can use
-# them without a second copy: Webots will not start this file as a controller
-# for a Pedestrian loaded from a raw URL (see the note at the bottom), so the
-# director drives these walkers and imports the gait from here.
+# them without a second copy: the director drives the scheduled walkers (see
+# the note at the bottom) and imports the gait from here.
 # ---------------------------------------------------------------------------
 BODY_PARTS_NUMBER = 13
 WALK_SEQUENCES_NUMBER = 8
@@ -258,26 +257,23 @@ class ScheduledPedestrian (Supervisor):
 
 
 # ---------------------------------------------------------------------------
-# Why the scene director drives these walkers instead of Webots
+# Why the scene director drives these walkers
 #
-# Webots never starts this file. The v3 worlds reference every PROTO by its raw
-# R2025a URL (D-1), and for a Pedestrian loaded that way Webots resolves the
-# `controller` field against the PROTO's own remote project, not against this
-# repository's controllers/ tree -- so `controller "dns_pedestrian"` finds
-# nothing and the walker stands still. Measured: W2 reported
-# "movers that never moved (pedestrian controller? D-10): ['ped_6', 'ped_7']"
-# and a marker written as the first statement of __main__ never appeared.
-# D-10's note had assumed the repository tree is searched; it is not.
+# On Windows the scheduled walkers did not move under their own controller. The
+# cause was not established: Webots printed nothing, and on Linux the same world
+# (commit 2ec2242) runs this controller correctly -- both walkers followed their
+# schedules to within 0.6 mm of the model over 174 samples. Re-running that
+# world here reproduced the stall, with W2 reporting 2.073 m of deviation and no
+# controller output of any kind.
 #
-# `controllers/dns_scene_director` is a plain Robot declared in the world
-# itself, so Webots does start it, and it already moves every body that has no
-# controller of its own. It imports the schedule functions and `gait_pose` from
-# this file and drives the scheduled walkers the same way. Keeping the code
-# here keeps Cyberbotics' Apache-2.0 gait in one file, under its own licence
-# header, rather than copied into ours (D-35).
+# controllers/dns_scene_director drives them on every platform instead. It is a
+# plain Robot declared in the world itself and it already moves every body that
+# has no controller of its own, so one mechanism now covers every scheduled
+# mover, and the schedule no longer travels through a command line. W2 measures
+# 9-13 mm of deviation under it (D-35).
 #
-# The entry point below is kept so this still runs as a controller wherever
-# Webots can resolve it -- a world written against a local PROTO checkout.
+# This file stays the one place the schedule maths and Cyberbotics' Apache-2.0
+# gait live; the director imports both from here rather than copying them.
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     ScheduledPedestrian().run()

@@ -779,12 +779,10 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
         look = a.look
         if a.motion == "schedule":
             # A scheduled walker is driven by the scene director, not by a
-            # controller of its own. Webots resolves a Pedestrian's controller
-            # field against the PROTO's own remote project -- every v3 PROTO is
-            # a raw R2025a URL (D-1) -- so a name from this repository finds
-            # nothing and the walker stands still; measured, with W2 reporting
-            # it. `controller ""` therefore runs nothing on the node, and the
-            # director sets its pose and its limbs each step (D-35).
+            # controller of its own: one mechanism for every scheduled mover,
+            # and the schedule never travels through a command line (D-35).
+            # `controller ""` runs nothing on the node, and the director sets
+            # its pose and its limbs each step.
             #
             # The node is placed where the model says the walker is at t = 0,
             # not at waypoint 0: phase_s shifts the cycle, and
