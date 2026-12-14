@@ -1,0 +1,67 @@
+{
+  "failed": [],
+  "jobs": 324,
+  "per_world": {
+    "factory": {
+      "behaviour_counts": {
+        "lane": 6,
+        "stop_and_go": 81,
+        "sudden_turn": 93,
+        "wandering": 63
+      },
+      "fixed_count": 8,
+      "passed": 81,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_max_detour_m": 16.25,
+      "r7c_over_18m": 0,
+      "seconds_median": 25.93,
+      "seeds": 81
+    },
+    "park": {
+      "behaviour_counts": {
+        "bay_vehicle": 1,
+        "stop_and_go": 81,
+        "sudden_turn": 93,
+        "wandering": 68
+      },
+      "fixed_count": 8,
+      "passed": 81,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_max_detour_m": 17.82,
+      "r7c_over_18m": 0,
+      "seconds_median": 64.74,
+      "seeds": 81
+    },
+    "room": {
+      "behaviour_counts": {
+        "stop_and_turn": 81
+      },
+      "fixed_count": 5,
+      "passed": 81,
+      "r7a_max_s": 3.9,
+      "r7b_all_clean": true,
+      "r7c_max_detour_m": 17.93,
+      "r7c_over_18m": 0,
+      "seconds_median": 9.83,
+      "seeds": 81
+    },
+    "t": {
+      "behaviour_counts": {
+        "lane": 35,
+        "stop_and_go": 81,
+        "sudden_turn": 81,
+        "wandering": 46
+      },
+      "fixed_count": 9,
+      "passed": 81,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_max_detour_m": 14.96,
+      "r7c_over_18m": 0,
+      "seconds_median": 11.14,
+      "seeds": 81
+    }
+  }
+}

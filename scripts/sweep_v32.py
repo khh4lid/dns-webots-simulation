@@ -1,0 +1,157 @@
+"""Generate every (world, seed) of a seed set and check the v3.2 mover rules.
+
+One process per core, one (world, seed) per task, appending JSON lines as they
+finish so a long run can be watched and resumed. Each line carries the movers by
+behaviour, R7a, R7b, the R7c detours and the time, or the error that stopped it.
+
+Run::
+
+    python scripts/sweep_v32.py --set benchmark
+    python scripts/sweep_v32.py --set training --workers 8
+    python scripts/sweep_v32.py --set benchmark --summarise-only
+
+The *benchmark* set is seed 1, the 30 test seeds and the 50 validation seeds:
+every one of them must pass, because they are the seeds results are reported on.
+The *training* set is every second seed from 1000 to 1998.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import multiprocessing as mp
+import os
+import sys
+import time
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+OUT_DIR = PROJECT_ROOT / "results" / "bench_v3" / "sweep_v3.2"
+WORLDS = ("t", "factory", "room", "park")
+#: The fixed hard-tier count per world (R8, D-30).
+COUNTS = {"t": 9, "factory": 8, "room": 5, "park": 8}
+
+
+def seed_set(name: str) -> list[int]:
+    from benchworlds import build
+
+    if name == "benchmark":
+        return [1] + build.seeds("t", "test") + build.seeds("t", "validation")
+    if name == "training":
+        return list(range(1000, 1999, 2))
+    raise SystemExit(f"unknown seed set {name!r}")
+
+
+def one(task: tuple[str, int]) -> dict:
+    """Generate one world and measure its v3.2 rules. Never raises."""
+    key, seed = task
+    from benchworlds import build
+
+    build.V32_MOVERS = True
+    began = time.time()
+    row: dict = {"world": key, "seed": seed}
+    try:
+        world = build.generate(key, seed)
+    except Exception as error:                                   # noqa: BLE001
+        row.update(ok=False, error=f"{type(error).__name__}: {error}",
+                   seconds=round(time.time() - began, 2))
+        return row
+    new = world.v32_agents
+    detours = [r for r in world.detours if r[2] is not None]
+    row.update(
+        ok=True,
+        movers=len(world.agents),
+        expected=COUNTS[key],
+        v31=world.n_v31,
+        behaviours=sorted(a.behaviour for a in new),
+        kinds=sorted(a.kind for a in new),
+        r7a=round(build.worst_coverage(world.episodes, new), 2),
+        r7b=bool(build.no_worsening(world.episodes, world.v31_agents, new)),
+        r7c_max_detour_m=(round(max(r[2] for r in detours), 2) if detours else None),
+        r7c_over_18m=sum(1 for r in world.detours if r[3]),
+        seconds=round(time.time() - began, 2),
+    )
+    row["count_ok"] = row["movers"] == row["expected"]
+    return row
+
+
+def summarise(rows: list[dict]) -> dict:
+    """What the sweep proves, as numbers the documents can cite."""
+    out: dict = {"jobs": len(rows), "failed": [], "per_world": {}}
+    for key in WORLDS:
+        mine = [r for r in rows if r["world"] == key]
+        good = [r for r in mine if r.get("ok") and r.get("count_ok")]
+        behaviours: dict = {}
+        for r in good:
+            for b in r["behaviours"]:
+                behaviours[b] = behaviours.get(b, 0) + 1
+        out["per_world"][key] = {
+            "seeds": len(mine),
+            "passed": len(good),
+            "fixed_count": COUNTS[key],
+            "behaviour_counts": dict(sorted(behaviours.items())),
+            "r7a_max_s": max((r["r7a"] for r in good), default=None),
+            "r7b_all_clean": all(r["r7b"] for r in good),
+            "r7c_over_18m": sum(r["r7c_over_18m"] for r in good),
+            "r7c_max_detour_m": max((r["r7c_max_detour_m"] or 0.0 for r in good),
+                                    default=None),
+            "seconds_median": (sorted(r["seconds"] for r in good)[len(good) // 2]
+                               if good else None),
+        }
+    out["failed"] = [{k: r[k] for k in ("world", "seed", "error")
+                      if k in r} for r in rows
+                     if not r.get("ok") or not r.get("count_ok")]
+    return out
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--set", default="benchmark", choices=("benchmark", "training"))
+    parser.add_argument("--workers", type=int,
+                        default=max(1, (os.cpu_count() or 2) - 1),
+                        help="leave one core free if Webots runs alongside")
+    parser.add_argument("--worlds", nargs="*", default=list(WORLDS))
+    parser.add_argument("--summarise-only", action="store_true")
+    args = parser.parse_args(argv)
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    lines_path = OUT_DIR / f"{args.set}.jsonl"
+    summary_path = OUT_DIR / f"{args.set}_summary.json"
+
+    if args.summarise_only:
+        rows = [json.loads(line) for line in
+                lines_path.read_text(encoding="utf8").splitlines() if line.strip()]
+    else:
+        tasks = [(key, seed) for seed in seed_set(args.set) for key in args.worlds]
+        print(f"{len(tasks)} jobs over {args.workers} workers -> {lines_path}")
+        rows = []
+        began = time.time()
+        with lines_path.open("w", encoding="utf8") as handle:
+            with mp.Pool(args.workers) as pool:
+                for row in pool.imap_unordered(one, tasks, chunksize=1):
+                    rows.append(row)
+                    handle.write(json.dumps(row, sort_keys=True) + "\n")
+                    handle.flush()
+                    flag = "ok " if row.get("ok") and row.get("count_ok") else "FAIL"
+                    print(f"  [{len(rows):>4}/{len(tasks)}] {flag} {row['world']:<8} "
+                          f"{row['seed']:<5} {row.get('movers', '-')}/"
+                          f"{row.get('expected', '-')}  {row['seconds']:>6.1f}s"
+                          + ("  " + row["error"] if "error" in row else ""))
+        print(f"\nwall clock {time.time() - began:.0f} s")
+
+    summary = summarise(rows)
+    summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
+                            encoding="utf8")
+    print(json.dumps(summary["per_world"], indent=2, sort_keys=True))
+    if summary["failed"]:
+        print(f"\n{len(summary['failed'])} job(s) failed:")
+        for row in summary["failed"][:20]:
+            print(f"  {row}")
+        return 1
+    print(f"\nall {summary['jobs']} jobs passed at the fixed counts")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
