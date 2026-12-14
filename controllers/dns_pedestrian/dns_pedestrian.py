@@ -113,46 +113,80 @@ def schedule_distance(waypoints, speeds_mps, dwell_s, phase_s, t):
     return total
 
 
+# ---------------------------------------------------------------------------
+# the gait, Cyberbotics' originals. Module level so the scene director can use
+# them without a second copy: Webots will not start this file as a controller
+# for a Pedestrian loaded from a raw URL (see the note at the bottom), so the
+# director drives these walkers and imports the gait from here.
+# ---------------------------------------------------------------------------
+BODY_PARTS_NUMBER = 13
+WALK_SEQUENCES_NUMBER = 8
+ROOT_HEIGHT = 1.27
+CYCLE_TO_DISTANCE_RATIO = 0.22
+JOINT_NAMES = [
+    "leftArmAngle", "leftLowerArmAngle", "leftHandAngle",
+    "rightArmAngle", "rightLowerArmAngle", "rightHandAngle",
+    "leftLegAngle", "leftLowerLegAngle", "leftFootAngle",
+    "rightLegAngle", "rightLowerLegAngle", "rightFootAngle",
+    "headAngle"
+]
+HEIGHT_OFFSETS = [  # those coefficients are empirical coefficients which result in a realistic walking gait
+    -0.02, 0.04, 0.08, -0.03, -0.02, 0.04, 0.08, -0.03
+]
+ANGLES = [  # those coefficients are empirical coefficients which result in a realistic walking gait
+    [-0.52, -0.15, 0.58, 0.7, 0.52, 0.17, -0.36, -0.74],  # left arm
+    [0.0, -0.16, -0.7, -0.38, -0.47, -0.3, -0.58, -0.21],  # left lower arm
+    [0.12, 0.0, 0.12, 0.2, 0.0, -0.17, -0.25, 0.0],  # left hand
+    [0.52, 0.17, -0.36, -0.74, -0.52, -0.15, 0.58, 0.7],  # right arm
+    [-0.47, -0.3, -0.58, -0.21, 0.0, -0.16, -0.7, -0.38],  # right lower arm
+    [0.0, -0.17, -0.25, 0.0, 0.12, 0.0, 0.12, 0.2],  # right hand
+    [-0.55, -0.85, -1.14, -0.7, -0.56, 0.12, 0.24, 0.4],  # left leg
+    [1.4, 1.58, 1.71, 0.49, 0.84, 0.0, 0.14, 0.26],  # left lower leg
+    [0.07, 0.07, -0.07, -0.36, 0.0, 0.0, 0.32, -0.07],  # left foot
+    [-0.56, 0.12, 0.24, 0.4, -0.55, -0.85, -1.14, -0.7],  # right leg
+    [0.84, 0.0, 0.14, 0.26, 1.4, 1.58, 1.71, 0.49],  # right lower leg
+    [0.0, 0.0, 0.42, -0.07, 0.07, 0.07, -0.07, -0.36],  # right foot
+    [0.18, 0.09, 0.0, 0.09, 0.18, 0.09, 0.0, 0.09]  # head
+]
+#: Seconds to settle into, or out of, the standing pose. Cosmetic only: the
+#: walker's position comes from the schedule either way, so this cannot move it
+#: and cannot affect a scan.
+STAND_BLEND_S = 0.3
+
+
+def gait_pose(distance: float, stand: float = 0.0):
+    """``(joint angles, height offset)`` for a walker ``distance`` metres in.
+
+    Driven by distance walked rather than by ``time * speed``, so a slow segment
+    gives a short stride and a pause stops the legs instead of sliding the body.
+    ``stand`` eases the whole pose towards standing: 0 walking, 1 still.
+    """
+    cycle = distance / CYCLE_TO_DISTANCE_RATIO
+    current = int(cycle % WALK_SEQUENCES_NUMBER)
+    ratio = cycle - int(cycle)
+    following = (current + 1) % WALK_SEQUENCES_NUMBER
+    angles = [(ANGLES[i][current] * (1 - ratio) + ANGLES[i][following] * ratio)
+              * (1.0 - stand) for i in range(BODY_PARTS_NUMBER)]
+    height = (HEIGHT_OFFSETS[current] * (1 - ratio)
+              + HEIGHT_OFFSETS[following] * ratio) * (1.0 - stand)
+    return angles, height
+
+
 class ScheduledPedestrian (Supervisor):
     """Control a Pedestrian PROTO on a `schedule` motion."""
 
     def __init__(self):
         """Constructor: initialize constants."""
-        self.BODY_PARTS_NUMBER = 13
-        self.WALK_SEQUENCES_NUMBER = 8
-        self.ROOT_HEIGHT = 1.27
-        self.CYCLE_TO_DISTANCE_RATIO = 0.22
+        self.BODY_PARTS_NUMBER = BODY_PARTS_NUMBER
+        self.WALK_SEQUENCES_NUMBER = WALK_SEQUENCES_NUMBER
+        self.ROOT_HEIGHT = ROOT_HEIGHT
+        self.CYCLE_TO_DISTANCE_RATIO = CYCLE_TO_DISTANCE_RATIO
         self.current_height_offset = 0
         self.joints_position_field = []
-        self.joint_names = [
-            "leftArmAngle", "leftLowerArmAngle", "leftHandAngle",
-            "rightArmAngle", "rightLowerArmAngle", "rightHandAngle",
-            "leftLegAngle", "leftLowerLegAngle", "leftFootAngle",
-            "rightLegAngle", "rightLowerLegAngle", "rightFootAngle",
-            "headAngle"
-        ]
-        self.height_offsets = [  # those coefficients are empirical coefficients which result in a realistic walking gait
-            -0.02, 0.04, 0.08, -0.03, -0.02, 0.04, 0.08, -0.03
-        ]
-        self.angles = [  # those coefficients are empirical coefficients which result in a realistic walking gait
-            [-0.52, -0.15, 0.58, 0.7, 0.52, 0.17, -0.36, -0.74],  # left arm
-            [0.0, -0.16, -0.7, -0.38, -0.47, -0.3, -0.58, -0.21],  # left lower arm
-            [0.12, 0.0, 0.12, 0.2, 0.0, -0.17, -0.25, 0.0],  # left hand
-            [0.52, 0.17, -0.36, -0.74, -0.52, -0.15, 0.58, 0.7],  # right arm
-            [-0.47, -0.3, -0.58, -0.21, 0.0, -0.16, -0.7, -0.38],  # right lower arm
-            [0.0, -0.17, -0.25, 0.0, 0.12, 0.0, 0.12, 0.2],  # right hand
-            [-0.55, -0.85, -1.14, -0.7, -0.56, 0.12, 0.24, 0.4],  # left leg
-            [1.4, 1.58, 1.71, 0.49, 0.84, 0.0, 0.14, 0.26],  # left lower leg
-            [0.07, 0.07, -0.07, -0.36, 0.0, 0.0, 0.32, -0.07],  # left foot
-            [-0.56, 0.12, 0.24, 0.4, -0.55, -0.85, -1.14, -0.7],  # right leg
-            [0.84, 0.0, 0.14, 0.26, 1.4, 1.58, 1.71, 0.49],  # right lower leg
-            [0.0, 0.0, 0.42, -0.07, 0.07, 0.07, -0.07, -0.36],  # right foot
-            [0.18, 0.09, 0.0, 0.09, 0.18, 0.09, 0.0, 0.09]  # head
-        ]
-        #: Seconds to settle into, or out of, the standing pose. Cosmetic only:
-        #: the walker's position comes from the schedule either way, so this
-        #: cannot move it and cannot affect a scan.
-        self.STAND_BLEND_S = 0.3
+        self.joint_names = JOINT_NAMES
+        self.height_offsets = HEIGHT_OFFSETS
+        self.angles = ANGLES
+        self.STAND_BLEND_S = STAND_BLEND_S
         self.stand = 0.0
         Supervisor.__init__(self)
 
@@ -206,25 +240,15 @@ class ScheduledPedestrian (Supervisor):
 
             # Gait phase from distance walked, so the stride matches the speed
             # of the segment the walker is on.
-            cycle = distance / self.CYCLE_TO_DISTANCE_RATIO
-            current_sequence = int(cycle % self.WALK_SEQUENCES_NUMBER)
-            ratio = cycle - int(cycle)
-
             # Ease between walking and standing still. A pause is a stop, not a
             # freeze-frame mid-stride.
             target = 1.0 if paused else 0.0
             limit = (self.time_step / 1000.0) / self.STAND_BLEND_S
             self.stand += max(-limit, min(limit, target - self.stand))
 
+            angles, self.current_height_offset = gait_pose(distance, self.stand)
             for i in range(0, self.BODY_PARTS_NUMBER):
-                current_angle = self.angles[i][current_sequence] * (1 - ratio) + \
-                    self.angles[i][(current_sequence + 1) % self.WALK_SEQUENCES_NUMBER] * ratio
-                self.joints_position_field[i].setSFFloat(current_angle * (1.0 - self.stand))
-
-            # adjust height
-            self.current_height_offset = self.height_offsets[current_sequence] * (1 - ratio) + \
-                self.height_offsets[(current_sequence + 1) % self.WALK_SEQUENCES_NUMBER] * ratio
-            self.current_height_offset *= (1.0 - self.stand)
+                self.joints_position_field[i].setSFFloat(angles[i])
 
             root_translation = [x, y, self.ROOT_HEIGHT + self.current_height_offset]
             rotation = [0, 0, 1, heading]
@@ -233,8 +257,27 @@ class ScheduledPedestrian (Supervisor):
             self.root_rotation_field.setSFRotation(rotation)
 
 
+# ---------------------------------------------------------------------------
+# Why the scene director drives these walkers instead of Webots
+#
+# Webots never starts this file. The v3 worlds reference every PROTO by its raw
+# R2025a URL (D-1), and for a Pedestrian loaded that way Webots resolves the
+# `controller` field against the PROTO's own remote project, not against this
+# repository's controllers/ tree -- so `controller "dns_pedestrian"` finds
+# nothing and the walker stands still. Measured: W2 reported
+# "movers that never moved (pedestrian controller? D-10): ['ped_6', 'ped_7']"
+# and a marker written as the first statement of __main__ never appeared.
+# D-10's note had assumed the repository tree is searched; it is not.
+#
+# `controllers/dns_scene_director` is a plain Robot declared in the world
+# itself, so Webots does start it, and it already moves every body that has no
+# controller of its own. It imports the schedule functions and `gait_pose` from
+# this file and drives the scheduled walkers the same way. Keeping the code
+# here keeps Cyberbotics' Apache-2.0 gait in one file, under its own licence
+# header, rather than copied into ours (D-35).
+#
+# The entry point below is kept so this still runs as a controller wherever
+# Webots can resolve it -- a world written against a local PROTO checkout.
+# ---------------------------------------------------------------------------
 if __name__ == "__main__":
-    # Guarded, unlike the Webots original, so a test can import this file and
-    # compare its copy of the schedule functions with benchworlds/model.py.
-    # Webots runs a controller as __main__, so this still starts it.
     ScheduledPedestrian().run()

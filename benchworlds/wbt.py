@@ -747,6 +747,16 @@ def director_motion(a: Agent) -> dict:
     The director writes node poses directly, so its copy of the path has to be
     in the simulator's frame, not the DNS frame the manifest uses.
     """
+    if a.motion == "schedule":
+        # Nine decimals for the same reason as the shuttle below: the director
+        # has to reproduce the model to 1e-6 m, and a walker that pauses is
+        # compared against its own waypoint, not against a moving average.
+        return {"type": "schedule",
+                "waypoints": [[round(x, 9), round(y, 9)]
+                              for x, y in (to_w(p) for p in a.waypoints)],
+                "speeds_mps": [round(v, 9) for v in a.speeds],
+                "dwell_s": [round(d, 9) for d in a.dwells],
+                "phase_s": round(a.phase, 9)}
     if a.motion != "shuttle":
         return {"type": "loop", "lead_m": round(a.lead, 9)}
     ax, ay = to_w(a.waypoints[0])
@@ -768,27 +778,30 @@ def draw_agent(w: Writer, a: Agent, k: int) -> tuple[Node, dict | None]:
         (x0, y0), (x1, y1) = path_w[0], path_w[1]
         look = a.look
         if a.motion == "schedule":
-            # A scheduled walker needs our own controller: Webots' pedestrian
-            # takes one speed and no pauses. The schedule goes across in
-            # Webots coordinates, like --trajectory before it, and the node is
-            # placed where the model says the walker is at t = 0, because
-            # phase_s shifts the cycle and simulationReset() restores the
-            # world file's pose for W5 to compare against.
-            plan = {"waypoints": [[px, py] for px, py in path_w],
-                    "speeds_mps": [round(v, 9) for v in a.speeds],
-                    "dwell_s": [round(d, 9) for d in a.dwells],
-                    "phase_s": round(a.phase, 9)}
+            # A scheduled walker is driven by the scene director, not by a
+            # controller of its own. Webots resolves a Pedestrian's controller
+            # field against the PROTO's own remote project -- every v3 PROTO is
+            # a raw R2025a URL (D-1) -- so a name from this repository finds
+            # nothing and the walker stands still; measured, with W2 reporting
+            # it. `controller ""` therefore runs nothing on the node, and the
+            # director sets its pose and its limbs each step (D-35).
+            #
+            # The node is placed where the model says the walker is at t = 0,
+            # not at waypoint 0: phase_s shifts the cycle, and
+            # simulationReset() restores the world file's pose, which is what
+            # W5 compares against.
             x0, y0 = to_w(tuple(a.position(0.0)))
             node = w.node("Pedestrian", f"AGENT_{a.id.upper()}",
                           translation=(round(x0, 5), round(y0, 5), PEDESTRIAN_ROOT_Z),
                           rotation=rot(-a.heading(0.0)), name=a.id,
-                          controller="dns_pedestrian",
-                          controllerArgs=MF((
-                              "--schedule="
-                              + json.dumps(plan, separators=(",", ":")),)),
+                          controller="",
                           shirtColor=colour(look["shirt"]), pantsColor=colour(look["pants"]),
                           shoesColor=colour(look["shoes"]), skinColor=colour(look["skin"]))
-            return node, None
+            entry = {"def": f"AGENT_{a.id.upper()}", "waypoints": path_w,
+                     "speed": round(a.speed, 5), "z": PEDESTRIAN_ROOT_Z,
+                     "yaw": round(-a.heading(0.0), 6), "offset": 0.0,
+                     "motion": director_motion(a)}
+            return node, entry
         trajectory = ", ".join(f"{num(px)} {num(py)}" for px, py in path_w)
         node = w.node("Pedestrian", f"AGENT_{a.id.upper()}",
                       translation=(x0, y0, PEDESTRIAN_ROOT_Z),

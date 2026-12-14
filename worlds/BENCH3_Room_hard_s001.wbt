@@ -805,14 +805,17 @@ DEF AGENT_PED_5 Pedestrian {
   translation 6.65 0.35 1.27
   rotation 0 0 1 0.16074
   name "ped_5"
-  controller "dns_pedestrian"
-  controllerArgs [
-    "--schedule={\"waypoints\":[[6.65,0.35],[3.68932,-0.4412],[4.31185,-0.0291]],\"speeds_mps\":[1.277438067,0.681086947,1.477292517],\"dwell_s\":[3.23240404,0.0,0.0],\"phase_s\":15.114319012}"
-  ]
+  controller ""
   shirtColor 0.95 0.95 0.92
   pantsColor 0.25 0.25 0.27
   shoesColor 0.2 0.2 0.3
   skinColor 0.78 0.57 0.42
+}
+Robot {
+  name "scene director"
+  controller "dns_scene_director"
+  supervisor TRUE
+  customData "{\"agents\":[{\"def\":\"AGENT_PED_5\",\"motion\":{\"dwell_s\":[3.23240404,0.0,0.0],\"phase_s\":15.114319012,\"speeds_mps\":[1.277438067,0.681086947,1.477292517],\"type\":\"schedule\",\"waypoints\":[[6.65,0.35],[3.689316511,-0.441202625],[4.311853393,-0.029096875]]},\"offset\":0.0,\"speed\":1.47729,\"waypoints\":[[6.65,0.35],[3.68932,-0.4412],[4.31185,-0.0291]],\"yaw\":0.160737,\"z\":1.27}],\"schema\":\"dns-scene-director-v1\"}"
 }
 DEF DNS_DRONE DnsQuadcopter {
   translation 10.75 -2.85 1

@@ -659,20 +659,25 @@ def _():
             assert abs(float(speed) - agent.speed) < 1e-4, (key, agent.id)
 
 
-@test("scheduled walkers carry our controller and their own schedule")
+@test("the scene director carries every scheduled walker, with no controller")
 def _():
-    # Breaks: a schedule walker left on Webots' pedestrian controller, which
-    # takes one speed and no pauses, so it would walk a different path from the
-    # one the collision test and the ray caster use.
+    # Breaks: a schedule walker left on Webots' own pedestrian controller,
+    # which takes one speed and no pauses, or on a controller name Webots
+    # cannot resolve for a PROTO loaded from a raw URL, which leaves it
+    # standing still (D-35). Either way it is not where the collision test and
+    # the ray caster think it is.
     for key, world in WORLDS.items():
         text = wbt_path(world, "hard").read_text(encoding="utf8")
-        plans = re.findall(r'"--schedule=((?:\\.|[^"\\])*)"', text)
         scheduled = [a for a in world.agents_for("hard") if a.motion == "schedule"]
+        assert text.count('controller ""') == len(scheduled), key
+        assert "dns_pedestrian" not in text, key
+        found = re.search(r'customData "((?:\\.|[^"\\])*)"', text)
+        assert found is not None, key
+        spec = json.loads(found.group(1).encode().decode("unicode_escape"))
+        plans = [e["motion"] for e in spec["agents"]
+                 if e["motion"].get("type") == "schedule"]
         assert len(plans) == len(scheduled), (key, len(plans), len(scheduled))
-        if scheduled:
-            assert text.count('controller "dns_pedestrian"') == len(scheduled), key
-        for raw, agent in zip(plans, scheduled):
-            plan = json.loads(raw.encode().decode("unicode_escape"))
+        for plan, agent in zip(plans, scheduled):
             expected = [(x, -y) for x, y in agent.waypoints]
             assert len(plan["waypoints"]) == len(expected), (key, agent.id)
             assert max(math.dist(p, q) for p, q in zip(plan["waypoints"], expected)) < 1e-4, \
@@ -704,12 +709,18 @@ def _():
     for key, world in WORLDS.items():
         text = wbt_path(world, "hard").read_text(encoding="utf8")
         found = re.search(r'customData "((?:\\.|[^"\\])*)"', text)
-        vehicles = [a for a in world.agents_for("hard") if a.kind != "pedestrian"]
-        if not vehicles:
+        # The director also carries the scheduled walkers now (D-35); those are
+        # checked by the test above. Here only the vehicles are compared, and
+        # they keep their place at the head of the list.
+        vehicles = [a for a in world.agents_for("hard")
+                    if a.kind != "pedestrian" and a.motion != "schedule"]
+        driven = [a for a in world.agents_for("hard")
+                  if a.kind != "pedestrian" or a.motion == "schedule"]
+        if not driven:
             assert found is None, key
             continue
         payload = json.loads(found.group(1).encode().decode("unicode_escape"))
-        assert len(payload["agents"]) == len(vehicles), key
+        assert len(payload["agents"]) == len(driven), key
         for entry, agent in zip(payload["agents"], vehicles):
             expected = [(x, -y) for x, y in agent.waypoints]
             assert max(math.dist(p, q) for p, q in zip(entry["waypoints"], expected)) < 1e-4

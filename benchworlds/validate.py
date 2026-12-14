@@ -21,7 +21,8 @@ import numpy as np
 from dns.scenario import PlacedObstacle, Scenario, load_default
 from dns.sensing import LidarMapping, cast_rays
 
-from .model import LIDAR_RANGE_M, loop_position, shuttle_position
+from .model import (LIDAR_RANGE_M, loop_position, schedule_position,
+                    schedule_state, shuttle_position)
 
 #: Asset classes whose W3 error is reported separately (D-9 leans on this).
 UNCLASSIFIED = "other"
@@ -87,10 +88,17 @@ def mover_xy(record: dict, t: float) -> tuple[float, float]:
     """Where one mover is at time ``t``, by the manifest's own motion model.
 
     Reads ``motion`` so a shuttling vehicle is reconstructed from its
-    trapezoidal profile; a manifest written before that field existed falls
-    back to the constant-speed loop.
+    trapezoidal profile and a scheduled walker from its per-segment speeds and
+    pauses; a manifest written before those fields existed falls back to the
+    constant-speed loop.
     """
     motion = record.get("motion") or {"type": "loop"}
+    if motion.get("type") == "schedule":
+        # Without this the checker compares a walker that stops against a
+        # constant-speed loop, which W2 and W5 then report as metres of
+        # deviation in a world that is behaving correctly (C1, D-20).
+        return schedule_position(motion["waypoints"], motion["speeds_mps"],
+                                 motion["dwell_s"], float(motion["phase_s"]), t)
     if motion.get("type") == "shuttle":
         return shuttle_position(motion["a_xy"], motion["b_xy"],
                                 float(motion["v_max_mps"]),
@@ -136,6 +144,14 @@ def body_xy_of_node(record: dict, node_xy_dns, yaw_dns: float | None = None) -> 
 
 def mover_heading(record: dict, t: float, lead: float = 0.05) -> float | None:
     """Direction of travel, radians in the DNS frame, or None if stationary."""
+    motion = record.get("motion") or {}
+    if motion.get("type") == "schedule":
+        # A paused walker keeps the heading it arrived on, which a difference
+        # quotient cannot see: it reads zero movement and returns None.
+        x, y, heading, paused = schedule_state(
+            motion["waypoints"], motion["speeds_mps"], motion["dwell_s"],
+            float(motion["phase_s"]), t)
+        return None if paused else heading
     here = np.asarray(mover_xy(record, t), float)
     there = np.asarray(mover_xy(record, t + lead), float)
     step = there - here

@@ -15,10 +15,22 @@ along that heading (the van's origin is its rear axle).
 The bodies are kinematic: they have no physics node, so setting their pose
 each step is exact and repeatable, like the v2 cart (ADR-006).
 """
+import importlib.util
 import json
 import math
+import pathlib
 
 from controller import Supervisor
+
+# The scheduled walkers' maths and Cyberbotics' gait, imported from the
+# pedestrian controller rather than copied, so the Apache-2.0 code stays in one
+# file under its own header (D-35). Webots will not start that file itself for a
+# Pedestrian loaded from a raw URL, which is why this robot drives those walkers;
+# the note at the bottom of dns_pedestrian.py has the measurement.
+_PED = pathlib.Path(__file__).resolve().parent.parent / "dns_pedestrian" / "dns_pedestrian.py"
+_spec = importlib.util.spec_from_file_location("dns_pedestrian_gait", _PED)
+ped = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ped)
 
 
 def loop_position(waypoints, speed, t):
@@ -104,13 +116,23 @@ def main():
     step = int(robot.getBasicTimeStep())
     spec = json.loads(robot.getCustomData() or "{}")
     movers = []
+    walkers = []
     for entry in spec.get("agents", []):
         node = robot.getFromDef(entry["def"])
         if node is None:
             print(f"[scene director] DEF {entry['def']} not found; skipped")
             continue
+        if entry.get("motion", {}).get("type") == "schedule":
+            joints = [node.getField(name) for name in ped.JOINT_NAMES]
+            walkers.append({"entry": entry, "stand": 0.0,
+                            "translation": node.getField("translation"),
+                            "rotation": node.getField("rotation"),
+                            "joints": joints})
+            continue
         movers.append((entry, node.getField("translation"), node.getField("rotation")))
-    print(f"[scene director] moving {len(movers)} bodies")
+    print(f"[scene director] moving {len(movers)} bodies "
+          f"and {len(walkers)} scheduled walker(s)")
+    blend = (step / 1000.0) / ped.STAND_BLEND_S
     while robot.step(step) != -1:
         t = robot.getTime()
         for entry, translation, rotation in movers:
@@ -120,6 +142,22 @@ def main():
             y -= entry["offset"] * math.sin(yaw)
             translation.setSFVec3f([x, y, entry["z"]])
             rotation.setSFRotation([0.0, 0.0, 1.0, yaw])
+        for walker in walkers:
+            motion = walker["entry"]["motion"]
+            x, y, heading, paused = ped.schedule_state(
+                motion["waypoints"], motion["speeds_mps"], motion["dwell_s"],
+                motion["phase_s"], t)
+            distance = ped.schedule_distance(
+                motion["waypoints"], motion["speeds_mps"], motion["dwell_s"],
+                motion["phase_s"], t)
+            target = 1.0 if paused else 0.0
+            walker["stand"] += max(-blend, min(blend, target - walker["stand"]))
+            angles, height = ped.gait_pose(distance, walker["stand"])
+            for field, angle in zip(walker["joints"], angles):
+                if field is not None:
+                    field.setSFFloat(angle)
+            walker["translation"].setSFVec3f([x, y, ped.ROOT_HEIGHT + height])
+            walker["rotation"].setSFRotation([0.0, 0.0, 1.0, heading])
 
 
 if __name__ == "__main__":

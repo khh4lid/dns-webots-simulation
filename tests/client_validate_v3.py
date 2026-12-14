@@ -447,6 +447,9 @@ def main(argv=None) -> int:
         out["W2"], out["W4"] = checker.w2_w4(args.seconds)
         out["W5"] = checker.w5()
 
+    if checker.raw is not None:
+        out["raw_scans"] = checker.raw.write(args.raw_scans)
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf8")
     for key in ("W1", "W2", "W3", "W4", "W5"):

@@ -664,10 +664,7 @@ DEF AGENT_PED_6 Pedestrian {
   translation 13.137 2.58462 1.27
   rotation 0 0 1 -2.34091
   name "ped_6"
-  controller "dns_pedestrian"
-  controllerArgs [
-    "--schedule={\"waypoints\":[[14.25,1.55],[14.52258,0.95069],[13.49717,2.51928],[13.76537,3.2325],[12.26946,1.69016]],\"speeds_mps\":[0.511554532,1.471140991,0.893652988,0.813330271,1.303092323],\"dwell_s\":[2.533243583,0.0,0.0,0.0,0.0],\"phase_s\":14.635437358}"
-  ]
+  controller ""
   shirtColor 0.95 0.95 0.92
   pantsColor 0.55 0.5 0.4
   shoesColor 0.1 0.1 0.1
@@ -677,10 +674,7 @@ DEF AGENT_PED_7 Pedestrian {
   translation 7.32914 -0.26169 1.27
   rotation 0 0 1 -0.6978
   name "ped_7"
-  controller "dns_pedestrian"
-  controllerArgs [
-    "--schedule={\"waypoints\":[[7.17078,-0.1289],[8.15,-0.95],[7.7864,0.21609]],\"speeds_mps\":[1.163273141,0.553049878,1.110344386],\"dwell_s\":[0.0,0.0,0.0],\"phase_s\":4.120360834}"
-  ]
+  controller ""
   shirtColor 0.1 0.55 0.6
   pantsColor 0.12 0.14 0.22
   shoesColor 0.2 0.2 0.3
@@ -703,7 +697,7 @@ Robot {
   name "scene director"
   controller "dns_scene_director"
   supervisor TRUE
-  customData "{\"agents\":[{\"def\":\"AGENT_CART_1\",\"motion\":{\"lead_m\":0.0,\"type\":\"loop\"},\"offset\":0.0,\"speed\":0.76832,\"waypoints\":[[11.38653,0.32622],[11.38653,-3.69596],[11.38653,3.72393]],\"yaw\":-1.570796,\"z\":0.0}],\"schema\":\"dns-scene-director-v1\"}"
+  customData "{\"agents\":[{\"def\":\"AGENT_CART_1\",\"motion\":{\"lead_m\":0.0,\"type\":\"loop\"},\"offset\":0.0,\"speed\":0.76832,\"waypoints\":[[11.38653,0.32622],[11.38653,-3.69596],[11.38653,3.72393]],\"yaw\":-1.570796,\"z\":0.0},{\"def\":\"AGENT_PED_6\",\"motion\":{\"dwell_s\":[2.533243583,0.0,0.0,0.0,0.0],\"phase_s\":14.635437358,\"speeds_mps\":[0.511554532,1.471140991,0.893652988,0.813330271,1.303092323],\"type\":\"schedule\",\"waypoints\":[[14.25,1.55],[14.522578115,0.950690834],[13.497173082,2.519279568],[13.765365716,3.232500669],[12.269460452,1.690155657]]},\"offset\":0.0,\"speed\":1.47114,\"waypoints\":[[14.25,1.55],[14.52258,0.95069],[13.49717,2.51928],[13.76537,3.2325],[12.26946,1.69016]],\"yaw\":-2.340911,\"z\":1.27},{\"def\":\"AGENT_PED_7\",\"motion\":{\"dwell_s\":[0.0,0.0,0.0],\"phase_s\":4.120360834,\"speeds_mps\":[1.163273141,0.553049878,1.110344386],\"type\":\"schedule\",\"waypoints\":[[7.170782943,-0.128899499],[8.15,-0.95],[7.786396983,0.216087532]]},\"offset\":0.0,\"speed\":1.16327,\"waypoints\":[[7.17078,-0.1289],[8.15,-0.95],[7.7864,0.21609]],\"yaw\":-0.697796,\"z\":1.27}],\"schema\":\"dns-scene-director-v1\"}"
 }
 DEF DNS_DRONE DnsQuadcopter {
   translation 4.95 -3.55 1
