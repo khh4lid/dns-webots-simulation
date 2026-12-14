@@ -1,0 +1,97 @@
+{
+  "failed": [],
+  "jobs": 36,
+  "per_world": {
+    "factory": {
+      "behaviour_counts": {
+        "lane": 1,
+        "stop_and_go": 9,
+        "sudden_turn": 10,
+        "wandering": 7
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "lane/cart": 8
+      },
+      "fixed_count": 8,
+      "passed": 9,
+      "r7a_max_s": 3.8,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 15.31,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 0,
+      "seconds_median": 29.08,
+      "seeds": 9,
+      "v31_blocked_pair_seeds": 0
+    },
+    "park": {
+      "behaviour_counts": {
+        "stop_and_go": 9,
+        "sudden_turn": 10,
+        "wandering": 8
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "bay_vehicle/van": 9
+      },
+      "fixed_count": 8,
+      "passed": 9,
+      "r7a_max_s": 3.2,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 17.88,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 0,
+      "seconds_median": 75.01,
+      "seeds": 9,
+      "v31_blocked_pair_seeds": 0
+    },
+    "room": {
+      "behaviour_counts": {
+        "stop_and_go": 2,
+        "stop_and_turn": 2,
+        "wandering": 5
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "stop_and_turn/pedestrian": 7
+      },
+      "fixed_count": 5,
+      "passed": 9,
+      "r7a_max_s": 2.9,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 13.98,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 7,
+      "seconds_median": 141.96,
+      "seeds": 9,
+      "v31_blocked_pair_seeds": 0
+    },
+    "t": {
+      "behaviour_counts": {
+        "lane": 6,
+        "stop_and_go": 9,
+        "sudden_turn": 9,
+        "wandering": 3
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "lane/cart": 3
+      },
+      "fixed_count": 9,
+      "passed": 9,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 14.39,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 0,
+      "seconds_median": 8.4,
+      "seeds": 9,
+      "v31_blocked_pair_seeds": 0
+    }
+  },
+  "strict": false
+}
