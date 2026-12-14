@@ -89,6 +89,11 @@ def one(task: tuple[str, int]) -> dict:
     return row
 
 
+def longest_route(row: dict) -> float:
+    value = row.get("r7c_longest_route_m", row.get("r7c_max_detour_m"))
+    return value or 0.0
+
+
 def summarise(rows: list[dict], strict: bool) -> dict:
     """What the sweep proves, as numbers the documents can cite.
 
@@ -125,8 +130,10 @@ def summarise(rows: list[dict], strict: bool) -> dict:
             "r7a_max_s": max((r["r7a"] for r in good), default=None),
             "r7b_all_clean": all(r["r7b"] for r in good),
             "r7c_over_18m": sum(r["r7c_over_18m"] for r in good),
-            "r7c_longest_route_m": max((r["r7c_longest_route_m"] or 0.0 for r in good),
-                                       default=None),
+            # r7c_max_detour_m was this field's name before the ruling pointed
+            # out that a world with no patch has no detour; merged runs can
+            # carry either.
+            "r7c_longest_route_m": max((longest_route(r) for r in good), default=None),
             "seconds_median": (sorted(r["seconds"] for r in good)[len(good) // 2]
                                if good else None),
         }
@@ -149,13 +156,39 @@ def main(argv=None) -> int:
     parser.add_argument("--summarise-only", action="store_true")
     parser.add_argument("--seeds", nargs="*", type=int,
                         help="only these seeds, written to <set>_rerun.jsonl")
+    parser.add_argument("--merge", nargs="+", metavar="JSONL",
+                        help="summarise these run files instead of running. Later "
+                             "files replace earlier ones for the same (world, seed), "
+                             "so a re-run supersedes the run it fixed.")
+    parser.add_argument("--out", help="write the summary here instead of the default")
     args = parser.parse_args(argv)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     lines_path = OUT_DIR / f"{args.set}.jsonl"
     summary_path = OUT_DIR / f"{args.set}_summary.json"
 
-    if args.summarise_only:
+    provenance = None
+    if args.merge:
+        # One row per (world, seed), later files winning, so a summary can be
+        # rebuilt from a long run plus the re-runs that superseded part of it
+        # without generating anything again.
+        merged: dict = {}
+        used: list[str] = []
+        for name in args.merge:
+            path = Path(name) if Path(name).is_absolute() else (OUT_DIR / name)
+            count = 0
+            for line in path.read_text(encoding="utf8").splitlines():
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                merged[(row["world"], row["seed"])] = row
+                count += 1
+            used.append(f"{path.name}: {count} job(s)")
+        rows = list(merged.values())
+        provenance = {"built_from": used, "jobs_after_merge": len(rows),
+                      "rule": "later file wins for the same (world, seed)"}
+        print(f"merged {len(rows)} job(s) from {len(args.merge)} file(s)")
+    elif args.summarise_only:
         rows = [json.loads(line) for line in
                 lines_path.read_text(encoding="utf8").splitlines() if line.strip()]
     else:
@@ -183,6 +216,10 @@ def main(argv=None) -> int:
         print(f"\nwall clock {time.time() - began:.0f} s")
 
     summary = summarise(rows, strict=(args.set == "benchmark"))
+    if provenance:
+        summary["provenance"] = provenance
+    if args.out:
+        summary_path = Path(args.out) if Path(args.out).is_absolute() else (OUT_DIR / args.out)
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
                             encoding="utf8")
     print(json.dumps(summary["per_world"], indent=2, sort_keys=True))

@@ -1779,9 +1779,11 @@ SPEEDS = {"pedestrian": (0.5, 1.5),       # the benchmark's sampled range (p. 8)
           "group": (0.8, 1.2), "bus": (1.5, 2.5), "scooter": (1.5, 3.0)}
 
 
-#: R8. Raina's review asks for these two in every world and every seed, so
-#: they have no fallback: a world that cannot seat one is an error, not a world
-#: with fewer movers.
+#: R8. The walkers Raina's review asks for. Each is planned first in its slot
+#: and only falls back if it cannot be seated (D-34); the guarantee that it is
+#: never a fallback lives in ``scripts/sweep_v32.py``, which fails any benchmark
+#: seed whose required slot fell back or stayed empty. Every manifest records
+#: what each slot actually got.
 V32_REQUIRED = ("stop_and_go", "sudden_turn", "stop_and_turn")
 #: Every v3.2 slot tries its planned mover first, then these, in order (D-29,
 #: D-34). A second cart needs a free lane and the bay van a free bay, and
