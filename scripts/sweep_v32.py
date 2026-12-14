@@ -58,7 +58,8 @@ def one(task: tuple[str, int]) -> dict:
                    seconds=round(time.time() - began, 2))
         return row
     new = world.v32_agents
-    detours = [r for r in world.detours if r[2] is not None]
+    routed = [r for r in world.detours if r[2] is not None]
+    slots = world.v32_slots
     row.update(
         ok=True,
         movers=len(world.agents),
@@ -68,40 +69,73 @@ def one(task: tuple[str, int]) -> dict:
         kinds=sorted(a.kind for a in new),
         r7a=round(build.worst_coverage(world.episodes, new), 2),
         r7b=bool(build.no_worsening(world.episodes, world.v31_agents, new)),
-        r7c_max_detour_m=(round(max(r[2] for r in detours), 2) if detours else None),
+        r7c_longest_route_m=(round(max(r[2] for r in routed), 2) if routed else None),
         r7c_over_18m=sum(1 for r in world.detours if r[3]),
+        r7c_v31_blocked_pairs=list(world.r7c_v31_blocked_pairs),
+        slots=[{"planned": s["planned"], "seated": s["seated"]} for s in slots],
+        fallbacks=[s["planned"] for s in slots
+                   if s["seated"] is not None and s["seated"] != s["planned"]],
+        empty_slots=[s["planned"] for s in slots if s["seated"] is None],
         seconds=round(time.time() - began, 2),
     )
     row["count_ok"] = row["movers"] == row["expected"]
+    # The benchmark guarantee (D-34): a seed results are reported on must seat
+    # exactly what was planned, in every slot.
+    row["required_ok"] = not any(
+        s["seated"] is None
+        or (s["seated"] != s["planned"]
+            and s["planned"].split("/")[0] in build.V32_REQUIRED)
+        for s in slots)
     return row
 
 
-def summarise(rows: list[dict]) -> dict:
-    """What the sweep proves, as numbers the documents can cite."""
-    out: dict = {"jobs": len(rows), "failed": [], "per_world": {}}
+def summarise(rows: list[dict], strict: bool) -> dict:
+    """What the sweep proves, as numbers the documents can cite.
+
+    ``strict`` adds the benchmark guarantee: a seed results are reported on must
+    seat exactly what was planned in every slot (D-34).
+    """
+    out: dict = {"jobs": len(rows), "strict": strict, "failed": [], "per_world": {}}
     for key in WORLDS:
         mine = [r for r in rows if r["world"] == key]
         good = [r for r in mine if r.get("ok") and r.get("count_ok")]
         behaviours: dict = {}
+        fallbacks: dict = {}
+        empties: dict = {}
         for r in good:
             for b in r["behaviours"]:
                 behaviours[b] = behaviours.get(b, 0) + 1
+            for p in r.get("fallbacks", []):
+                fallbacks[p] = fallbacks.get(p, 0) + 1
+            for p in r.get("empty_slots", []):
+                empties[p] = empties.get(p, 0) + 1
+        required = [p for p in fallbacks
+                    if p.split("/")[0] in ("stop_and_go", "sudden_turn", "stop_and_turn")]
         out["per_world"][key] = {
             "seeds": len(mine),
             "passed": len(good),
             "fixed_count": COUNTS[key],
             "behaviour_counts": dict(sorted(behaviours.items())),
+            "fallbacks": dict(sorted(fallbacks.items())),
+            "required_slot_fallback_seeds": sum(fallbacks[p] for p in required),
+            "empty_slots": dict(sorted(empties.items())),
+            "empty_slot_seeds": sum(1 for r in good if r.get("empty_slots")),
+            "v31_blocked_pair_seeds": sum(1 for r in good
+                                          if r.get("r7c_v31_blocked_pairs")),
             "r7a_max_s": max((r["r7a"] for r in good), default=None),
             "r7b_all_clean": all(r["r7b"] for r in good),
             "r7c_over_18m": sum(r["r7c_over_18m"] for r in good),
-            "r7c_max_detour_m": max((r["r7c_max_detour_m"] or 0.0 for r in good),
-                                    default=None),
+            "r7c_longest_route_m": max((r["r7c_longest_route_m"] or 0.0 for r in good),
+                                       default=None),
             "seconds_median": (sorted(r["seconds"] for r in good)[len(good) // 2]
                                if good else None),
         }
-    out["failed"] = [{k: r[k] for k in ("world", "seed", "error")
-                      if k in r} for r in rows
-                     if not r.get("ok") or not r.get("count_ok")]
+    def bad(r: dict) -> bool:
+        if not r.get("ok") or not r.get("count_ok"):
+            return True
+        return strict and not r.get("required_ok", True)
+    out["failed"] = [{k: r[k] for k in ("world", "seed", "error", "slots")
+                      if k in r} for r in rows if bad(r)]
     return out
 
 
@@ -113,6 +147,8 @@ def main(argv=None) -> int:
                         help="leave one core free if Webots runs alongside")
     parser.add_argument("--worlds", nargs="*", default=list(WORLDS))
     parser.add_argument("--summarise-only", action="store_true")
+    parser.add_argument("--seeds", nargs="*", type=int,
+                        help="only these seeds, written to <set>_rerun.jsonl")
     args = parser.parse_args(argv)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -123,7 +159,11 @@ def main(argv=None) -> int:
         rows = [json.loads(line) for line in
                 lines_path.read_text(encoding="utf8").splitlines() if line.strip()]
     else:
-        tasks = [(key, seed) for seed in seed_set(args.set) for key in args.worlds]
+        chosen = args.seeds or seed_set(args.set)
+        if args.seeds:
+            lines_path = OUT_DIR / f"{args.set}_rerun.jsonl"
+            summary_path = OUT_DIR / f"{args.set}_rerun_summary.json"
+        tasks = [(key, seed) for seed in chosen for key in args.worlds]
         print(f"{len(tasks)} jobs over {args.workers} workers -> {lines_path}")
         rows = []
         began = time.time()
@@ -133,14 +173,16 @@ def main(argv=None) -> int:
                     rows.append(row)
                     handle.write(json.dumps(row, sort_keys=True) + "\n")
                     handle.flush()
-                    flag = "ok " if row.get("ok") and row.get("count_ok") else "FAIL"
+                    good = (row.get("ok") and row.get("count_ok")
+                            and (args.set != "benchmark" or row.get("required_ok", True)))
+                    flag = "ok " if good else "FAIL"
                     print(f"  [{len(rows):>4}/{len(tasks)}] {flag} {row['world']:<8} "
                           f"{row['seed']:<5} {row.get('movers', '-')}/"
                           f"{row.get('expected', '-')}  {row['seconds']:>6.1f}s"
                           + ("  " + row["error"] if "error" in row else ""))
         print(f"\nwall clock {time.time() - began:.0f} s")
 
-    summary = summarise(rows)
+    summary = summarise(rows, strict=(args.set == "benchmark"))
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
                             encoding="utf8")
     print(json.dumps(summary["per_world"], indent=2, sort_keys=True))

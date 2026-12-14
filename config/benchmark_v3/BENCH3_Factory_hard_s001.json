@@ -1172,6 +1172,7 @@
   "goal_tolerance_m": 0.4,
   "horizon_steps": 150
  },
+ "r7c_v31_blocked_pairs": [],
  "route_waypoints": [
   [
    6.35,
@@ -1198,7 +1199,7 @@
  },
  "schema": "dns-bench-world-v3.2",
  "seed": 1,
- "sha256": "9aad157d2dbc868f564fd1a9d42a439df0cfcfb801ed0a4c127ea024d6da0e10",
+ "sha256": "c34c93f99ddc6030639982fd4430786b2bd6914804c3e4b180c0e08d32ca859b",
  "spec_version": "3.2",
  "start_xy": [
   6.35,
@@ -1409,6 +1410,23 @@
  "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
  "tier": "hard",
  "title": "Factory",
+ "v32_slots": [
+  {
+   "id": "ped_5",
+   "planned": "stop_and_go/pedestrian",
+   "seated": "stop_and_go/pedestrian"
+  },
+  {
+   "id": "ped_6",
+   "planned": "sudden_turn/pedestrian",
+   "seated": "sudden_turn/pedestrian"
+  },
+  {
+   "id": "ped_7",
+   "planned": "lane/cart",
+   "seated": "wandering/pedestrian"
+  }
+ ],
  "webots": {
   "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
   "asset_url_form": "raw",

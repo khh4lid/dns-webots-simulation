@@ -1337,13 +1337,21 @@ def permanent_patch(agent: Agent) -> Collider | None:
                     top=agent.top)
 
 
+#: D-33. Half a cell of the 0.05 m raster, added on a second planning attempt.
+#: A* clears 0.40 m at cell centres; ``simplify`` then straightens the route and
+#: can shave a patch corner by a fraction of a millimetre, which the strict
+#: measurement rejects. Car Park seed 1218 missed by 0.2 mm at (7.84, -1.29) and
+#: clears comfortably when planned 0.025 m wider.
+R7C_RETRY_CLEARANCE_M = ROUTE_CLEARANCE_M + 0.025
+
+
 def solvable_with_patches(design, colliders, episodes, agents) -> tuple[bool, list]:
     """R7c: every pair still has a 0.40 m-clear route once the floor a mover
     never leaves is treated as an obstacle.
 
-    Returns ``(ok, rows)``, one row per pair: ``(index, original_m, detour_m,
-    over_limit)``. ``detour_m`` is None when no route exists at all, which is a
-    rush-hour task the drone cannot solve and a reason to stop.
+    Returns ``(ok, rows)``, one row per pair: ``(id, reference_m, route_m,
+    over_limit)``. ``route_m`` is None only when both planning attempts fail.
+    A route longer than D-14's 18 m is flagged, never rejected.
     """
     patches = [p for p in (permanent_patch(a) for a in agents) if p is not None]
     if not patches:
@@ -1353,15 +1361,25 @@ def solvable_with_patches(design, colliders, episodes, agents) -> tuple[bool, li
     rows = []
     ok = True
     for e in episodes:
-        route = blocked.route(tuple(e.start), tuple(e.goal), ROUTE_CLEARANCE_M)
-        if route is None or blocked.route_clearance(route) < ROUTE_CLEARANCE_M - 1e-6:
-            rows.append((e.id, path_length(e.route), None, True))
+        route = None
+        for margin in (ROUTE_CLEARANCE_M, R7C_RETRY_CLEARANCE_M):
+            made = blocked.route(tuple(e.start), tuple(e.goal), margin)
+            if made is not None and blocked.route_clearance(made) >= ROUTE_CLEARANCE_M - 1e-6:
+                route = made
+                break
+        if route is None:
+            rows.append((e.id, path_length(e.route), None, False))
             ok = False
             continue
         length = path_length(route)
-        over = length > MAX_ROUTE_M
-        rows.append((e.id, path_length(e.route), length, over))
+        rows.append((e.id, path_length(e.route), length, length > MAX_ROUTE_M))
     return ok, rows
+
+
+def r7c_blocked_pairs(design, colliders, episodes, agents) -> list[int]:
+    """Which pairs have no 0.40 m route once ``agents``' patches are obstacles."""
+    ok, rows = solvable_with_patches(design, colliders, episodes, agents)
+    return [] if ok else [row[0] for row in rows if row[2] is None]
 
 
 def b_lane(ctx, aid, speed, kind):
@@ -1765,10 +1783,14 @@ SPEEDS = {"pedestrian": (0.5, 1.5),       # the benchmark's sampled range (p. 8)
 #: they have no fallback: a world that cannot seat one is an error, not a world
 #: with fewer movers.
 V32_REQUIRED = ("stop_and_go", "sudden_turn", "stop_and_turn")
-#: An optional slot tries its planned type first, then these, in order. A
-#: second cart needs a free lane and the bay van needs a free bay, and neither
-#: is guaranteed by every seed; a crossing or wandering walker almost always
-#: fits, and still adds a moving body to rush hour (D-29).
+#: Every v3.2 slot tries its planned mover first, then these, in order (D-29,
+#: D-34). A second cart needs a free lane and the bay van a free bay, and
+#: neither is guaranteed by every seed. A required walker falls back to another
+#: walker that still carries part of the hazard: a seed that cannot hold a
+#: stop_and_turn keeps the stop if it can hold a stop_and_go, which is better
+#: than a stroller that carries neither. If nothing seats, the slot stays empty
+#: and is recorded as empty -- the generator never raises, because a world that
+#: always generates with its gaps written down needs nothing from the trainer.
 V32_FALLBACKS = {
     ("lane", "cart"): (("lane", "cart"), ("stroller", "pedestrian"),
                        ("sudden_turn", "pedestrian"),
@@ -1777,15 +1799,17 @@ V32_FALLBACKS = {
                              ("stroller", "pedestrian"),
                              ("sudden_turn", "pedestrian"),
                              ("stop_and_go", "pedestrian")),
+    ("stop_and_turn", "pedestrian"): (("stop_and_turn", "pedestrian"),
+                                      ("stop_and_go", "pedestrian"),
+                                      ("sudden_turn", "pedestrian"),
+                                      ("stroller", "pedestrian")),
+    ("stop_and_go", "pedestrian"): (("stop_and_go", "pedestrian"),
+                                    ("sudden_turn", "pedestrian"),
+                                    ("stroller", "pedestrian")),
+    ("sudden_turn", "pedestrian"): (("sudden_turn", "pedestrian"),
+                                    ("stop_and_go", "pedestrian"),
+                                    ("stroller", "pedestrian")),
 }
-
-
-class MoverShortfall(RuntimeError):
-    """A world could not seat a mover the rules require (R8).
-
-    Raised rather than returning a shorter list: a hard tier quietly one mover
-    light would be scored as rush hour and reported as rush hour.
-    """
 
 
 def place_v32_agents(ctx: Ctx, specs, existing: list[Agent]) -> list[Agent]:
@@ -1803,15 +1827,17 @@ def place_v32_agents(ctx: Ctx, specs, existing: list[Agent]) -> list[Agent]:
     so never clears the point. Those movers are frozen, so holding the tier to
     4.0 s would mean editing them. The threshold itself is unchanged (D-28).
 
-    A world that cannot seat one of its movers raises ``MoverShortfall``: the
-    count per world is fixed, so a thinner rush hour would be scored and
-    reported as a full one (R8).
+    Returns ``(seated, slots)``. Every slot is recorded -- the mover planned for
+    it and the one that actually took it, or ``None`` if the slot stayed empty
+    -- and the record goes into the hard-tier manifest, so a thinner rush hour
+    can never be read as a full one (D-34).
     """
     prefix = {"pedestrian": "ped", "cart": "cart", "van": "van"}
     counts: dict[str, int] = {}
     for agent in existing:
         counts[agent.kind] = counts.get(agent.kind, 0) + 1
     seated: list[Agent] = []
+    slots: list[dict] = []
     for spec in specs:
         chain = V32_FALLBACKS.get((spec.behaviour, spec.kind),
                                   ((spec.behaviour, spec.kind),))
@@ -1832,23 +1858,34 @@ def place_v32_agents(ctx: Ctx, specs, existing: list[Agent]) -> list[Agent]:
                 # R7a: the new movers alone leave 4.0 s of free passage.
                 # R7b: and they never lengthen a blockage the v3.1 movers
                 # already made of that same route point.
-                if (worst_coverage(ctx.episodes, seated + [candidate]) <= COVER_MAX_S
+                if not (worst_coverage(ctx.episodes, seated + [candidate]) <= COVER_MAX_S
                         and no_worsening(ctx.episodes, existing, seated + [candidate])):
-                    chosen = candidate
-                    break
-                ctx.drop(candidate)
+                    ctx.drop(candidate)
+                    continue
+                # R7c, as a no-worsening rule (D-33). Only a mover with a
+                # permanent patch can take a route away, and only a shuttle
+                # that travels less than its own body has one, so nothing is
+                # re-planned for a walker.
+                if permanent_patch(candidate) is not None:
+                    before = set(r7c_blocked_pairs(ctx.design, ctx.space.colliders,
+                                                   ctx.episodes, existing + seated))
+                    after = set(r7c_blocked_pairs(ctx.design, ctx.space.colliders,
+                                                  ctx.episodes,
+                                                  existing + seated + [candidate]))
+                    if after - before:
+                        ctx.drop(candidate)
+                        continue
+                chosen = candidate
+                break
             if chosen is not None:
                 counts[kind] = number
                 seated.append(chosen)
                 break
-        if chosen is None:
-            raise MoverShortfall(
-                f"{ctx.design.key}: no mover could be seated for "
-                f"{spec.behaviour}/{spec.kind}"
-                + (f" (fell back through {[b for b, _ in chain[1:]]})"
-                   if len(chain) > 1 else "")
-                + f"; {len(seated)} of {len(specs)} v3.2 movers placed")
-    return seated
+        slots.append({"planned": f"{spec.behaviour}/{spec.kind}",
+                      "seated": (f"{chosen.behaviour}/{chosen.kind}"
+                                 if chosen is not None else None),
+                      "id": chosen.id if chosen is not None else None})
+    return seated, slots
 
 
 def place_agents(ctx: Ctx, specs) -> list[Agent] | None:
@@ -2091,8 +2128,13 @@ class World:
     #: The v3.2 movers are the tail after it, so the identity test can compare
     #: the head against the committed manifests.
     n_v31: int = 0
-    #: R7c, one row per pair: ``(index, route_m, detour_m, over_limit)``.
+    #: R7c, one row per pair: ``(id, reference_m, route_m, over_limit)``.
     detours: list = field(default_factory=list)
+    #: One entry per v3.2 slot: what was planned, what took it, or None (D-34).
+    v32_slots: list = field(default_factory=list)
+    #: Pairs with no 0.40 m route once the *frozen* v3.1 movers' patches are
+    #: obstacles. Nothing here can unblock them, so they are recorded (D-33).
+    r7c_v31_blocked_pairs: list = field(default_factory=list)
 
     def agents_for(self, tier: str) -> list[Agent]:
         n = len(self.design.dynamic)
@@ -2161,28 +2203,26 @@ def generate(key: str, seed: int) -> World:
             # (R3) and held to every pair's keep-outs (R6). Nothing above this
             # line reads it, which is what keeps v3.1 bit-identical (D-22).
             v32: list[Agent] = []
+            slots: list = []
             detours: list = []
+            blocked_v31: list[int] = []
             if V32_MOVERS and design.extras_v32:
                 rng_v32 = np.random.default_rng([design.index, seed, 4, layout_attempt])
                 ctx_v32 = Ctx(design, rng_v32, space, walk, start, goal, route,
                               agents=list(agents), times=ctx.times,
                               tracks=dict(ctx.tracks), episodes=episodes)
-                v32 = place_v32_agents(ctx_v32, design.extras_v32, agents)
-                # R7c: with the floor a mover never leaves treated as an
-                # obstacle, every pair must still be solvable. A rush hour that
-                # takes an episode away from the drone is not a harder world,
-                # it is a broken one, so this stops rather than warns.
-                ok, detours = solvable_with_patches(design, colliders, episodes,
-                                                    agents + v32)
-                if not ok:
-                    dead = [row[0] for row in detours if row[2] is None]
-                    raise MoverShortfall(
-                        f"{key} seed {seed}: pair(s) {dead} have no 0.40 m-clear "
-                        f"route once the permanently covered floor is an obstacle "
-                        f"(R7c)")
+                v32, slots = place_v32_agents(ctx_v32, design.extras_v32, agents)
+                # R7c is a no-worsening rule (D-33): a pair the frozen v3.1
+                # movers already block is recorded, not treated as a failure,
+                # because nothing here can unblock it. The new movers are held
+                # to it per candidate, inside the pass.
+                blocked_v31 = r7c_blocked_pairs(design, colliders, episodes, agents)
+                _ok, detours = solvable_with_patches(design, colliders, episodes,
+                                                     agents + v32)
             return World(design, seed, layout_attempt, colliders, decor, blockers,
                          start, goal, route, agents + v32, space, episodes, fine,
-                         n_v31=len(agents), detours=detours)
+                         n_v31=len(agents), detours=detours, v32_slots=slots,
+                         r7c_v31_blocked_pairs=blocked_v31)
     raise RuntimeError(f"{key} seed {seed}: no valid world after 20 layouts")
 
 
@@ -2352,6 +2392,13 @@ def manifest(world: World, tier: str, facts: dict,
         | {"agents": [a for a in facts["agents"]
                       if a["id"] in {x.id for x in world.agents_for(tier)}]},
     }
+    if tier == "hard" and world.design.extras_v32:
+        # What rush hour actually got, slot by slot, so a seed that fell back or
+        # left a slot empty can never be read as a full one (D-34). And the
+        # pairs the frozen v3.1 movers already block under R7c, which nothing
+        # in this pass can unblock (D-33).
+        body["v32_slots"] = world.v32_slots
+        body["r7c_v31_blocked_pairs"] = list(world.r7c_v31_blocked_pairs)
     body["manifest_path"] = f"config/benchmark_v3/{name}.json"
     body["sha256"] = hashlib.sha256(canonical(body).encode()).hexdigest()
     return body
