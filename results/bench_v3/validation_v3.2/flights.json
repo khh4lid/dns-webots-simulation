@@ -1,0 +1,146 @@
+[
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 378325,
+   "frames": 192,
+   "no_return_beams": 43920,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_Factory_dynamic_s001.npz"
+  },
+  "seed": 1,
+  "tier": "dynamic",
+  "world": "factory"
+ },
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 397712,
+   "frames": 195,
+   "no_return_beams": 41214,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_Factory_hard_s001.npz"
+  },
+  "seed": 1,
+  "tier": "hard",
+  "world": "factory"
+ },
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 383506,
+   "frames": 247,
+   "no_return_beams": 80722,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_Park_dynamic_s001.npz"
+  },
+  "seed": 1,
+  "tier": "dynamic",
+  "world": "park"
+ },
+ {
+  "outcomes": [
+   "timeout",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 2,
+  "raw_scans": {
+   "bytes": 622061,
+   "frames": 296,
+   "no_return_beams": 55334,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_Park_hard_s001.npz"
+  },
+  "seed": 1,
+  "tier": "hard",
+  "world": "park"
+ },
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 387735,
+   "frames": 152,
+   "no_return_beams": 9380,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_Room_dynamic_s001.npz"
+  },
+  "seed": 1,
+  "tier": "dynamic",
+  "world": "room"
+ },
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 395227,
+   "frames": 152,
+   "no_return_beams": 7404,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_Room_hard_s001.npz"
+  },
+  "seed": 1,
+  "tier": "hard",
+  "world": "room"
+ },
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 297837,
+   "frames": 167,
+   "no_return_beams": 45891,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_T_dynamic_s001.npz"
+  },
+  "seed": 1,
+  "tier": "dynamic",
+  "world": "t"
+ },
+ {
+  "outcomes": [
+   "goal",
+   "goal",
+   "goal"
+  ],
+  "pairs_flown": 3,
+  "pairs_reached": 3,
+  "raw_scans": {
+   "bytes": 349658,
+   "frames": 179,
+   "no_return_beams": 41113,
+   "path": "D:\\Download\\drone_navigation_system\\webots_dns\\results\\bench_v3\\raw_scans_v3.2\\flight_BENCH3_T_hard_s001.npz"
+  },
+  "seed": 1,
+  "tier": "hard",
+  "world": "t"
+ }
+]
