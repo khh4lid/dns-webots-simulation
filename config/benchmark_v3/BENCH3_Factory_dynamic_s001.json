@@ -840,10 +840,10 @@
   "min_collider_width_m": 0.1,
   "route_clearance_m": 0.4
  },
- "schema": "dns-bench-world-v3.1",
+ "schema": "dns-bench-world-v3.2",
  "seed": 1,
- "sha256": "5e355064ea402fa62d1febed12841ffd9a76d64cf733aed636a918fdfdb343a3",
- "spec_version": "3.1",
+ "sha256": "1c206f0dd55da50277e795d86d35b3d304144a2a6c5e79c6327c7878cd653121",
+ "spec_version": "3.2",
  "start_xy": [
   6.35,
   -2.05

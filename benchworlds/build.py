@@ -1696,13 +1696,12 @@ SEAT_RETRIES = 20
 #: Fresh draws per v3.2 mover. Lower than ``SEAT_RETRIES`` because each v3.2
 #: behaviour already searches a list of hazard points internally.
 V32_SEAT_RETRIES = 10
-#: Whether the stream-4 pass runs. Off until the spec is bumped to 3.2 and the
-#: worlds are regenerated together, because turning it on changes the hard tier
-#: of every world: the committed v3.1 manifests are the 3.1 spec, and a
-#: generator that silently added movers to them would make
-#: "committed preview files are exactly what the generator writes" a lie.
-#: The static and dynamic tiers are unaffected either way.
-V32_MOVERS = False
+#: Whether the stream-4 pass runs. On since the spec became 3.2 and the worlds
+#: were regenerated in the same commit; it was off while the machinery was
+#: landing, because turning it on changes the hard tier of every world and the
+#: committed manifests were still the 3.1 spec. The static and dynamic tiers are
+#: unaffected either way.
+V32_MOVERS = True
 
 
 def _place_ordered(ctx: Ctx, specs, ids) -> list[Agent] | None:
@@ -2313,7 +2312,7 @@ def manifest(world: World, tier: str, facts: dict,
         "schema": SCHEMA,
         # D-19: this PR freezes the world spec. Any later change is 3.2 or
         # later, with a changelog, and every method must be re-run.
-        "spec_version": "3.1",
+        "spec_version": "3.2",
         "rules": {"max_route_m": MAX_ROUTE_M,
                   "route_clearance_m": ROUTE_CLEARANCE_M,
                   "min_collider_width_m": MIN_COLLIDER_WIDTH_M,

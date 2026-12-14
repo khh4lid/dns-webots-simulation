@@ -62,6 +62,9 @@ print("generating seed 1 of every world ...")
 WORLDS = {key: build.generate(key, 1) for key in DESIGNS}
 FACTS = {key: build.audit(world) for key, world in WORLDS.items()}
 PAPER_PEDESTRIANS = {"factory": 3, "room": 2, "t": 4, "park": 3}   # TVT 2026, p. 8
+#: The fixed hard-tier count per world (R8). The Office carries one combined
+#: stop_and_turn walker and no optional slot (D-30).
+HARD_COUNTS = {"t": 9, "factory": 8, "room": 5, "park": 8}
 
 
 def load_director():
@@ -251,16 +254,16 @@ def _():
             assert closest >= 0.6 - 1e-9, (key, label, round(closest, 3))
 
 
-@test("the manifest records all ten pairs under schema v3.1")
+@test("the manifest records all ten pairs under schema v3.2")
 def _():
     # Breaks: Spencer's runner and Ariana's planners, which read the episodes
     # from the manifest rather than re-running the generator.
     import benchworlds
-    assert benchworlds.SCHEMA == "dns-bench-world-v3.1", benchworlds.SCHEMA
+    assert benchworlds.SCHEMA == "dns-bench-world-v3.2", benchworlds.SCHEMA
     for key, world in WORLDS.items():
         for tier in TIERS:
             body = json.loads(manifest_path(world, tier).read_text(encoding="utf8"))
-            assert body["schema"] == "dns-bench-world-v3.1", key
+            assert body["schema"] == "dns-bench-world-v3.2", key
             assert body["pairs_per_seed"] == build.PAIRS_PER_SEED, key
             episodes = body["episodes"]
             assert len(episodes) == build.PAIRS_PER_SEED, (key, tier)
@@ -524,7 +527,11 @@ def _():
         assert static == [], key
         assert len(dynamic) == PAPER_PEDESTRIANS[key], (key, len(dynamic))
         assert all(a.kind == "pedestrian" for a in dynamic), key
-        assert hard[:len(dynamic)] == dynamic and len(hard) == len(dynamic) + 2, key
+        assert hard[:len(dynamic)] == dynamic, key
+        # v3.1's two extras plus v3.2's fixed slots (R8, D-30).
+        assert len(hard) == HARD_COUNTS[key], (key, len(hard))
+        assert len(hard) == (len(dynamic) + len(world.design.extras)
+                             + len(world.design.extras_v32)), key
         assert any(a.behaviour == "overtaking" for a in hard[len(dynamic):]), key
         speeds = [a.speed for a in dynamic]
         assert all(0.5 <= s <= 1.5 for s in speeds), (key, speeds)   # benchmark range, p. 8
@@ -638,7 +645,10 @@ def _():
     for key, world in WORLDS.items():
         text = wbt_path(world, "hard").read_text(encoding="utf8")
         args = re.findall(r'"--trajectory=([^"]+)"\s*"--speed=([^"]+)"', text)
-        walkers = [a for a in world.agents_for("hard") if a.kind == "pedestrian"]
+        # A `schedule` walker is driven by controllers/dns_pedestrian instead,
+        # and carries --schedule; it is checked just below.
+        walkers = [a for a in world.agents_for("hard")
+                   if a.kind == "pedestrian" and a.motion != "schedule"]
         assert len(args) == len(walkers), key
         for (trajectory, speed), agent in zip(args, walkers):
             # Parsed the way projects/humans/pedestrian/controllers/pedestrian.py does.
@@ -647,6 +657,32 @@ def _():
             assert len(points) == len(expected) >= 2, key
             assert max(math.dist(p, q) for p, q in zip(points, expected)) < 1e-4, (key, agent.id)
             assert abs(float(speed) - agent.speed) < 1e-4, (key, agent.id)
+
+
+@test("scheduled walkers carry our controller and their own schedule")
+def _():
+    # Breaks: a schedule walker left on Webots' pedestrian controller, which
+    # takes one speed and no pauses, so it would walk a different path from the
+    # one the collision test and the ray caster use.
+    for key, world in WORLDS.items():
+        text = wbt_path(world, "hard").read_text(encoding="utf8")
+        plans = re.findall(r'"--schedule=((?:\\.|[^"\\])*)"', text)
+        scheduled = [a for a in world.agents_for("hard") if a.motion == "schedule"]
+        assert len(plans) == len(scheduled), (key, len(plans), len(scheduled))
+        if scheduled:
+            assert text.count('controller "dns_pedestrian"') == len(scheduled), key
+        for raw, agent in zip(plans, scheduled):
+            plan = json.loads(raw.encode().decode("unicode_escape"))
+            expected = [(x, -y) for x, y in agent.waypoints]
+            assert len(plan["waypoints"]) == len(expected), (key, agent.id)
+            assert max(math.dist(p, q) for p, q in zip(plan["waypoints"], expected)) < 1e-4, \
+                (key, agent.id)
+            assert len(plan["speeds_mps"]) == len(agent.speeds), (key, agent.id)
+            assert max(abs(a - b) for a, b in zip(plan["speeds_mps"], agent.speeds)) < 1e-6, \
+                (key, agent.id)
+            assert max(abs(a - b) for a, b in zip(plan["dwell_s"], agent.dwells)) < 1e-6, \
+                (key, agent.id)
+            assert abs(plan["phase_s"] - agent.phase) < 1e-6, (key, agent.id)
 
 
 @test("the scene director moves vehicles on the manifest's paths")
@@ -856,23 +892,37 @@ def _():
 # ---------------------------------------------------------------------------
 #: Worlds built with the stream-4 pass on, cached: generating one costs
 #: seconds to minutes, and five tests read the same ones.
-V32_WORLDS: dict = {}
+V32_WORLDS: dict = {}   # keyed by (pass_on, key, seed)
 #: All four worlds: the Car Park is the only one with an R7c patch and the
 #: Office the only one with `stop_and_turn`, so leaving either out would leave
 #: a rule untested. Affordable now that the tracks are vectorised (D-32).
 V32_KEYS = ("t", "factory", "room", "park")
 
 
-def with_v32(key: str, seed: int = 1):
-    """Generate ``key`` with the stream-4 pass on, whatever the default is."""
-    if (key, seed) not in V32_WORLDS:
+def _generate_with(key: str, seed: int, pass_on: bool):
+    cache = V32_WORLDS.setdefault(pass_on, {})
+    if (key, seed) not in cache:
         was = build.V32_MOVERS
-        build.V32_MOVERS = True
+        build.V32_MOVERS = pass_on
         try:
-            V32_WORLDS[(key, seed)] = build.generate(key, seed)
+            cache[(key, seed)] = build.generate(key, seed)
         finally:
             build.V32_MOVERS = was
-    return V32_WORLDS[(key, seed)]
+    return cache[(key, seed)]
+
+
+def with_v32(key: str, seed: int = 1):
+    """Generate ``key`` with the stream-4 pass on, whatever the default is."""
+    return _generate_with(key, seed, True)
+
+
+def without_v32(key: str, seed: int = 1):
+    """Generate ``key`` with the stream-4 pass off: the v3.1 mover set.
+
+    The pass is on by default since the spec became 3.2, so the identity test
+    needs this to have anything to compare against.
+    """
+    return _generate_with(key, seed, False)
 
 
 @test("the vectorised mover track is bit-identical to Agent.position")
@@ -919,7 +969,7 @@ def _():
     # stream, after the pairs, is that nothing already committed moves. If this
     # fails, the v3.1 worlds are not reproducible from the v3.2 generator.
     for key in V32_KEYS:
-        before, after = build.generate(key, 1), with_v32(key, 1)
+        before, after = without_v32(key, 1), with_v32(key, 1)
         assert after.n_v31 == len(before.agents), key
         assert [a.id for a in after.v31_agents] == [a.id for a in before.agents], key
         for old, new in zip(before.agents, after.v31_agents):
