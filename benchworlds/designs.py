@@ -28,7 +28,7 @@ TAU = 2.0 * math.pi
 class AgentSpec:
     behaviour: str                # crossing, emerging, wandering, sweep, visiting,
                                   # overtaking, lane, stop_and_go, sudden_turn,
-                                  # bay_vehicle
+                                  # stop_and_turn, bay_vehicle, stroller
     kind: str = "pedestrian"      # pedestrian, cart, van, bus, cage, scooter
     #: Which group a ``group`` walker belongs to. Walkers sharing an id walk
     #: side by side on one offset loop; different ids are separate groups.
@@ -327,9 +327,14 @@ class Room(Design):
     #: A trolley in a 2 m corridor cannot avoid non-reactive walkers, so the
     #: Room's extra moving body is a third, faster walker.
     extras = (AgentSpec("overtaking"), AgentSpec("visiting"))
-    #: v3.2: 4 -> 6. Still no vehicle: the corridors are 2 m wide (see above),
-    #: so the Office gains only the two new walkers.
-    extras_v32 = (AgentSpec("stop_and_go"), AgentSpec("sudden_turn"))
+    #: v3.2: 4 -> 5, one walker, and no optional slot (D-30). At 108 m2 with
+    #: four v3.1 walkers the Office is at walker capacity: two separate new
+    #: walkers fail on several benchmark seeds, and a sixth mover fails on test
+    #: seed 3004 and validation seed 2045. One `stop_and_turn` walker carries
+    #: both hazards -- it pauses, then leaves on a heading 90-180 degrees from
+    #: the one it arrived on -- so gap G2 is covered with one body. Still the
+    #: densest world of the four.
+    extras_v32 = (AgentSpec("stop_and_turn"),)
 
     T = 0.12            # partition thickness
     DOOR = 1.0          # clear doorway width

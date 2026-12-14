@@ -857,10 +857,10 @@ def _():
 #: Worlds built with the stream-4 pass on, cached: generating one costs
 #: seconds to minutes, and five tests read the same ones.
 V32_WORLDS: dict = {}
-#: The two worlds the rule tests use. The Car Park takes about three minutes to
-#: seat its movers, which belongs in the seed sweep rather than in a unit suite;
-#: the identity test below still covers it.
-V32_KEYS = ("t", "factory")
+#: All four worlds: the Car Park is the only one with an R7c patch and the
+#: Office the only one with `stop_and_turn`, so leaving either out would leave
+#: a rule untested. Affordable now that the tracks are vectorised (D-32).
+V32_KEYS = ("t", "factory", "room", "park")
 
 
 def with_v32(key: str, seed: int = 1):
@@ -873,6 +873,44 @@ def with_v32(key: str, seed: int = 1):
         finally:
             build.V32_MOVERS = was
     return V32_WORLDS[(key, seed)]
+
+
+@test("the vectorised mover track is bit-identical to Agent.position")
+def _():
+    # Breaks: everything downstream. positions() is what every gap, clearance
+    # and coverage check reads, and model.py's scalar form is what the scene
+    # director, the W2 checker and the controller all compute. They must not
+    # merely agree to a tolerance -- the manifests are compared byte for byte.
+    windows = (model.check_times(),
+               np.arange(0.0, build.COVER_HORIZON_S + 1e-9, build.COVER_DT_S))
+    for key in V32_KEYS:
+        for agent in with_v32(key, 1).agents:
+            for times in windows:
+                fast = build.positions(agent, times)
+                slow = np.array([agent.position(t) for t in times])
+                assert np.array_equal(fast, slow), (key, agent.id, agent.motion)
+    # Degenerate schedules the worlds do not happen to contain: a duplicate
+    # waypoint makes a zero-length leg, and a zero speed makes a leg take no
+    # time at all. Both divide by zero if the fast path is written carelessly.
+    rng = np.random.default_rng(7)
+    for trial in range(40):
+        n = int(rng.integers(3, 6))
+        wps = [(float(rng.uniform(-5, 5)), float(rng.uniform(-5, 5))) for _ in range(n)]
+        if trial % 3 == 0:
+            wps[1] = wps[0]
+        speeds = [float(rng.uniform(0.5, 1.5)) for _ in range(n)]
+        if trial % 4 == 0:
+            speeds[int(rng.integers(n))] = 0.0
+        dwells = [0.0] * n
+        dwells[int(rng.integers(n))] = float(rng.uniform(0.0, 4.0))
+        agent = model.Agent("probe", "pedestrian", "stop_and_go", wps,
+                            max(speeds) or 1.0, radius=build.PEDESTRIAN_RADIUS_M,
+                            motion="schedule", speeds=speeds, dwells=dwells,
+                            phase=float(rng.uniform(0.0, 20.0)))
+        for times in windows:
+            fast = build.positions(agent, times)
+            slow = np.array([agent.position(t) for t in times])
+            assert np.array_equal(fast, slow), ("degenerate", trial)
 
 
 @test("the v3.2 pass leaves every v3.1 mover, tier and pair bit-identical")
@@ -914,7 +952,13 @@ def _():
             if agent.kind != "pedestrian":
                 continue
             seen.add(agent.behaviour)
-            assert agent.motion == "schedule", agent.id
+            # R1 covers every v3.2 walker. A stroller taking an optional slot
+            # (D-29) is a plain constant-speed loop, so only its own speed
+            # applies; the rest of R1/R2/R4 is about a schedule.
+            assert lo - 1e-9 <= agent.speed <= hi + 1e-9, (key, agent.id, agent.speed)
+            if agent.motion != "schedule":
+                assert agent.behaviour == "wandering", (key, agent.id, agent.behaviour)
+                continue
             assert len(agent.speeds) == len(agent.waypoints) == len(agent.dwells)
             assert all(lo - 1e-9 <= v <= hi + 1e-9 for v in agent.speeds), \
                 (key, agent.id, agent.speeds)
@@ -927,21 +971,28 @@ def _():
             runs = sum(1 for i, v in enumerate(agent.speeds)
                        if v != agent.speeds[i - 1])
             assert 3 <= runs <= 5, (key, agent.id, runs)
-            if agent.behaviour == "stop_and_go":
+            low, high = build.TURN_RANGE_RAD
+            if agent.behaviour in ("stop_and_go", "stop_and_turn"):
                 assert holds, (key, agent.id)          # it must actually stop
-            if agent.behaviour == "sudden_turn":
-                low, high = build.TURN_RANGE_RAD
+            if agent.behaviour == "stop_and_turn":
+                # D-30: exactly one pause, and that pause is also the turn.
+                assert len(holds) == 1, (key, agent.id, holds)
+                k = agent.dwells.index(holds[0])
+                turn = build.turn_angle(agent.waypoints, k)
+                assert low - 1e-9 <= turn <= high + 1e-9, (key, agent.id, turn)
+            if agent.behaviour in ("sudden_turn", "stop_and_turn"):
                 angles = [build.turn_angle(agent.waypoints, k)
                           for k in range(len(agent.waypoints))]
                 assert any(low - 1e-9 <= a <= high + 1e-9 for a in angles), \
                     (key, agent.id, max(angles))
-    assert {"stop_and_go", "sudden_turn"} <= seen, seen
+    assert {"stop_and_go", "sudden_turn", "stop_and_turn"} <= seen, seen
 
 
-@test("every v3.2 pause stands clear of the routes, the doors and the pairs")
+@test("every v3.2 pause stands beside a route, never on one")
 def _():
-    # Breaks: R2 and R3. A walker standing in a doorway seals the only way
-    # through, and one standing on a centreline is not a hazard, it is a wall.
+    # Breaks: R3 and the D-25 band. A walker standing on a centreline is not a
+    # hazard, it is a wall. R2 is timing only since D-31: where a walker may
+    # pause is settled by this band, by R6 and by R7, each tested separately.
     for key in V32_KEYS:
         world = with_v32(key, 1)
         walk = build.Space(world.design, world.colliders + world.blockers)
@@ -953,15 +1004,13 @@ def _():
                     continue
                 here = agent.waypoints[k]
                 assert float(walk.clearance(here)[0]) \
-                    >= build.PAUSE_PASSAGE_MIN_M / 2.0, (key, agent.id, k)
+                    >= build.PEDESTRIAN_RADIUS_M, (key, agent.id, k)
                 met = 0
                 for e in world.episodes:
                     gap = build.distance_to_polyline(here, e.route)
                     assert gap >= build.WALK_ROUTE_GAP_M - 1e-6, (key, agent.id, gap)
                     if build.MEET_RANGE_M[0] <= gap <= build.MEET_RANGE_M[1]:
                         met += 1
-                    assert math.dist(here, e.start) >= build.PAUSE_START_GOAL_MIN_M, key
-                    assert math.dist(here, e.goal) >= build.PAUSE_START_GOAL_MIN_M, key
                 assert met >= build.MEET_MIN_PAIRS, (key, agent.id, met)
 
 
