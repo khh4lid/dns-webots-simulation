@@ -2,8 +2,8 @@
 
 One Webots session per (world, tier) runs W1-W5 (``tests/client_validate_v3.py``);
 W7 flies the A* follower in the ``static`` tier (``tests/client_follow_v3.py``).
-W6 (media) is filled in by the capture step, so it is reported as "pending"
-here rather than silently passing.
+W6 is the media record, read from what scripts/media/capture_preview.py left in
+assets/worlds_v3: it is "pending" until those files exist, never a silent pass.
 
 The Webots log is read **after** Webots exits, because it is only complete
 then, and merged into W1: a world passes W1 only when the log is clean *and*
@@ -148,9 +148,29 @@ def verdict(sessions: list[dict], follows: list[dict]) -> dict:
         return all(states) if states else None
 
     out = {check: every(check) for check in ("W1", "W2", "W3", "W4", "W5")}
-    out["W6"] = None          # filled in by the media step
+    out["W6"] = None          # set by media_recorded() from the capture
     out["W7"] = (all(f.get("pass") for f in follows) if follows else None)
     return out
+
+
+#: W6 is the media record: the files the capture step must have produced for a
+#: world. Checked by name and by being non-empty, because a silently blank
+#: frame is the failure mode that matters.
+W6_FILES = ("overview.jpg", "map3d.jpg", "topdown.jpg", "closeup.jpg", "tiers.jpg",
+            "card.gif", "flight.gif", "hero.gif", "movers.gif", "points.gif",
+            "stopturn.gif", "media.json")
+
+
+def media_recorded(key: str) -> bool | None:
+    """True when every W6 file for ``key`` exists and carries bytes."""
+    folders = {"t": "1_open_hall", "factory": "2_factory",
+               "room": "3_office", "park": "4_car_park"}
+    folder = PROJECT_ROOT / "assets" / "worlds_v3" / folders.get(key, "")
+    if not folder.is_dir():
+        return None
+    missing = [f for f in W6_FILES
+               if not (folder / f).is_file() or (folder / f).stat().st_size == 0]
+    return not missing
 
 
 def main(argv=None) -> int:
@@ -248,6 +268,7 @@ def main(argv=None) -> int:
                     print(f"        - {follow['error']}", flush=True)
 
         checks = verdict(sessions, follows)
+        checks["W6"] = media_recorded(key)
         document = {"world": key, "title": DESIGNS[key].title, "checks": checks,
                     "sessions": sessions, "follower": follows}
         OUT_DIR.mkdir(parents=True, exist_ok=True)

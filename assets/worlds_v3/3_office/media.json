@@ -8,10 +8,10 @@
   "movers.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 0.67,
+   "mb": 0.68,
    "frames": 99,
    "fps": 12.5,
-   "sha256": "ff5fff715b6b2f5db57e0f8f7d211fe9ea49b5ef6b38e70be720fbf9c2cc84e0"
+   "sha256": "50cc3ba61739cf114a6e6bfb28dad42781c8b816d124103ed1182f7f9f8723c4"
   },
   "flight.gif": {
    "width": 800,
@@ -19,7 +19,7 @@
    "mb": 0.48,
    "frames": 59,
    "fps": 12.5,
-   "sha256": "24753389a36381a591d388ebbc8a0a82a26f0537e6d983fe7b1c58d4c6f2de7d"
+   "sha256": "2a551a5b851a287fd5e70a34538bbbf49ed6b10a54284dfbfba5c335f43b4e6b"
   },
   "card.gif": {
    "width": 480,
@@ -27,7 +27,7 @@
    "mb": 0.15,
    "frames": 30,
    "fps": 6.25,
-   "sha256": "3e7e37e31fb1b31f949b3606a428bd800e15bb5d6e467a7f16ed1cf40881502e"
+   "sha256": "1de144a6e83e3e77f32bb03dab72736166cf2b6f13e6150aa68a7ff48260d174"
   },
   "hero.gif": {
    "width": 448,
@@ -35,7 +35,7 @@
    "mb": 2.64,
    "frames": 48,
    "fps": 12.5,
-   "sha256": "21586cd0a837e1d8b094ac54790d271f1f7c34af5ac5106cc988cf4bfa252cf8"
+   "sha256": "f6a54d654680d0a93e66c898bcf7d2c0b023d72dd2e65c1216590051ab4623d7"
   },
   "points.gif": {
    "width": 600,
@@ -43,41 +43,77 @@
    "mb": 0.17,
    "frames": 10,
    "fps": 1.1,
-   "sha256": "ef4466208e7bd49aad31bab6ffc574f84141046dc9bad4ec07da126b9e841232"
+   "sha256": "e5eb6d8e5ee6c0c31ce47d59fa90832fd41db319735038cbd88684fbcebaa9c4"
+  },
+  "stopturn.gif": {
+   "width": 800,
+   "colors": 160,
+   "mb": 2.4,
+   "frames": 92,
+   "fps": 12.5,
+   "sha256": "8d2839753d1b3db8d46ff4337e9fcfbab016eabef9c0423dad0991fe9feea942"
   },
   "overview.jpg": {
-   "kb": 114,
-   "sha256": "303dbe69a3701c202e2ec1dbccc4c7648e2f14ed5b12dd0393bee9ffcb26c25a"
+   "kb": 110,
+   "sha256": "c12304d418c34ec3929d93c3ccd93c5610ffb3c0d9ffb17d0b7297bd41c149c7"
   },
   "map3d.jpg": {
-   "kb": 97,
-   "sha256": "fb888e687b603be108bc4b448c0dd54794c93395aa5e3ebab548a0bbd33cf74f"
+   "kb": 93,
+   "sha256": "6ba6bfb8772532186acd0f3e785eab2b2c3d8b8243ebb07d7bd1e84c022e7514"
   },
   "topdown.jpg": {
-   "kb": 135,
-   "sha256": "bf2be9c5667db2b9b46c4736aceb7f62c6e1577399d93297b7a898b923a3527a"
+   "kb": 133,
+   "sha256": "04f41ad78b9327d96fb87d3e2ccd3457767b8837f779f4005896a9eeeed12bc1"
   },
   "closeup.jpg": {
-   "kb": 297,
-   "sha256": "9827602f303ce241d5747b141c700080e50099c11af498fd8bd78ce452b0626f"
+   "kb": 301,
+   "sha256": "1b632849478a81c743d20f40fa1e9c4e378cb956beadf240e4930aa77a2034fa"
   },
   "tiers.jpg": {
    "kb": 64,
-   "sha256": "8c134360d3f5771d6177ddc846a6fc61b7ac282d5732dc4367d05f9f681e87bb"
+   "sha256": "b84854c47e10494ca19d57e7ce5f5e30971120a9ca82e7dc5265e4ae9474b30b"
   }
  },
+ "stopturn": [
+  {
+   "kind": "stop",
+   "behaviour": "stop_and_turn",
+   "at_s": 40.82,
+   "xy": [
+    6.65,
+    -0.35
+   ]
+  },
+  {
+   "kind": "turn",
+   "behaviour": "stop_and_turn",
+   "at_s": 51.55,
+   "xy": [
+    6.632396873062032,
+    -0.34529584421477333
+   ]
+  }
+ ],
+ "obstacle_tiles": [
+  {
+   "file": "obstacles/rooms_doors_furniture.jpg",
+   "caption": "Rooms, doors and furniture, Office",
+   "kb": 207,
+   "sha256": "70cefe632f1edcdc196b58d9c8b675179a8e4ec41b0c8922813bbf38b56827f7"
+  }
+ ],
  "runs": {
   "hard": {
-   "seconds": 155.3,
-   "manifest_sha256": "8141f2f09f2dad41d8882e8f997c88c0bd412468540eb145a281a47a1368f1d3"
+   "seconds": 56.2,
+   "manifest_sha256": "60cd8ca23dc29e29c982deecdec29ec3222c3504734434a05a6d2e62405d1812"
   },
   "dynamic": {
-   "seconds": 26.7,
-   "manifest_sha256": "bddc30fb27a6fe8c46636d3d1da0a0d85f03e6f342998402e74e67885e3b8bbd"
+   "seconds": 4.4,
+   "manifest_sha256": "115351576b3ccd2207869b13e914bc1da5c4530a0859d0c8be6828a58a03624e"
   },
   "static": {
-   "seconds": 26.3,
-   "manifest_sha256": "fdb816c0cf40ca789d07e54db1ad974dc56e73cc8adc359a61115086468febf6"
+   "seconds": 4.0,
+   "manifest_sha256": "e23c41c038ab488fdc8c74cdf6a7c3ed41247a42be99d8ceb1ed95b855e57e35"
   }
  },
  "hero": {

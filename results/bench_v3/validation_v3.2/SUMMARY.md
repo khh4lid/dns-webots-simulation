@@ -1,15 +1,17 @@
-# Webots validation of the v3 worlds
+# Webots validation of the v3.2 worlds
 
-`--` means not run yet. W6 is filled in by the media step.
+Seed 1, all four worlds, all three tiers. W6 is the media record: the files the capture step left in `assets/worlds_v3`.
 
 | World | W1 | W2 | W3 | W4 | W5 | W6 | W7 |
 |---|---|---|---|---|---|---|---|
-| Factory | pass | pass | pass | pass | pass | -- | pass |
-| Park | pass | pass | pass | pass | pass | -- | pass |
-| Room | pass | pass | pass | pass | pass | -- | pass |
-| T | pass | pass | pass | pass | pass | -- | pass |
+| Factory | pass | pass | pass | pass | pass | pass | pass |
+| Park | pass | pass | pass | pass | pass | pass | pass |
+| Room | pass | pass | pass | pass | pass | pass | pass |
+| T | pass | pass | pass | pass | pass | pass | pass |
 
 **W8 (pass):** the drone's look is visual only. One check on the drone, run in two static worlds, so it has no per-world column. [`w8.json`](w8.json)
+
+W3 gates on `non_exempt_mean_m`, the beam-weighted mean over the classes it gates; people are exempt and reported separately in [`W3_BY_CLASS.md`](W3_BY_CLASS.md).
 
 ## Recording flights (for the sensor team, not W7)
 
