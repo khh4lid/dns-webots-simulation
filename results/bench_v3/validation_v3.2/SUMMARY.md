@@ -9,6 +9,8 @@
 | Room | pass | pass | pass | pass | pass | -- | pass |
 | T | pass | pass | pass | pass | pass | -- | pass |
 
+**W8 (pass):** the drone's look is visual only. One check on the drone, run in two static worlds, so it has no per-world column. [`w8.json`](w8.json)
+
 ## Recording flights (for the sensor team, not W7)
 
 The A* follower flown on the tiers that have movers, with the 720-beam scan recorded at every control step. Walkers are kinematic, so a contact does not stop a flight; what matters here is the scan record, not whether the goal was reached.

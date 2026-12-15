@@ -2,7 +2,7 @@
  "check": "W8",
  "compare": [
   {
-   "beams_compared": 3686,
+   "beams_compared": 3836,
    "max_pose_delta_m": 0.0,
    "max_scan_delta_m": 0.0,
    "pass": true,
@@ -10,15 +10,15 @@
    "pose_pass": true,
    "poses": 8,
    "rtf": {
-    "detailed": 6.5491,
-    "plain": 6.817
+    "detailed": 6.4969,
+    "plain": 6.5881
    },
    "scan_pass": true,
    "tier": "static",
    "world": "t"
   },
   {
-   "beams_compared": 4264,
+   "beams_compared": 4056,
    "max_pose_delta_m": 0.0,
    "max_scan_delta_m": 0.0,
    "pass": true,
@@ -26,8 +26,8 @@
    "pose_pass": true,
    "poses": 8,
    "rtf": {
-    "detailed": 6.1652,
-    "plain": 6.2266
+    "detailed": 5.7092,
+    "plain": 5.8336
    },
    "scan_pass": true,
    "tier": "static",
@@ -38,7 +38,7 @@
  "performance": {
   "pass": true,
   "tolerance": 0.05,
-  "worst_relative_change": 0.0393
+  "worst_relative_change": 0.0213
  },
  "regression": {
   "client_lidar_attitude.py": {

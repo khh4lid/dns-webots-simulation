@@ -264,6 +264,15 @@ def main(argv=None) -> int:
     for key, checks in table.items():
         cells = " | ".join(mark[checks[f"W{i}"]] for i in range(1, 8))
         lines.append(f"| {DESIGNS[key].title} | {cells} |")
+    # W8 is one check on the drone, run in two static worlds, so it has no
+    # per-world column. It is reported once, from its own file.
+    w8_path = OUT_DIR / "w8.json"
+    if w8_path.is_file():
+        w8 = json.loads(w8_path.read_text(encoding="utf8"))
+        lines += ["", f"**W8 ({mark[bool(w8.get('pass'))]}):** the drone's look is "
+                      f"visual only. One check on the drone, run in two static "
+                      f"worlds, so it has no per-world column. "
+                      f"[`w8.json`](w8.json)"]
     if flights:
         lines += ["", "## Recording flights (for the sensor team, not W7)", "",
                   "The A* follower flown on the tiers that have movers, with the "
