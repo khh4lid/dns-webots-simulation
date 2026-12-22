@@ -237,7 +237,8 @@ result logs: a drive path, no user name anywhere.
 |---|---|
 | `main` | the published state |
 | `feature/v3.2-movers-lidar` | PR 1, merged: the v3.2 movers, the checks and the documents |
-| `feature/lidar-processing-v1` | PR 2: Tao Wan's LiDAR processing v1.0.0 |
+| `feature/lidar-processing-v1` | PR 2, merged: Tao Wan's LiDAR processing v1.0.0 |
+| `feature/harness-v3` | PR 3: the harness, the start pages and the README's last rows |
 
 ### A teammate's code, in for the first time
 
@@ -265,8 +266,8 @@ reading cost the sector a real surface between 0.2 m and 2 m.
 
 ## Next action
 
-1. PR 3: the evaluation harness reading the v3.2 manifests, so Spencer and
-   Ariana can run on the same worlds; then a start page for each of them.
+1. The 300-episode protocol runs, once gate D2 passes. Nothing on these worlds
+   should be quoted as a result until they are made.
 2. Still open from Phase 1: gate D2 (the strict deterministic reset) and gate
    D4 (the supervisor's call on L04).
 3. Phase 1's own list below is done: the four names were supplied, `gh` is

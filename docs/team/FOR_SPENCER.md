@@ -1,117 +1,113 @@
-# For Spencer — evaluating checkpoints on the layout ladder
+# For Spencer — the PPO policy on the v3.2 worlds
 
-**Owner of this document:** Khaled (@khh4lid) ·
-**You:** Spencer
+**Your code stays in your repository.** This page is what the environment now
+offers it, and how to run it without changing anything of yours.
 
-> [!IMPORTANT]
-> **Nothing of yours is in this repository.** Your `DroneNavPPO/` tree, your
-> training code and your checkpoints are yours to publish. This repo records the
-> *interface* and the SHA-256 fingerprints of the files it ran against, so we can
-> both prove which version produced which numbers.
+## 1. What is ready for you
 
-## What you can do today
+Four Webots worlds matched to the benchmark's four scenes, in three versions
+each ([gallery](../worlds/GALLERY_V3_PREVIEW.md)):
 
-Evaluate any checkpoint on any of the six layouts, in either mode, without
-editing a line of your code. Scenario selection happens entirely on the
-environment side — the world file *is* the scenario.
+| World | Benchmark scene | Size | Moving at rush hour |
+|---|---|---|--:|
+| Open Hall | T | 16 x 12 m | 9 |
+| Factory | Factory | 16 x 12 m | 8 |
+| Office | Room | 12 x 9 m | 5 |
+| Car Park | Park | 18 x 20 m | 8 |
 
-```powershell
-# one layout, both modes, all five controllers (90 episodes, ~3 min)
-python scripts/with_webots.py --boot-wait 12 --timeout 1500 `
-    --world worlds/DNS_L03_C.wbt tests/client_s6_experiment.py -- --layout L03
+- **A new layout every seed, a new start and goal every episode.** Ten pairs
+  per seed.
+- **The hard tier** adds a walker who comes from behind, one who stops for
+  1.5-4.0 s, one who turns 90-180 degrees inside a single 0.2 s step, and a
+  cart or a van. In the Office one walker both stops and turns.
+- **All four pass the Webots checks W1-W8**
+  ([summary](../../results/bench_v3/validation_v3.2/SUMMARY.md)), and the world
+  rules hold over 324 benchmark worlds and 2,000 training worlds
+  ([sweep](../../results/bench_v3/sweep_v3.2/README.md)).
+- **The observation is unchanged:** 52 numbers, `fixed-yaw-frd-sectors-v1`, the
+  goal and own velocity plus two LiDAR frames of twelve sectors
+  ([interface](../interfaces/PPO_Interface_v2.md)).
+- **Tao Wan's LiDAR processing 1.0.0** is available and **off by
+  default**. It changes one frame in 2,624 of the archive and 35 in 1,676 of
+  the v3.2 recordings ([what it does](../../lidar_processing/README.md)).
 
-# the whole ladder (540 episodes, ~19 min)
-python scripts/run_s6.py
+| Split | Seeds | Use it for |
+|---|---|---|
+| `train` | 1000-1999 | training, and anything you iterate on |
+| `validation` | 2000-2049 | choosing between variants |
+| `test` | 3000-3029 | **the final numbers only** |
+
+Ten start/goal pairs per seed, so 30 test seeds give the 300 episodes per world
+and tier the protocol asks for. The harness refuses the test split unless you
+pass `--yes-test`, so it cannot be used by accident.
+
+## 2. How to start
+
+```bash
+git clone https://github.com/khh4lid/dns-webots-simulation.git
+cd dns-webots-simulation
+python -m pip install -r requirements.txt
+python tests/test_benchworlds.py          # 48 checks, no Webots needed
 ```
 
-`tests/client_s6_experiment.py` imports `evaluate.gap_rule`,
-`evaluate.goal_direct` and `ppo.PPO.load(...).predict` directly from your tree
-and calls them unmodified. To add a checkpoint, drop it in
-`evidence/seed<N>/model.npz` and add `<N>` to `load_controllers(seeds=...)`.
+Put your `DroneNavPPO` tree beside this one, or point `DNS_PPO_DIR` at it. Then
+run a checkpoint on a world:
 
-## The contract I hold to
+```bash
+python scripts/run_harness_v3.py --controller reactive --world park \
+    --tier hard --split validation --count 2
+```
 
-| Item | Value | Verified by |
-|---|---|---|
-| Observation | 52 floats, `float32`, all in [−1, 1] | contract test, every layout |
-| Two-frame structure | current scan then previous scan; identical on reset | contract test |
-| Action | 2 floats in [−1, 1], scaled by `SPEED = 1.2` m/s per axis | contract test |
-| Observation interval | exactly 0.200000 s of simulated time = 25 × 8 ms | measured, not configured |
-| Horizon | 90 control steps | `navigation.HORIZON` |
-| LiDAR | 720 beams, 360°, 5 m cap, 12 sectors, 0/3/6/9 = front/right/back/left | contract test |
-| Arena / start / goal / tolerance | identical in all six layouts | asserted against L00 |
+One evaluation record per episode, as JSON lines, carrying the world, tier,
+seed, pair and the manifest's SHA-256; the controller and the hash of the file
+it came from; the processing it ran with; the outcome; success at 0.4 m and at
+1 m; the collision partner with its kind and behaviour; minimum clearance, path
+length, time to goal and steps. The contract is in
+[the research plan](../RESEARCH_PLAN.md#the-evaluation-record).
 
-**26/26 contract tests pass on every layout.** Run them yourself:
-`python scripts/run_gates.py`. A layout that fails is blocked from the
-experiment.
+Add `--processing lidar_processing-1.0.0` to run with the sensor processing on;
+leave it off for today's sensing. Both are recorded in the record, so a result
+always says which it used.
 
-`handoff/two_frames.json` still verifies: `python handoff.py --file <packet>`.
+## 3. Your next task
 
-## TEST-ONLY — please read
+From the research plan, [WP-PPO](../RESEARCH_PLAN.md#wp-ppo-an-improved-policy-spencer):
 
-**L01–L05 are held out.** They exist to measure generalisation, and they only
-measure it while no policy has been trained on them.
+1. **Document the current baseline** in this repository: reward terms, network
+   size, training budget, seeds.
+2. **Observation.** Keep the relative goal and own velocity; add temporal
+   context by frame stacking (k = 3-4) or a recurrent layer.
+3. **Training.** Many seeds of the four v3 worlds, a curriculum from `static`
+   through `dynamic` to `hard`, and domain randomisation of the LiDAR noise
+   model once it exists.
 
-> [!WARNING]
-> If you train on any of L01–L05, every generalisation number in this repository
-> becomes a training-set score. If you want to train on new layouts, tell me and
-> I will generate a **fresh held-out family** with a different seed — that is one
-> config edit and about five minutes of compute.
+**Done when:** "the variants are trained on the frozen training seeds,
+checkpoints are hashed, and each variant is evaluated in Webots by the harness
+on the test seeds, never by its own training scripts."
 
-L00 is the training layout and is not flagged test-only.
+The training surrogate (gate D3) is a joint task with Khaled: a
+kinematic environment built from the manifests, held to sector error under
+0.05 m and outcome agreement of 90 % or better against Webots.
 
-## Your results
+## 4. What to send back
 
-| Layout | What changes | IoU vs L00 | Corridor (m) | PPO Mode C pooled [Wilson 95%] | Reference traversal |
-|---|---|---|---|---|---|
-| **L00** | the training layout | 1.000 | 2.08 | 24/45 = 0.533 [0.391, 0.671] | goal, 50 steps |
-| **L01** | positions ±0.3 m, yaw ±10° | 0.589 | 1.87 | 20/45 = 0.444 [0.309, 0.588] | goal, 50 steps |
-| **L02** | reflected about y = 0 | 0.074 | 2.08 | 24/45 = 0.533 [0.391, 0.671] | goal, 51 steps |
-| **L03** | racks moved along x, sides swapped | 0.093 | 1.31 | 20/45 = 0.444 [0.309, 0.588] | goal, 52 steps |
-| **L04** | extra crate stacks | 0.135 | 0.85 | 0/45 = 0.000 [0.000, 0.079] | **not reached** — excluded |
-| **L05** | narrow gate + occluded goal | 0.141 | 0.68 | 0/45 = 0.000 [0.000, 0.079] | goal, 56 steps |
+- The checkpoints you want evaluated, with a SHA-256 for each file.
+- The training settings that produced them: seeds, budget, reward terms,
+  network size.
+- Nothing else needs to change here: the harness calls `PPO.load(...).predict`
+  exactly as Phase 1 did.
 
-Pooled over your three checkpoints, n = 45 distinct cart phases per layout.
-Per-seed values are in `results/v2_S6/pooled_rates.csv`. I **do not rank the
-seeds** — their Wilson intervals overlap almost completely. On L00 Mode C they
-are 9/15, 8/15 and 7/15, which is a spread of about the size of the effect.
+## 5. Questions
 
-Per-episode records are in `results/v2_S6/runs/<run_id>/` — `trajectory.csv`
-(pose, velocity, command, clearance, per-step), `events.csv`, `obstacles.csv`,
-and `lidar.npz` for variant 00 of each cell.
+Khaled ([@khh4lid](https://github.com/khh4lid)). Open an issue on the repository, or ask directly.
 
-## Metric and termination definitions
 
-Termination is **your** rule, unmodified: collision → goal (≤ 0.4 m) → timeout
-(≥ 90 steps). I only refine the `collision` label by attributing it to the
-nearest body at the terminal pose, giving `collision_static`, `collision_cart`
-and `collision_wall`. Leaving the arena is a wall collision under the geometric
-rule, so there is no separate out-of-bounds outcome.
+---
 
-- `path_efficiency` = A* reference length ÷ flown length, blank unless the goal
-  was reached.
-- `min_clearance_m` is supervisor ground truth to the nearest obstacle
-  **surface**, exact box footprints, cart included at its true pose. It never
-  enters an observation.
-- A near miss is clearance < 0.30 m, counted as contiguous intervals.
+## Phase 1, for reference
 
-## Two things not to assume
-
-1. **Cart collisions are geometric, not physical.** The cart is driven
-   kinematically, so Webots reports no rigid-body velocity for it and it cannot
-   transfer momentum. `collision_cart` means the swept footprints intersected.
-2. **Mode B's three episodes are one configuration.** The seed you pass to
-   `reset(seed, scene)` is accepted and never used — no start jitter, no scene
-   randomisation. With `PPO.predict` deterministic, the three episodes are
-   repeats. I count n = 1 for Mode B rates (see
-   [ADR-011](../decisions/ADR-011-distinct-configurations-wilson-intervals-no-seed.md)).
-
-## What I'd like from you
-
-1. **More training seeds.** Three cannot separate checkpoint variance from
-   layout effects; the intervals are wide because n is small.
-2. **A view on L04** — all five controllers score 0/90 and my reference tracker
-   could not fly it either. See
-   [ADR-014](../decisions/ADR-014-l04-excluded-generalisation-conclusion.md).
-3. Confirmation that `ppo.py` is a from-scratch NumPy PPO and **not**
-   Stable-Baselines3 — I read it that way and so do not cite SB3 anywhere.
+The layout ladder, the 540 logged episodes and the checkpoint comparison are
+unchanged and archived: [Phase 1 at a glance](../archive/PHASE1.md), and the
+full write-up with every table
+[here](../archive/README_v2_phase1.md). Nothing on this page replaces those
+numbers; they were measured on the v2 warehouse, not on these worlds.

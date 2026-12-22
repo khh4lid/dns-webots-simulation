@@ -275,6 +275,30 @@ def main() -> int:
             "scripts/hash_lidar_processing.py",
             "lidar_processing/README.md,CONTRIBUTING.md")
 
+    # ----------------------------------------------------- the v3.2 harness
+    SMOKE = "results/harness_v3/smoke"
+    smoke_file = ROOT / SMOKE / "records.jsonl"
+    if smoke_file.is_file():
+        episodes = [json.loads(line) for line in
+                    smoke_file.read_text(encoding="utf8").splitlines() if line.strip()]
+        summary = json.loads((ROOT / SMOKE / "summary.json").read_text(encoding="utf8"))
+        ran = sorted({e["controller"] for e in episodes})
+        scenes = sorted({e["world"] for e in episodes})
+        where = "README,docs/RESEARCH_PLAN.md,CHANGELOG.md"
+        add("H-1", "Harness smoke test: episodes written, one per method and world "
+            f"({len(ran)} methods x {len(scenes)} worlds)", len(episodes), "episodes",
+            len(episodes), f"{SMOKE}/records.jsonl", "scripts/run_harness_v3.py", where)
+        add("H-2", "Harness smoke test: episodes that reached the goal",
+            f"{sum(1 for e in episodes if e['outcome'] == 'goal')}/{len(episodes)}", "episodes",
+            len(episodes), f"{SMOKE}/records.jsonl", "scripts/run_harness_v3.py", where)
+        add("H-3", "Harness smoke test: sessions that failed to run",
+            summary.get("failed_sessions", 0), "sessions", len(episodes),
+            f"{SMOKE}/summary.json", "scripts/run_harness_v3.py", where)
+        add("H-4", "Harness: the horizon every episode ran under, from the manifest's protocol",
+            sorted({e["horizon_steps"] for e in episodes})[0], "steps", len(episodes),
+            "config/benchmark_v3/", "scripts/run_harness_v3.py",
+            "README,docs/RESEARCH_PLAN.md,docs/team/FOR_SPENCER.md,docs/team/FOR_ARIANA.md")
+
     target = ROOT / "evidence" / "CLAIMS_EVIDENCE_PHASE2.csv"
     with target.open("w", newline="", encoding="utf8") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS)

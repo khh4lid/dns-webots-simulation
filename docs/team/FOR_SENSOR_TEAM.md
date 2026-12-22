@@ -1,122 +1,127 @@
-# For Tao Wan — the LiDAR as configured, and where your processing plugs in
+# For Tao Wan — your processing is in, and what it does on the v3.2 worlds
 
-**Owner of this document:** Khaled (@khh4lid) ·
-**You:** Tao Wan
+## 1. What is ready for you
 
-> [!NOTE]
-> I own sensor **mounting and configuration** inside the simulator. You own raw
-> sensor **processing**. Nothing here touches your algorithm, and none of your
-> code is in this repository.
+- **Your v1.0.0 is in the repository, exactly as you delivered it**, under
+  [`lidar_processing/v1.0.0/`](../../lidar_processing/v1.0.0/), with a
+  `SHA256SUMS` over all twenty files. Nothing of yours was edited.
+- **It is pinned.** `dns/lidar_processing.py` refuses to run unless the version
+  is 1.0.0 and every delivered file still matches its hash, so a result can
+  always say exactly which code produced it.
+- **It is opt-in,** and off by default:
 
-## The sensor as configured
+  ```python
+  ranges, valid = sensing.lidar_scan(image, mapping)                        # today
+  ranges, valid = sensing.lidar_scan(image, mapping,
+                                     processing="lidar_processing-1.0.0")   # yours
+  ```
 
-| Property | Value | Where it comes from |
-|---|---|---|
-| Device | Webots `Lidar`, name `"lidar"` | `protos/DnsQuadcopter.proto` |
-| Beams | **720** over 360° (0.5° spacing) | read at run time via `getHorizontalResolution()` |
-| Range cap | 5.0 m (`maxRange`); `minRange` 0.05 m | PROTO, asserted against the scenario |
-| Vertical FOV | 0.01 rad — a single razor-thin layer | PROTO |
-| Noise | 0.0 (ideal) | PROTO field `lidarNoise` |
-| Mount height | 0.14 m above the body origin | PROTO, asserted |
-| Scan plane | **1.14 m** above the floor (1.0 m cruise + 0.14 m mount) | derived |
-| Stabilisation | ideal gimbal; the plane is held level every control tick | `Autopilot.stabilise_lidar` |
-| Sectors | 12 × 30° | `navigation.SECTORS` |
+  The harness takes `--processing lidar_processing-1.0.0`, and the record says
+  which was used.
+- **How it fits our sensor,** row by row with the bridge for each:
+  [`lidar_processing/README.md`](../../lidar_processing/README.md#how-it-fits-our-sensor).
+  Every row matched without changing your code. The one bridge is a rename, and
+  it lives in our adapter: our recordings call the beams `range_m` where your
+  decoder expects `distances_m`.
+- **The raw scans you asked for** are recorded:
+  [`results/bench_v3/raw_scans_v3.2/`](../../results/bench_v3/raw_scans_v3.2/),
+  20 files, 3.5 MB. Each frame holds `range_m` (float32, **`inf` kept**),
+  `no_return`, `t_s`, `pose_xy`, `yaw_rad`, the twelve packed sectors, and the
+  ray-cast truth for those sectors. The archive's missing beams are no longer a
+  limit: the beam behind a spike can now be named.
 
-**Never hard-code 720.** Read it with `getHorizontalResolution()`; the beam
-count is a PROTO field and the whole pipeline follows it.
+### The 0.0536 m case
 
-## Index → bearing
+| | |
+|---|---|
+| Your figure for the analytic truth | **3.9303 m** |
+| The same method, re-run here | **3.9303 m** — to four decimal places |
+| `dns.sensing.geometric_scan`, the sub-rays W3 uses | 4.04 m |
+| The sector's centre ray alone | 4.3837 m |
+| What the LiDAR recorded | 0.053567 m |
 
-```python
-bearing_dns(i) = direction * (2 * pi * i / resolution) + offset
-#   direction = +1.0,  offset = +pi  (i.e. +180.000 deg)
+The three ways of measuring differ only in how densely they sample the 30°
+sector; all of them put the nearest real surface about 4 m away. Your count
+reproduces exactly too: 1 frame changed in 2,624, in the run and step you named
+([detail](../../results/lidar_processing/v1.0.0/v2_runs/SUMMARY.md)).
+
+### What it does on the v3.2 worlds
+
+Over 1,676 recorded frames
+([detail](../../results/lidar_processing/v1.0.0/v3_worlds/SUMMARY.md)):
+
+| | |
+|---|--:|
+| Frames changed | 35 |
+| Sectors changed | 82 |
+| Walker sightings in range | 1,497 |
+| Walker sightings lost | 2 |
+| Latency, mean / p95 | 10.0 / 13.2 µs |
+
+**The safety count is 47, not zero**, and it splits in two:
+
+- **20 frames where the drone really was inside 0.18 m** of something. The near
+  reading was broadly right and was silenced anyway, because the recorder
+  passed no collision flag and your `collision` escape could not fire. The
+  harness now passes it (D-39); these frames are yours to leave alone by design.
+- **27 where the near reading was false** but the sector still held a real
+  surface between 0.2 m and 2 m. Refusing the reading is right; the cost is
+  that the sector reads *unknown* instead of naming the surface further out.
+  This is the coverage your own limitations section predicts, measured.
+
+Every one of the 47 is listed with its world, time, sector, truth and
+measurement.
+
+## 2. How to start
+
+```bash
+git clone https://github.com/khh4lid/dns-webots-simulation.git
+cd dns-webots-simulation
+python tests/test_lidar_processing.py          # our contract test, 14 checks
+
+cd lidar_processing/v1.0.0/03_CODE
+DNS_REPO_ROOT=../../.. PYTHONPATH=../../.. python -m unittest     sensor.tests.test_lidar_processing sensor.tests.test_processing_v1     sensor.tests.test_capture_serialization
+# Ran 21 tests ... OK (skipped=1)
 ```
 
-Both the sweep direction and the angular origin were **measured, not assumed**:
-`fit_lidar_mapping` searches the two unknowns against an analytic ray cast from
-a known pose in known geometry and reports the residual. Webots documents the
-range image as "scan lines left to right", which fixes the ordering but not the
-sign or the origin once the device sits on a robot with its own axes.
+Your suite needs `DNS_REPO_ROOT` to find the recorded runs; without it four
+more tests skip, which is why running it from your folder alone reports five
+skips rather than one. The remaining skip is the live capture, which lives in
+your `06_LIVE_CAPTURE/` rather than in `results/`.
 
-Sector *i* is centred at `i * 30°` measured from +x rotating towards +y, so
-**0 = front, 3 = right, 6 = back, 9 = left**. Binning is Spencer's
-`navigation.pack_scan`, unmodified. The convention is verified per layout by
-placing a single synthetic beam on each cardinal bearing and asserting the
-sector it lands in.
+To measure a change you make:
 
-> [!TIP]
-> `+y` is **right** in the DNS frame and `-y` in Webots world coordinates. The
-> sign lives in exactly one place, `dns/scenario.py`; everything else calls
-> `to_dns`, `to_webots` and `bearing_to_webots`.
-
-## Cap and `inf` handling
-
-Webots returns `inf` beyond `maxRange`. `pack_scan` turns a *valid* `inf` into
-"observed clear to 5.0 m" — the `(5.0, True)` encoding. A sector with no beam at
-all is `(0.0, False)`, meaning *unknown*, which is different from *clear*.
-Never treat 0.0 as a near obstacle.
-
-## How accurate is it?
-
-Measured against an independent analytic ray caster, sampled at the **same 720
-bearings** and binned with the same `pack_scan`:
-
-| Comparison | n | MAE | RMSE | p95 | max |
-|---|---|---|---|---|---|
-| Cart sector, pooled over 18 runs | 650 | **0.01935 m** | 0.08344 m | 0.04578 m | 1.48734 m |
-
-Per-run and per-layout breakdowns: `results/v2_S6/lidar_cart_consistency.csv`.
-
-A methodological note you will care about: comparing the sensor against a
-reference that samples only **three** sub-rays per sector (the model in
-`planar.py`) inflates the error to ~0.2–0.5 m, because the 60-beam sensor sees
-obstacle edges the 3-ray reference misses. Sampling the reference at the full
-720 bearings drops it to the table above. If you build your own reference,
-match the sampling density.
-
-## Ground-truth data you can use offline
-
-`results/v2_S6/runs/<run_id>/lidar.npz`, for variant 00 of every
-(layout, mode, controller) cell — 60 runs:
-
-```python
-import numpy as np
-d = np.load("results/v2_S6/runs/L00_C_ppo_seed7_v00/lidar.npz")
-d["t_s"]                   # (T,)     simulated time
-d["pose_xy"]               # (T, 2)   drone position, DNS frame
-d["sector_ranges_m"]       # (T, 12)  the packed sectors the policy received
-d["sector_valid"]          # (T, 12)  bool
-d["obstacle_centres_xy"]   # (T, N, 2) supervisor ground truth, cart included
+```bash
+python scripts/check_lidar_processing.py --set v2    # the archived runs
+python scripts/check_lidar_processing.py --set v3    # the v3.2 recordings
 ```
 
-Regenerate the analytic reference for any frame with
-`scripts/analyse_lidar_cart.py::reference_scan`.
+## 3. Your next task
 
-## One open anomaly — please look at this
+From the research plan,
+[WP-SENS](../RESEARCH_PLAN.md#wp-sens-lidar-processing-tao-wan):
 
-In v1's L00 Mode B run, `min_sensed_clearance_m` was **0.0536 m** while the
-supervisor ground-truth clearance at the same time was **0.62 m**. A sector
-reporting 5 cm with nothing within 60 cm is unexplained. It matters because
-`gap_rule`'s repulsion scales with `1.45 − range`, so a spurious short return
-produces a very large repulsive force.
+2. **Extended representation (output 2).** Finer bins, and motion cues from
+   consecutive scans — frame differences, or clustered moving returns — with
+   per-bin validity. The raw scans now carry everything this needs.
+3. **The uncertainty model (O6):** Gaussian range noise, beam dropout, fewer
+   usable returns at range, and a body-fixed mount that tilts with the drone
+   instead of today's ideal gimbal.
+5. **The forward-only mask for E7:** keep only the front 90° of the scan, the
+   field of view of the benchmark's camera.
 
-Reproduce it:
+**Done when:** "sensor v3 passes its contract test, matches today's sectors on
+the logged runs (output 1), and comes with a documented noise model and its
+parameters." The first two hold for 1.0.0; the noise model is what is left.
 
-```powershell
-python scripts/with_webots.py --boot-wait 12 --timeout 400 `
-    --world worlds/DNS_L00_C.wbt tests/client_capture.py -- `
-    --layout L00 --mode B --controller reactive --variant 0
-```
+## 4. What to send back
 
-Candidate explanations I have not ruled out: a beam striking the airframe
-(rotor tip radius 0.1773 m, `minRange` 0.05 m); a grazing return at an obstacle
-edge; or a sector-binning edge case. It is logged as an open issue rather than
-explained away.
+A folder the same way, with the version number raised: everything it needs to
+run, no edits expected to anything of ours, and a note of what changed. We hash
+it, pin it, and the switch takes the new name. If a bridge is needed, tell us
+what the field is called and we write it on our side.
 
-## Plugging in your processing
+## 5. Questions
 
-Your code does not have to live here and nothing in this repo needs to change.
-Take `sector_ranges_m` (or the raw range image, by reading the device directly)
-as input and return 12 sector ranges plus a validity mask in the same encoding.
-The swap point is `dns/sensing.lidar_scan`. If you want a hook added, open an
-issue and I will add one rather than you patching the environment.
+Khaled ([@khh4lid](https://github.com/khh4lid)). Open an issue on the repository, or ask directly.
+

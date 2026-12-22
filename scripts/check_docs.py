@@ -45,11 +45,19 @@ def anchor(text: str) -> str:
     return re.sub(r"[\s]+", "-", slug)
 
 
+#: An explicit anchor, which GitHub honours as a link target just as it honours
+#: a heading. A page whose headings are fixed by a house style still has to be
+#: reachable from a link written before that style existed.
+EXPLICIT_ANCHOR = re.compile(r"<a\s+(?:id|name)\s*=\s*[\"']([^\"']+)[\"']", re.I)
+
+
 def headings(path: Path) -> set[str]:
     out: set[str] = set()
-    for line in path.read_text(encoding="utf8").splitlines():
+    text = path.read_text(encoding="utf8")
+    for line in text.splitlines():
         if line.startswith("#"):
             out.add(anchor(line.lstrip("# ")))
+    out.update(EXPLICIT_ANCHOR.findall(text))
     return out
 
 

@@ -28,6 +28,7 @@ calls :func:`to_dns`, :func:`to_webots` and :func:`bearing_to_webots`.
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 from dataclasses import dataclass, field
@@ -184,6 +185,11 @@ class Obstacle:
     label: str = ""
     purpose: str = ""
     motion: Motion = field(default_factory=Motion)
+    #: The v3 manifest's own agent record, when this obstacle is a v3 mover.
+    #: Where it is at time ``t`` is then answered by ``benchworlds.validate``
+    #: rather than by the v2 ``Motion`` above, so the generator, the Webots
+    #: checks and this harness share one definition of every path (D-40).
+    agent: dict[str, Any] | None = None
 
     @property
     def bounding_radius(self) -> float:
@@ -202,6 +208,12 @@ class Obstacle:
 
     def centre_at(self, t: float) -> np.ndarray:
         """DNS centre at simulation time ``t`` seconds. Deterministic in ``t``."""
+        if self.agent is not None:
+            # Imported here, not at module scope: benchworlds imports this
+            # module, so a top-level import would be a cycle. mover_xy is the
+            # one implementation of `loop`, `shuttle` and `schedule`.
+            from benchworlds.validate import mover_xy               # noqa: PLC0415
+            return np.asarray(mover_xy(self.agent, t), dtype=float)
         base = np.asarray(self.xy, dtype=float)
         m = self.motion
         if m.type == "static" or m.amplitude_m == 0.0:
@@ -568,3 +580,86 @@ DEFAULT_SCENARIO_PATH = Path(__file__).resolve().parents[1] / "config" / "scenar
 
 def load_default() -> Scenario:
     return Scenario.load(DEFAULT_SCENARIO_PATH)
+
+
+# ---------------------------------------------------------------------------
+# v3 benchmark manifests
+# ---------------------------------------------------------------------------
+#: The manifest schema this module reads. A world written by an older or newer
+#: generator is refused rather than half-understood.
+MANIFEST_SCHEMA = "dns-bench-world-v3.2"
+
+
+def _collider(record: dict[str, Any]) -> Obstacle:
+    """One ``static_colliders`` entry as an :class:`Obstacle`."""
+    if record["shape"] == "cylinder":
+        return Obstacle(id=record["id"], xy=tuple(record["xy"]),
+                        radius_m=float(record["radius_m"]), shape="cylinder",
+                        height_m=float(record["top_m"]), label=record["kind"],
+                        purpose=record.get("asset", ""))
+    return Obstacle(id=record["id"], xy=tuple(record["xy"]), shape="box",
+                    size_xy=tuple(record["size_xy"]),
+                    yaw_rad=float(record.get("yaw_rad", 0.0)),
+                    height_m=float(record["top_m"]), label=record["kind"],
+                    purpose=record.get("asset", ""))
+
+
+def _mover(record: dict[str, Any]) -> Obstacle:
+    """One ``agents`` entry as an :class:`Obstacle` that moves with time."""
+    # Where it starts, for the record only: a shuttle names its ends rather than
+    # a waypoint list, so ask the motion model instead of guessing a field.
+    from benchworlds.validate import mover_xy                       # noqa: PLC0415
+    common = dict(id=record["id"], xy=tuple(mover_xy(record, 0.0)),
+                  height_m=float(record["top_m"]), label=record["kind"],
+                  purpose=record["behaviour"], agent=record)
+    if record["shape"] == "cylinder":
+        return Obstacle(radius_m=float(record["radius_m"]), shape="cylinder", **common)
+    return Obstacle(shape="box", size_xy=tuple(record["size_xy"]),
+                    yaw_rad=float(record.get("yaw_rad", 0.0)), **common)
+
+
+def from_manifest(manifest: dict[str, Any], pair: int = 0) -> Scenario:
+    """A :class:`Scenario` for one start/goal pair of a v3 benchmark world.
+
+    Unlike ``benchworlds.validate.scenario_for``, which deliberately leaves the
+    geometry out because it is only used as a flight interface, this carries
+    every static collider and every mover, so the scenario answers its own
+    clearance and collision questions. That is what lets a navigation method
+    run against a v3 world through the same object Phase 1 used.
+
+    The v2 :func:`Scenario.load` path above is untouched.
+    """
+    if manifest.get("schema") != MANIFEST_SCHEMA:
+        raise ValueError(f"manifest declares schema {manifest.get('schema')!r}, "
+                         f"expected {MANIFEST_SCHEMA!r}")
+    episodes = manifest.get("episodes") or [{"id": 0, "start_xy": manifest["start_xy"],
+                                             "goal_xy": manifest["goal_xy"]}]
+    chosen = next((e for e in episodes if int(e["id"]) == pair), None)
+    if chosen is None:
+        raise ValueError(f"no start/goal pair {pair} in {manifest['world']}"
+                         f"/{manifest['tier']} seed {manifest['seed']}")
+    arena, drone, protocol = manifest["arena"], manifest["drone"], manifest["protocol"]
+    return dataclasses.replace(
+        load_default(),
+        name=f"{manifest['world']}_{manifest['tier']}_s{manifest['seed']:03d}_p{pair}",
+        description=f"v3 benchmark world {manifest['title']} ({manifest['tier']}), "
+                    f"pair {pair}",
+        low_xy=tuple(arena["low_xy"]), high_xy=tuple(arena["high_xy"]),
+        wall_height_m=float(arena["wall_height_m"]),
+        start_xy=tuple(chosen["start_xy"]), goal_xy=tuple(chosen["goal_xy"]),
+        goal_tolerance_m=float(protocol["goal_tolerance_m"]),
+        cruise_altitude_m=float(drone["altitude_m"]),
+        collision_radius_m=float(drone["collision_radius_m"]),
+        fixed_yaw_rad=float(drone["fixed_yaw_rad"]),
+        command_period_s=float(protocol["command_period_s"]),
+        sensing_mode="lidar", sensing_max_range_m=float(drone["lidar_range_m"]),
+        lidar_height_m=float(drone["scan_plane_m"]) - float(drone["altitude_m"]),
+        obstacles=tuple([_collider(r) for r in manifest["static_colliders"]]
+                        + [_mover(r) for r in manifest.get("agents", [])]),
+        source_path=None)
+
+
+def load_manifest(path: str | Path, pair: int = 0) -> Scenario:
+    """:func:`from_manifest` for a manifest on disk."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    return from_manifest(raw, pair)

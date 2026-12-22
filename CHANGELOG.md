@@ -2,6 +2,25 @@
 
 All notable changes to the simulation environment.
 
+## [Unreleased] — 2026-12-23 — the harness runs any method on the v3.2 worlds
+
+The thing Spencer and Ariana were waiting for: one command that runs a
+navigation method on these worlds and writes a record you can trace.
+
+### Added
+- **`scripts/run_harness_v3.py`**: one controller, one world and tier, over a seed split, writing one evaluation record per episode. The Phase 1 controllers are called unmodified — Spencer's checkpoints through his own `predict`, his `gap_rule` and `goal_direct` — plus the A* follower, which is this repository's test tool and says so in every record. A world that is not committed is generated on demand into `worlds/`, which `.gitignore` already covers. **The test split refuses to run without `--yes-test`.**
+- **`dns.scenario.from_manifest`**: a v3 manifest becomes a `Scenario` carrying every static collider and every mover, so it answers its own clearance and collision questions. A mover's position comes from the manifest's own motion model, through `benchworlds.validate.mover_xy`, so the generator, the Webots checks and the harness cannot drift apart (D-40). The v2 path is untouched, and the two loaders refuse each other's files.
+- **The evaluation record, `dns-eval-record-v1`** ([contract](docs/RESEARCH_PLAN.md#the-evaluation-record)): world, tier, seed, pair and the manifest's hash; the controller and the hash of its file; the sensor processing and its hash; the outcome; success at 0.4 m and at 1 m; the collision partner with its kind and behaviour; minimum clearance, path length, time to goal, steps and near misses; and the simulation clock at the first step, which must be 0.
+- **`tests/test_harness_v3.py`** (8 checks, no Webots): every mover matches `benchworlds.model` to 1e-6 m over the whole check window and for all three motions; the footprints agree with the Webots checker's own; a position depends on simulation time alone, so a reset must restart it; the v2 path still loads; an unknown pair is refused; the record carries every field; the test split is held back.
+- **A smoke test** ([summary](results/harness_v3/smoke/SUMMARY.md)): one episode per world — hard tier, seed 1, pair 0 — for `astar`, `direct`, `ppo_seed7`, `reactive`, with the LiDAR processing on. 16 records, 4 reaching the goal, in 5 minutes. **It is a smoke test, not a result.**
+- **A start page for every teammate** (`docs/team/FOR_*.md`), all five with the same five headings: what is ready, how to start, the next task quoted from the research plan, what to send back, and where to ask.
+
+### Changed
+- **The harness steps the backend itself** and builds the observation with Spencer's own `observation()`, instead of going through his `Navigation` wrapper, whose `HORIZON` ends an episode at 90 steps. The benchmark protocol these worlds declare is 150, and this is what lets it apply without editing a line of his code (D-41).
+- **The collision flag reaches the LiDAR processing** (D-39). The v3.2 measurement could not pass it, which is why 20 frames in that measurement had a true near reading silenced.
+- **`scripts/check_docs.py`** also recognises an explicit `<a id="...">` anchor, which GitHub honours. A page whose headings are fixed by a house style still has to be reachable from a link written before that style existed.
+- **The README** gains a section on running a method, and marks the harness row done. The research plan carries the record contract, and WP-ENV's first next-task and WP-EVAL are now done.
+
 ## [Unreleased] — 2026-12-23 — LiDAR processing v1.0.0 (Tao Wan), added and checked
 
 Her package as delivered, pinned, opt-in, and measured on our own recordings.
