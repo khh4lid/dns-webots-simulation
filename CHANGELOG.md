@@ -20,6 +20,7 @@ Nothing of hers was edited, and nothing changes unless a run asks for it.
 - **The safety count is 47, not zero.** 20 of those are frames where the drone really was inside 0.18 m of something and the collision flag was not passed (D-39); the other 27 are false near readings whose sector still held a real surface between 0.2 m and 2 m, which is the coverage her own limitations section names. Every frame is listed.
 
 ### Changed
+- **The security scan** classifies a teammate's delivered package as it already classifies a generated log: a path written on the author's own machine is reported, with its file named, at low severity and with that reason, because the file may not be edited. Secret detection is unchanged. The user-name pattern was widened in the same commit — `C:\Users\123` is a real account and the rule had been missing it (D-40).
 - **The architecture diagram's step 4** reads "LiDAR processing 1.0.0 (opt-in)".
 - **`CONTRIBUTING.md`** states how a teammate's code enters: unmodified, pinned, credited and opt-in, with every bridge in our adapter rather than in their files.
 - **The research plan's WP-SENS** records 1.0.0 as delivered and integrated, with its numbers; output 2, the noise model and the forward-only mask stay open.

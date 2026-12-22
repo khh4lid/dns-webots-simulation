@@ -53,7 +53,7 @@ RULES = [
     # computer, and it is deliberately NOT matched. A non-C: drive letter in
     # front of "Program Files" is machine-specific and still is.
     ("personal_abs_path", re.compile(
-        r"[A-Za-z]:\\\\?Users\\\\?[A-Za-z]"
+        r"[A-Za-z]:\\\\?Users\\\\?[A-Za-z0-9_]"
         r"|[A-Za-z]:\\\\?Download"
         r"|[D-Z]:\\\\?Program"), "medium"),
 ]
@@ -74,6 +74,16 @@ ALLOW = {
 #: Paths whose personal-path hits are expected and handled separately
 #: (generated logs are not shipped as documentation).
 PATH_RULE_SOFT = ("results/", "evidence/", "docs/")
+
+#: A teammate's delivered package is committed exactly as delivered and is
+#: never edited (CONTRIBUTING, "A teammate's code"), so a path written on its
+#: author's own machine cannot be removed from it without breaking that rule
+#: and the SHA-256 pin that enforces it. Such a hit is reported, with its file
+#: named, at low severity and with this reason attached; it is not a secret,
+#: and no reader is asked to follow it. Secret detection here is unchanged.
+#: Reviewed 2026-12-23 (D-40). As delivered, Tao Wan's documents name her own
+#: Windows paths, including one under a user directory.
+DELIVERED_PACKAGES = ("lidar_processing/",)
 
 MAX_FILE_MB = 50.0
 MAX_GIF_MB = 8.0
@@ -121,6 +131,11 @@ def scan_tree() -> list[dict]:
                     and relative.startswith(PATH_RULE_SOFT)):
                 finding["severity"] = "low"
                 finding["note"] = "generated log, not documentation"
+            elif (finding["rule"] == "personal_abs_path"
+                    and relative.startswith(DELIVERED_PACKAGES)):
+                finding["severity"] = "low"
+                finding["note"] = ("a teammate's file, committed as delivered "
+                                   "and never edited; the path is the author's own")
             findings.append(finding)
     return findings
 
