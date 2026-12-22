@@ -224,7 +224,8 @@ ROWS = [
     ("Start and goal", "goal fixed at (10, 0)", "new start and goal every episode"),
     ("Obstacle layout", "fixed per scene", "new layout every seed"),
     ("Moving obstacles", "2–4 pedestrians on fixed paths",
-     "5–9 at rush hour on new paths: one from behind, one who stops, one who turns suddenly, a vehicle"),
+     "5–9 at rush hour: one from behind, walkers who stop and turn, "
+     "a vehicle in 3 of the 4 worlds"),
     ("Tested on", "the 4 scenes it trained on", "test seeds never used in training"),
     ("Success", "within 1 m", "within 0.4 m, and within 1 m as theirs"),
     ("Statistics", "point estimates only", "Wilson intervals, Holm-corrected tests"),

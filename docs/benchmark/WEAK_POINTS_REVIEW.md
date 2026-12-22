@@ -32,13 +32,14 @@ takes the mover planned for it where one fits, and a walker otherwise.
 
 | World | With people | Rush hour | What the third slot got at seed 1 |
 |---|---|---|---|
-| Open Hall | 4 | **9** | a second cart |
+| Open Hall | 4 | **9** | a walker (`ped_8`); the planned second cart did not fit |
 | Factory | 3 | **8** | a walker |
 | Office | 2 | **5** | no third slot |
 | Car Park | 3 | **8** | a walker |
 
-Over the 81 benchmark seeds the planned vehicle seats in 35 of 81 in the Open
-Hall, 6 of 81 in the Factory, and 1 of 81 in the Car Park
+At seed 1 all three worlds that have a third slot got a walker. Over the 81
+benchmark seeds the planned vehicle seats in 35 of 81 in the Open Hall, 6 of 81
+in the Factory, and 1 of 81 in the Car Park
 ([`benchmark_summary.json`](../../results/bench_v3/sweep_v3.2/benchmark_summary.json)).
 A second cart and a van leaving a bay are therefore not regular features of the
 benchmark, and the documents do not present them as such.
