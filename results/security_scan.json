@@ -655,7 +655,42 @@
       "rule": "personal_abs_path",
       "severity": "low",
       "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
       "match": "D:\\\\Program",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
       "note": "generated log, not documentation"
     },
     {
