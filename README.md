@@ -15,19 +15,39 @@
 <p align="center">
   <img alt="Webots R2025a" src="https://img.shields.io/badge/Webots-R2025a-0072B2">
   <img alt="Verified with Python 3.15.2" src="https://img.shields.io/badge/Python-3.15.2-3776AB">
-  <img alt="Four worlds pass the Webots checks" src="https://img.shields.io/badge/Webots%20checks-4%20worlds%20pass-009E73">
-  <img alt="Generator tests 26 of 26 and world tests 33 of 33 pass" src="https://img.shields.io/badge/tests-26%2F26%20·%2033%2F33-009E73">
+  <img alt="Webots checks W1 to W8 pass in all four worlds" src="https://img.shields.io/badge/Webots%20checks-W1–W8%20pass-009E73">
+  <img alt="The world rules hold over 324 benchmark worlds" src="https://img.shields.io/badge/seed%20sweep-324%2F324-009E73">
+  <img alt="Generator tests 26 of 26 and world tests 48 of 48 pass" src="https://img.shields.io/badge/tests-26%2F26%20·%2048%2F48-009E73">
 </p>
 
 <p align="center">
+  <a href="#status-who-does-what-next">Status</a> ·
   <a href="#objectives">Objectives</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#the-benchmark">The benchmark</a> ·
   <a href="#the-worlds">The worlds</a> ·
+  <a href="#what-the-drone-must-avoid">Obstacles</a> ·
+  <a href="#checked-in-webots">Checked in Webots</a> ·
   <a href="#team">Team</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#archive">Archive</a>
 </p>
+
+---
+
+## Status: who does what next
+
+Where each part stands today. A row says **done** only once its pull request has merged.
+
+| Part | Status | Next | Who |
+|---|---|---|---|
+| Worlds v3.2 | **done**, checked in Webots | Supermarket and Street, if asked | [Khaled](docs/RESEARCH_PLAN.md#wp-env-dynamic-worlds-khaled) |
+| Harness on v3.2 | in review (PR 3) | reset gate D2; the 300-episode runs | [Khaled](docs/RESEARCH_PLAN.md#wp-eval-one-harness-one-standard-khaled-used-by-all) |
+| LiDAR processing | in review (PR 2) | output 2, the noise model, the forward-only mask | [Tao Wan](docs/team/FOR_SENSOR_TEAM.md) |
+| PPO policy | ready to start on v3.2 | WP-PPO tasks 1–3 | [Spencer](docs/team/FOR_SPENCER.md) |
+| A\*/RRT baselines | ready to start on v3.2 | WP-BASE tasks 1–3 | [Ariana](baselines/traditional/README.md) |
+| Benchmark review | worlds reviewed (5 Dec) | the protocol check | [Raina](docs/benchmark/WEAK_POINTS_REVIEW.md) |
+| Decisions | — | gate D4 (L04) | [the supervisor](docs/team/FOR_SUPERVISOR.md) |
 
 ---
 
@@ -62,7 +82,7 @@ Three clocks nest exactly: **8 ms** physics, **125 Hz** attitude loop, **5 Hz** 
 
 <img src="assets/diagrams/benchmark.png" width="100%" alt="The benchmark paper next to our study: a forward RGB-D camera becomes a 360-degree 2D LiDAR; Gazebo becomes Webots; D3QN with 8 discrete actions becomes PPO with continuous velocity commands; a fixed goal becomes a new start and goal every episode; a fixed layout becomes a new layout every seed; 2 to 4 pedestrians on fixed paths become walkers on new paths plus one from behind and a vehicle; testing on the training scenes becomes held-out test seeds; success within 1 m becomes within 0.4 m and 1 m; point estimates become Wilson intervals and Holm-corrected tests.">
 
-Their camera sees only forward, and they report collisions with pedestrians who come from behind (pp. 12–13): our 360° LiDAR is aimed at exactly that case. The full analysis, the 19 gaps we confirmed and how we compare fairly: [BENCHMARK_TVT2025.md](docs/benchmark/BENCHMARK_TVT2025.md).
+Their camera sees only forward, and they report collisions with pedestrians who come from behind or turn suddenly (pp. 12–13): our 360° LiDAR is aimed at exactly that case. The full analysis, the 19 gaps we confirmed and how we compare fairly: [BENCHMARK_TVT2025.md](docs/benchmark/BENCHMARK_TVT2025.md). Which weak points the worlds now cover, and which stay open, is reviewed in [WEAK_POINTS_REVIEW.md](docs/benchmark/WEAK_POINTS_REVIEW.md).
 
 ---
 
@@ -72,16 +92,37 @@ Four worlds matched to the benchmark's scenes. Every seed gives a new layout, an
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#1--open-hall"><img src="assets/worlds_v3/1_open_hall/card.gif" width="100%" alt="Open Hall: the drone crosses an exhibition hall with red columns while people walk"></a><br><b>1 · Open Hall</b> · 16 × 12 m · <i>benchmark: T</i><br>columns, wall panels, a box cart · 4 walkers</td>
-<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#2--factory"><img src="assets/worlds_v3/2_factory/card.gif" width="100%" alt="Factory: the drone flies between racks and pallet stacks while people walk"></a><br><b>2 · Factory</b> · 16 × 12 m · <i>benchmark: Factory</i><br>loaded racks, pallet and carton stacks, drums · 3 walkers</td>
+<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#1--open-hall"><img src="assets/worlds_v3/1_open_hall/card.gif" width="100%" alt="Open Hall: the drone crosses an exhibition hall with red columns while people walk"></a><br><b>1 · Open Hall</b> · 16 × 12 m · <i>benchmark: T</i><br>columns, wall panels, a box cart · <b>9 moving at rush hour</b></td>
+<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#2--factory"><img src="assets/worlds_v3/2_factory/card.gif" width="100%" alt="Factory: the drone flies between racks and pallet stacks while people walk"></a><br><b>2 · Factory</b> · 16 × 12 m · <i>benchmark: Factory</i><br>loaded racks, pallet and carton stacks, drums · <b>8 moving at rush hour</b></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#3--office"><img src="assets/worlds_v3/3_office/card.gif" width="100%" alt="Office: the drone flies from one room through the corridor into another"></a><br><b>3 · Office</b> · 12 × 9 m · <i>benchmark: Room</i><br>six rooms off a corridor, doors, furniture · 2 walkers</td>
-<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#4--car-park"><img src="assets/worlds_v3/4_car_park/card.gif" width="100%" alt="Car Park: the drone flies between vans while people cross and a van drives"></a><br><b>4 · Car Park</b> · 18 × 20 m · <i>benchmark: Park</i><br>vans in bays, pillars, crates · 3 walkers</td>
+<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#3--office"><img src="assets/worlds_v3/3_office/card.gif" width="100%" alt="Office: the drone flies from one room through the corridor into another"></a><br><b>3 · Office</b> · 12 × 9 m · <i>benchmark: Room</i><br>six rooms off a corridor, doors, furniture · <b>5 moving at rush hour</b></td>
+<td width="50%" valign="top"><a href="docs/worlds/GALLERY_V3_PREVIEW.md#4--car-park"><img src="assets/worlds_v3/4_car_park/card.gif" width="100%" alt="Car Park: the drone flies between vans while people cross and a van drives"></a><br><b>4 · Car Park</b> · 18 × 20 m · <i>benchmark: Park</i><br>vans in bays, pillars, crates · <b>8 moving at rush hour</b></td>
 </tr>
 </table>
 
-<sub>Click a world for all its screenshots and GIFs. Rush hour adds a fast walker who comes from behind the drone, and a cart, a van or a third walker.</sub>
+<sub>Click a world for all its screenshots and GIFs. The count on each card is rush hour, the busiest version.</sub>
+
+**Three versions of every world**, one layout and the same ten start/goal pairs in all three:
+
+| Version | What moves |
+|---|---|
+| **empty** (`static`) | nothing: the layout alone |
+| **with people** (`dynamic`) | the benchmark's crowd, 2 to 4 walkers on steady paths |
+| **rush hour** (`hard`) | 5 to 9 at once: the crowd, a walker from behind, one who stops, one who turns, and a cart or a van |
+
+**At rush hour** every world has a walker who stops and a walker who turns suddenly; in the Office one walker does both, pausing and then leaving on a new heading. The third slot takes a second cart where one fits — the Open Hall on 35 of the 81 benchmark seeds, the Factory on 6 — and a walker otherwise. The Office has no vehicle at all: its corridors are 2 m wide. ([the counts](docs/benchmark/WORLDS_V3.md#the-counts), [the seed sweep](results/bench_v3/sweep_v3.2/README.md))
+
+**A stop and a sudden turn, close up** (real time, seed 1):
+
+<table>
+<tr>
+<td width="25%"><img src="assets/worlds_v3/1_open_hall/stopturn.gif" width="100%" alt="Open Hall: a walker stops among the columns, and another turns on the spot"><br><sub><b>Open Hall</b> · stops 2.53 s, then a 147° turn</sub></td>
+<td width="25%"><img src="assets/worlds_v3/2_factory/stopturn.gif" width="100%" alt="Factory: a walker stops between the racks, and another turns on the spot"><br><sub><b>Factory</b> · stops 3.98 s, then a 175° turn</sub></td>
+<td width="25%"><img src="assets/worlds_v3/3_office/stopturn.gif" width="100%" alt="Office: a walker stops in the corridor and leaves the way it came"><br><sub><b>Office</b> · stops 3.23 s, then leaves 174° round</sub></td>
+<td width="25%"><img src="assets/worlds_v3/4_car_park/stopturn.gif" width="100%" alt="Car Park: a walker stops beside a pillar, and another turns on the spot"><br><sub><b>Car Park</b> · stops 2.09 s, then a 164° turn</sub></td>
+</tr>
+</table>
 
 ### 3D maps
 
@@ -101,26 +142,54 @@ Four worlds matched to the benchmark's scenes. Every seed gives a new layout, an
 <table>
 <tr>
 <td width="50%" valign="top"><img src="assets/worlds_v3/4_car_park/points.gif" width="100%" alt="Car Park top view: the ten start/goal pairs of seed 1 one after another, each with its planned route"><br><b>A new start and goal every episode:</b> 10 pairs per seed; every planned route is at most 18 m and stays at least 0.40 m from every obstacle</td>
-<td width="50%" valign="top"><img src="assets/worlds_v3/4_car_park/movers.gif" width="100%" alt="Car Park: a white van drives along the aisle, stops and reverses while people walk between the vans"><br><b>People and vehicles move:</b> the van drives, stops and reverses; people cross between the vans, and one comes from behind</td>
+<td width="50%" valign="top"><img src="assets/worlds_v3/4_car_park/movers.gif" width="100%" alt="Car Park: a white van drives along the aisle, stops and reverses while people walk between the vans"><br><b>People and vehicles move:</b> the van drives, stops and reverses; people cross between the vans, one comes from behind, one stops and one turns on the spot</td>
 </tr>
 </table>
 
-**Three versions of every world, with the same layout and the same start/goal pairs: empty · with people · rush hour**
+**The Factory in its three versions**, same camera, same moment:
 
 <img src="assets/worlds_v3/2_factory/tiers.jpg" width="100%" alt="The Factory three times from the same camera: empty, with people, and at rush hour">
 
+### What the drone must avoid
+
+Every kind of thing in the four worlds, close up. Same rig, same worlds, seed 1.
+
+<table>
+<tr>
+<td width="33%"><img src="assets/worlds_v3/obstacles/columns_and_panels.jpg" width="100%" alt="Round columns and a wall panel in the Open Hall"><br><sub><b>Columns and wall panels</b> · Open Hall · fixed</sub></td>
+<td width="33%"><img src="assets/worlds_v3/obstacles/racks.jpg" width="100%" alt="Racks loaded with boxes in the Factory"><br><sub><b>Racks with boxes</b> · Factory · fixed</sub></td>
+<td width="33%"><img src="assets/worlds_v3/obstacles/stacks.jpg" width="100%" alt="Pallet and carton stacks in the Factory"><br><sub><b>Pallet and carton stacks</b> · Factory · fixed</sub></td>
+</tr>
+<tr>
+<td width="33%"><img src="assets/worlds_v3/obstacles/rooms_doors_furniture.jpg" width="100%" alt="Rooms, doors and furniture in the Office"><br><sub><b>Rooms, doors and furniture</b> · Office · fixed</sub></td>
+<td width="33%"><img src="assets/worlds_v3/obstacles/parked_vans.jpg" width="100%" alt="Vans parked in their bays in the Car Park"><br><sub><b>Parked vans</b> · Car Park · fixed</sub></td>
+<td width="33%"><img src="assets/worlds_v3/obstacles/pillars.jpg" width="100%" alt="Pillars in the Car Park"><br><sub><b>Pillars</b> · Car Park · fixed</sub></td>
+</tr>
+<tr>
+<td width="33%"><img src="assets/worlds_v3/obstacles/people_walking.jpg" width="100%" alt="People walking in the Factory"><br><sub><b>People walking</b> · Factory · <b>moving</b></sub></td>
+<td width="33%"><img src="assets/worlds_v3/obstacles/pushed_carts.jpg" width="100%" alt="A pushed cart in the Open Hall"><br><sub><b>A pushed cart</b> · Open Hall · <b>moving</b></sub></td>
+<td width="33%"><img src="assets/worlds_v3/obstacles/van_driving.jpg" width="100%" alt="A van driving out of its bay in the Car Park"><br><sub><b>The van that drives</b> · Car Park · <b>moving</b></sub></td>
+</tr>
+</table>
+
 ### Checked in Webots
 
-| World | Loads complete | Movers follow their paths | LiDAR matches the geometry | Real-time speed | Clean reset | Flown start → goal |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Open Hall | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Factory | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Office | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Car Park | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+Seven checks, run on all three versions of all four worlds.
 
-Every LiDAR beam is compared with an exact ray cast of the collision shapes: every object type agrees within 0.05 m (the worst, the parked vans, 0.029 m). People are a 0.30 m cylinder by design, the usual human radius in crowd-navigation work, and their difference is reported separately. Seeds are frozen: training 1000–1999, validation 2000–2049, test 3000–3029 ([`seeds.json`](config/benchmark_v3/seeds.json)).
+| World | W1 loads complete | W2 movers follow their paths | W3 LiDAR matches the geometry | W4 real-time speed | W5 clean reset | W6 media recorded | W7 flown start → goal |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Open Hall | ✓ | ✓ | ✓ 0.0097 m | ✓ 3.3× | ✓ | ✓ | ✓ 3/3 |
+| Factory | ✓ | ✓ | ✓ 0.0107 m | ✓ 3.6× | ✓ | ✓ | ✓ 3/3 |
+| Office | ✓ | ✓ | ✓ 0.0060 m | ✓ 4.8× | ✓ | ✓ | ✓ 3/3 |
+| Car Park | ✓ | ✓ | ✓ 0.0239 m | ✓ 3.3× | ✓ | ✓ | ✓ 3/3 |
 
-[Validation summary](results/bench_v3/validation/SUMMARY.md) · [design and rules](docs/benchmark/WORLDS_V3.md) · **[every screenshot and GIF →](docs/worlds/GALLERY_V3_PREVIEW.md)**
+**W8 (pass):** one check on the drone, not on a world — the detailed 3D look is visual only, so it is run in two static worlds and has no per-world column ([`w8.json`](results/bench_v3/validation_v3.2/w8.json)).
+
+The W3 figure is `non_exempt_mean_m` at rush hour, the beam-weighted mean error against an exact ray cast of the collision shapes, over the classes the check gates; the limit is 0.05 m and the worst class is the parked vans at 0.029 m. People are exempt and reported separately: they are a 0.30 m cylinder in the manifest against the Webots human mesh, by design. Per class: [W3_BY_CLASS.md](results/bench_v3/validation_v3.2/W3_BY_CLASS.md). W4 is the slowest of the three versions. Seeds are frozen: training 1000–1999, validation 2000–2049, test 3000–3029 ([`seeds.json`](config/benchmark_v3/seeds.json)).
+
+Beyond seed 1, the world rules were checked on every benchmark seed (324 worlds, all passing) and on 500 training seeds per world ([sweep](results/bench_v3/sweep_v3.2/README.md)).
+
+[Validation summary](results/bench_v3/validation_v3.2/SUMMARY.md) · [design and rules](docs/benchmark/WORLDS_V3.md) · **[every screenshot and GIF →](docs/worlds/GALLERY_V3_PREVIEW.md)**
 
 ---
 
@@ -134,7 +203,7 @@ Every LiDAR beam is compared with an exact ray cast of the collision shapes: eve
 | **Spencer** | PPO policy | [PPO guide](docs/team/FOR_SPENCER.md) |
 | **Tao Wan** | LiDAR processing | [sensor guide](docs/team/FOR_SENSOR_TEAM.md) |
 | **Ariana** | A\* and RRT baselines | [baselines](baselines/traditional/README.md) |
-| **Raina** | benchmark review, with Khaled | [benchmark analysis](docs/benchmark/BENCHMARK_TVT2025.md) |
+| **Raina** | benchmark review, with Khaled | [the weak-point review](docs/benchmark/WEAK_POINTS_REVIEW.md) |
 | **The supervisor** | direction and decisions | [one-page summary](docs/team/FOR_SUPERVISOR.md) |
 
 Teammates' code stays in their own repositories; this one records the interfaces and the SHA-256 of each file it ran against. New contributors: [CONTRIBUTING](CONTRIBUTING.md).
@@ -150,7 +219,7 @@ git clone https://github.com/khh4lid/dns-webots-simulation.git
 cd dns-webots-simulation
 python -m pip install -r requirements.txt
 
-python tests/test_benchworlds.py        # the 33 world checks, no Webots needed
+python tests/test_benchworlds.py        # the 48 world checks, no Webots needed
 python -m benchworlds park hard 7       # make any world, version and seed
 ```
 
@@ -161,13 +230,15 @@ Then open `worlds/BENCH3_Park_hard_s001.wbt` in Webots. Running a policy needs S
 
 | What | Command | Needs Webots |
 |---|---|---|
-| v3 world tests | `python tests/test_benchworlds.py` (33 checks) | no |
+| v3 world tests | `python tests/test_benchworlds.py` (48 checks) | no |
 | Phase 1 generator tests | `python tests/test_generator.py` (26 checks) | no |
 | Regenerate the v3 worlds and maps | `python -m benchworlds --all --maps` | no |
 | Re-analyse the benchmark's numbers, then rebuild the Phase 2 claims | `python scripts/benchmark_reanalysis.py` then `python scripts/make_claims_phase2.py` | no |
+| Check the world rules over many seeds | `python scripts/sweep_v32.py --set benchmark` | no |
 | Rebuild the diagrams | `python scripts/make_diagrams.py` | no |
 | Check the documentation links | `python scripts/check_docs.py` | no |
 | Run the Webots checks on the v3 worlds | `python scripts/validate_worlds_v3.py` | yes |
+| Capture the screenshots and GIFs | `python scripts/media/capture_preview.py` | yes |
 | Re-run all 540 Phase 1 episodes | `python reproduce.py --full` (~19 min) | yes |
 
 </details>
