@@ -2,6 +2,48 @@
 
 All notable changes to the simulation environment.
 
+## [3.2] — 2026-12-23 — benchmark worlds v3.2, LiDAR processing 1.0.0, one harness
+
+The benchmark phase has an environment, a teammate's sensor processing and a
+way to run a navigation method on both. No navigation result: the 300-episode
+protocol runs have not been made, and nothing on these worlds should be quoted
+as one until they are.
+
+**Worlds (PR [#11](https://github.com/khh4lid/dns-webots-simulation/pull/11)).**
+The four benchmark-matched worlds now hold walkers who stop for 1.5–4.0 s and
+walkers who turn 90°–180° inside a single 0.2 s step — the failure case the
+benchmark paper reports and the gap Raina's review left open. Rush hour holds
+9, 8, 5 and 8 moving things, up from 6, 5, 4 and 5. Every v3.1 mover, both
+lower tiers and all ten start/goal pairs are unchanged. All four worlds pass
+the Webots checks W1–W8, and the rules hold over 324 benchmark worlds and 2,000
+training worlds.
+
+**LiDAR processing (PR [#12](https://github.com/khh4lid/dns-webots-simulation/pull/12)).**
+Tao Wan's v1.0.0, added exactly as delivered, pinned by SHA-256 and opt-in. Her
+validation reproduces here: 1 frame changed of
+2,624 in the archive, and her analytic truth for the 0.0536 m reading
+to four decimal places. On the v3.2 recordings it changes
+35 frames of 1,676 and costs
+2 of
+1,497 walker sightings; the safety count is
+47, and every frame of it is listed.
+
+**Harness (PR [#13](https://github.com/khh4lid/dns-webots-simulation/pull/13)).**
+One command runs any navigation method over a world, a tier and a seed split,
+writing one `dns-eval-record-v1` per episode that is traceable to the
+manifest's hash, the controller's file hash and the processing it ran with. The
+test split is held back behind an explicit flag. A smoke test runs every method
+on every world: 16 records, 4 reaching the goal,
+0 failed sessions. Each teammate has a start page
+saying what is ready, how to start, and what to send back.
+
+**Throughout.** Phase 1 is untouched and still reproduces: `freeze.py --verify`
+reports 319 recorded and 0 changed, and `reproduce.py --fast` is 14/14. Three
+guards that had been quietly broken before this phase now run: `freeze.py`
+itself, `dns/generator.py`, and the byte-identical regeneration step that a
+checkout was rewriting. Decisions D-20 to D-41 are recorded in
+[WORLDS_V3](docs/benchmark/WORLDS_V3.md#design-decisions-v32).
+
 ## [Unreleased] — 2026-12-23 — the harness runs any method on the v3.2 worlds
 
 The thing Spencer and Ariana were waiting for: one command that runs a
