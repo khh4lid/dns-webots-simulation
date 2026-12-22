@@ -84,10 +84,40 @@ flowchart LR
 
 | Contract | Version | Owner | Content |
 |---|---|---|---|
-| Scenario | v3 | Khaled | **Drafted as the v3 manifest** (`config/benchmark_v3/*.json`, schema `dns-bench-world-v3-preview`). It holds the arena, start and goal, static colliders with heights, decor, agents on closed paths with speed, the protocol, and the checks. It becomes `dns-scenario-v3` when the harness reads it (WP-ENV, step 1). |
+| Scenario | v3.2 | Khaled | **The v3 manifest, now read by the harness** (`config/benchmark_v3/*.json`, schema `dns-bench-world-v3.2`). It holds the arena, start and goal, static colliders with heights, decor, agents on closed paths with their speeds and pauses, the protocol, and the checks. `dns.scenario.from_manifest` builds a `Scenario` from it, with every mover's position taken from the manifest's own motion model, so the generator, the Webots checks and the harness cannot drift apart. |
 | Sensor | v3 | Tao Wan | Input: the raw 720-beam scan, timestamp and attitude. Output 1, kept for compatibility: the 12-sector (range, valid) pairs that `pack_scan` produces now. Output 2: an extended representation (for example 36 or 72 minimum-range bins, motion cues, per-bin validity or uncertainty). |
 | Policy | v3 | Spencer | Observation layout and normalisation; action = 2 floats in [−1, 1] × 1.2 m/s, every 0.2 s (unchanged). The goal scaling must cover start–goal distances up to 17 m. |
-| Evaluation record | v3 | Khaled | Today's per-episode fields, plus: world, tier, seed, manifest hash, success at 0.4 m **and** 1 m, collision partner (static, walker, vehicle, wall), speed within 1 m of static obstacles, noise setting, controller version. |
+| Evaluation record | v1 | Khaled | `dns-eval-record-v1`, written by the harness, one per episode. [The fields are below](#the-evaluation-record). |
+
+### The evaluation record
+
+`dns-eval-record-v1`, one JSON object per episode, written by
+[`scripts/run_harness_v3.py`](../scripts/run_harness_v3.py). Every field is
+there so a number can be traced back to the exact world and the exact code that
+produced it.
+
+| Field | What it holds |
+|---|---|
+| `schema` | `dns-eval-record-v1` |
+| `world`, `tier`, `seed`, `pair` | which world, which version of it, which layout, which start/goal pair |
+| `manifest_sha256` | the manifest's own hash, so the world cannot have changed |
+| `controller`, `controller_kind`, `controller_source`, `controller_sha256` | which method, and the hash of the file it came from |
+| `controller_note` | how it is made deterministic |
+| `sensor_processing`, `sensor_processing_sha256` | the pinned processing, or `null` for today's sensing |
+| `horizon_steps`, `command_period_s` | the protocol this episode ran under |
+| `outcome` | `goal`, `collision` or `timeout` |
+| `success_0p4_m`, `success_1p0_m` | success at our tolerance and at the benchmark's |
+| `collision_partner` | the body hit: its id, kind, behaviour, and whether it moves |
+| `min_clearance_m` | the closest the drone came to any surface, movers included |
+| `path_length_m`, `time_to_goal_s`, `steps` | how far, how long, how many commands |
+| `near_miss_steps` | steps spent inside the 0.35 m band |
+| `start_xy`, `goal_xy`, `final_xy`, `final_goal_distance_m` | where it began, aimed and ended |
+| `episode_started_at_s` | the simulation clock at the first step; it must be 0, because every mover's position is a function of time from 0 |
+
+**Next, not built here:** path efficiency against the A\* length, speed within
+1 m of a static obstacle (the benchmark's Fig. 13), smoothness, and inference
+time per step. They join the record when the 300-episode runs are made, which
+needs gate D2 first.
 
 **Rule:** a contract changes only by pull request, with a version bump, a contract test, and the agreement of everyone it affects.
 
@@ -105,7 +135,7 @@ flowchart LR
 
 **Next:**
 
-1. **Join the manifests to the harness.** Add a closed-path motion type to `dns/scenario.py`. Load v3 manifests next to the v2 scenarios. Restart simulation time at each episode reset, because agent positions are defined from time 0.
+1. ~~**Join the manifests to the harness.**~~ **Done:** `dns.scenario.from_manifest` loads a v3 manifest beside the v2 scenarios, with every mover's position taken from the manifest's own motion model, and the harness restarts simulation time at each episode reset ([contract test](../tests/test_harness_v3.py), 8 checks).
 2. **Pass the strict reset gate (D2).** The deterministic reset misses it on 1 of 5 targets (see the [archived Phase 1 README](archive/README_v2_phase1.md#reset-reproducibility-two-cohorts-kept-apart)). Training data meant for publication waits for this.
 3. **Training surrogate** (with Spencer). Build the kinematic environment from the manifests and run the equivalence test for gate D3.
 4. **Supermarket and Street** (designed in `benchworlds/designs.py`, not registered): they join the set when they pass the same checks.
@@ -180,6 +210,17 @@ where the drone really was inside 0.18 m and the collision flag was not passed (
 **Done when:** every row of the comparison is marked, every *to fix* is fixed or explained, and the supervisor has reviewed the table.
 
 ### WP-EVAL: one harness, one standard (Khaled, used by all)
+
+**Built and running** ([`scripts/run_harness_v3.py`](../scripts/run_harness_v3.py)):
+one command runs a named controller over a world, a tier and a seed split, and
+writes one `dns-eval-record-v1` per episode. The Phase 1 controllers are called
+unmodified, the test split refuses to run without `--yes-test`, and a world
+that is not committed is generated on demand. A
+[smoke test](../results/harness_v3/smoke/SUMMARY.md) runs every method on every
+world; it is a smoke test, not a result.
+
+**Still to do:** the strict reset gate D2, the training surrogate with Spencer
+(gate D3), and the 300-episode protocol runs themselves.
 
 - **One harness** runs every controller: PPO variants and baselines.
 - **The benchmark's protocol** (decision D1):

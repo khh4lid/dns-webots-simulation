@@ -29,6 +29,7 @@
   <a href="#what-the-drone-must-avoid">Obstacles</a> ·
   <a href="#checked-in-webots">Checked in Webots</a> ·
   <a href="#lidar-processing-tao-wan">LiDAR processing</a> ·
+  <a href="#run-any-method-on-the-worlds">Run a method</a> ·
   <a href="#team">Team</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#archive">Archive</a>
@@ -43,11 +44,11 @@ Where each part stands today. A row says **done** only once its pull request has
 | Part | Status | Next | Who |
 |---|---|---|---|
 | Worlds v3.2 | **done**, checked in Webots | Supermarket and Street, if asked | [Khaled](docs/RESEARCH_PLAN.md#wp-env-dynamic-worlds-khaled) |
-| Harness on v3.2 | in review (PR 3) | reset gate D2; the 300-episode runs | [Khaled](docs/RESEARCH_PLAN.md#wp-eval-one-harness-one-standard-khaled-used-by-all) |
+| Harness on v3.2 | **done**, every method runs on every world | reset gate D2; the 300-episode runs | [Khaled](docs/RESEARCH_PLAN.md#wp-eval-one-harness-one-standard-khaled-used-by-all) |
 | LiDAR processing | **done**, v1.0.0 added and checked | output 2, the noise model, the forward-only mask | [Tao Wan](docs/team/FOR_SENSOR_TEAM.md) |
 | PPO policy | ready to start on v3.2 | WP-PPO tasks 1–3 | [Spencer](docs/team/FOR_SPENCER.md) |
-| A\*/RRT baselines | ready to start on v3.2 | WP-BASE tasks 1–3 | [Ariana](baselines/traditional/README.md) |
-| Benchmark review | worlds reviewed (5 Dec) | the protocol check | [Raina](docs/benchmark/WEAK_POINTS_REVIEW.md) |
+| A\*/RRT baselines | ready to start on v3.2 | WP-BASE tasks 1–3 | [Ariana](docs/team/FOR_ARIANA.md) |
+| Benchmark review | worlds reviewed (5 Dec) | the protocol check | [Raina](docs/team/FOR_RAINA.md) |
 | Decisions | — | gate D4 (L04) | [the supervisor](docs/team/FOR_SUPERVISOR.md) |
 
 ---
@@ -226,6 +227,39 @@ ranges, valid = sensing.lidar_scan(image, mapping,
 
 ---
 
+## Run any method on the worlds
+
+One command runs a navigation method over a world, a version and a seed split,
+and writes one evaluation record per episode:
+
+```bash
+python scripts/run_harness_v3.py --controller reactive --world park \
+    --tier hard --split validation --count 2
+```
+
+Every record carries the world, tier, seed and pair with the manifest's
+SHA-256; the controller and the hash of the file it came from; the processing
+it ran with; the outcome; success at 0.4 m and at 1 m; the collision partner
+with its kind and behaviour; minimum clearance, path length, time to goal and
+steps. The fields are fixed by a
+[contract](docs/RESEARCH_PLAN.md#the-evaluation-record) and checked by
+`tests/test_harness_v3.py` without Webots.
+
+The controllers are the Phase 1 ones, called unmodified — Spencer's checkpoints
+through his own `predict`, his `gap_rule` and `goal_direct` — plus the A\*
+follower, which is this repository's test tool and says so in every record it
+writes. Worlds that are not committed are generated on demand. **The test split
+is held back:** `--split test` refuses to run without `--yes-test`.
+
+**[The smoke test →](results/harness_v3/smoke/SUMMARY.md)** runs every method on
+every world, one episode each, with the sensor processing on:
+16 records, 4 of them reaching the goal, in
+5 minutes. It is a smoke test, not a result: it says
+the harness drives every method on every world, and nothing about how well any
+of them navigates. The 300-episode protocol runs come after gate D2.
+
+---
+
 ## Team
 
 <img src="assets/diagrams/team.png" width="100%" alt="Who does what: Khaled builds the worlds and runs the evaluation; Spencer trains the PPO policy; Tao Wan processes the LiDAR; Ariana builds the A* and RRT baselines; Raina reviews the worlds and the protocol against the benchmark; the supervisor sets the direction.">
@@ -233,11 +267,11 @@ ranges, valid = sensing.lidar_scan(image, mapping,
 | Person | Work | Start here |
 |---|---|---|
 | **Khaled** ([@khh4lid](https://github.com/khh4lid)) | worlds, Webots checks, evaluation harness | [research plan](docs/RESEARCH_PLAN.md) |
-| **Spencer** | PPO policy | [PPO guide](docs/team/FOR_SPENCER.md) |
-| **Tao Wan** | LiDAR processing | [sensor guide](docs/team/FOR_SENSOR_TEAM.md) |
-| **Ariana** | A\* and RRT baselines | [baselines](baselines/traditional/README.md) |
-| **Raina** | benchmark review, with Khaled | [the weak-point review](docs/benchmark/WEAK_POINTS_REVIEW.md) |
-| **The supervisor** | direction and decisions | [one-page summary](docs/team/FOR_SUPERVISOR.md) |
+| **Spencer** | PPO policy | [start here](docs/team/FOR_SPENCER.md) |
+| **Tao Wan** | LiDAR processing | [start here](docs/team/FOR_SENSOR_TEAM.md) |
+| **Ariana** | A\* and RRT baselines | [start here](docs/team/FOR_ARIANA.md) |
+| **Raina** | benchmark review, with Khaled | [start here](docs/team/FOR_RAINA.md) |
+| **The supervisor** | direction and decisions | [one page](docs/team/FOR_SUPERVISOR.md) |
 
 Spencer's PPO stays in his repository, pinned by SHA-256; Tao Wan's LiDAR processing v1.0.0 and Ariana's A\*/RRT prototype are included unmodified. New contributors: [CONTRIBUTING](CONTRIBUTING.md).
 
@@ -265,6 +299,8 @@ Then open `worlds/BENCH3_Park_hard_s001.wbt` in Webots. Running a policy needs S
 |---|---|---|
 | v3 world tests | `python tests/test_benchworlds.py` (48 checks) | no |
 | LiDAR processing contract | `python tests/test_lidar_processing.py` (14 checks) | no |
+| Harness contract | `python tests/test_harness_v3.py` (8 checks) | no |
+| Run a method on a v3.2 world | `python scripts/run_harness_v3.py --controller reactive --world park` | yes |
 | Phase 1 generator tests | `python tests/test_generator.py` (26 checks) | no |
 | Regenerate the v3 worlds and maps | `python -m benchworlds --all --maps` | no |
 | Re-analyse the benchmark's numbers, then rebuild the Phase 2 claims | `python scripts/benchmark_reanalysis.py` then `python scripts/make_claims_phase2.py` | no |
@@ -285,12 +321,14 @@ benchworlds/   v3 world generator: four benchmark scenes, seeded
 worlds/        Webots worlds: BENCH3_* (v3) and DNS_L0* (Phase 1)
 config/        benchmark_v3/ manifests and frozen seeds; scenarios/ (Phase 1)
 controllers/   scene director (carts, vans), camera rig, diagnostics
-dns/           simulation package: scenario, backend, autopilot, sensing, generator
+dns/           simulation package: scenario, backend, autopilot, sensing, generator,
+               lidar_processing (the adapter for a teammate's package)
 protos/        DnsQuadcopter.proto: airframe, rotors, LiDAR mount
 baselines/     Ariana's A*/RRT prototype (notebook, report, slides)
 lidar_processing/  Tao Wan's LiDAR processing v1.0.0, as delivered, with SHA256SUMS
 docs/          benchmark analysis, research plan, worlds, team guides, decisions, archive
-results/       Webots validation (bench_v3/), Phase 1 runs (v2_S6/), the benchmark's numbers
+results/       Webots validation (bench_v3/), harness runs (harness_v3/), Phase 1 runs
+               (v2_S6/), the benchmark's numbers
 scripts/       runners, diagrams and media, re-analysis, documentation checks
 tests/         generator tests, world tests, Webots clients
 evidence/      claims → files → scripts; hashes; environment

@@ -470,13 +470,504 @@ references from his code and are never used to rank methods. Everything here is
 """
 
 
+# ---------------------------------------------------------------------------
+# Start pages (one per teammate)
+# ---------------------------------------------------------------------------
+# Five pages, the same five headings on each, so nobody has to hunt for the
+# part that applies to them: what is ready, how to start, the next task quoted
+# from the research plan, what to send back, and where to ask. Every figure
+# below links to the file it comes from, and nothing is listed that has not run.
+
+ASK = (f"## 5. Questions\n\n"
+       f"{PEOPLE['me_name']} ([{PEOPLE['me_handle']}](https://github.com/khh4lid)). "
+       f"Open an issue on the repository, or ask directly.\n")
+
+WORLDS_READY = """| World | Benchmark scene | Size | Moving at rush hour |
+|---|---|---|--:|
+| Open Hall | T | 16 x 12 m | 9 |
+| Factory | Factory | 16 x 12 m | 8 |
+| Office | Room | 12 x 9 m | 5 |
+| Car Park | Park | 18 x 20 m | 8 |"""
+
+SPLITS = """| Split | Seeds | Use it for |
+|---|---|---|
+| `train` | 1000-1999 | training, and anything you iterate on |
+| `validation` | 2000-2049 | choosing between variants |
+| `test` | 3000-3029 | **the final numbers only** |
+
+Ten start/goal pairs per seed, so 30 test seeds give the 300 episodes per world
+and tier the protocol asks for. The harness refuses the test split unless you
+pass `--yes-test`, so it cannot be used by accident."""
+
+HARNESS = """```bash
+python scripts/run_harness_v3.py --controller reactive --world park \\
+    --tier hard --split validation --count 2
+```
+
+One evaluation record per episode, as JSON lines, carrying the world, tier,
+seed, pair and the manifest's SHA-256; the controller and the hash of the file
+it came from; the processing it ran with; the outcome; success at 0.4 m and at
+1 m; the collision partner with its kind and behaviour; minimum clearance, path
+length, time to goal and steps. The contract is in
+[the research plan](../RESEARCH_PLAN.md#the-evaluation-record)."""
+
+
+FOR_SPENCER_V3 = f"""# For {PEOPLE['spencer_name']} — the PPO policy on the v3.2 worlds
+
+**Your code stays in your repository.** This page is what the environment now
+offers it, and how to run it without changing anything of yours.
+
+## 1. What is ready for you
+
+Four Webots worlds matched to the benchmark's four scenes, in three versions
+each ([gallery](../worlds/GALLERY_V3_PREVIEW.md)):
+
+{WORLDS_READY}
+
+- **A new layout every seed, a new start and goal every episode.** Ten pairs
+  per seed.
+- **The hard tier** adds a walker who comes from behind, one who stops for
+  1.5-4.0 s, one who turns 90-180 degrees inside a single 0.2 s step, and a
+  cart or a van. In the Office one walker both stops and turns.
+- **All four pass the Webots checks W1-W8**
+  ([summary](../../results/bench_v3/validation_v3.2/SUMMARY.md)), and the world
+  rules hold over 324 benchmark worlds and 2,000 training worlds
+  ([sweep](../../results/bench_v3/sweep_v3.2/README.md)).
+- **The observation is unchanged:** 52 numbers, `fixed-yaw-frd-sectors-v1`, the
+  goal and own velocity plus two LiDAR frames of twelve sectors
+  ([interface](../interfaces/PPO_Interface_v2.md)).
+- **{PEOPLE['sensor_name']}'s LiDAR processing 1.0.0** is available and **off by
+  default**. It changes one frame in 2,624 of the archive and 35 in 1,676 of
+  the v3.2 recordings ([what it does](../../lidar_processing/README.md)).
+
+{SPLITS}
+
+## 2. How to start
+
+```bash
+git clone https://github.com/khh4lid/dns-webots-simulation.git
+cd dns-webots-simulation
+python -m pip install -r requirements.txt
+python tests/test_benchworlds.py          # 48 checks, no Webots needed
+```
+
+Put your `DroneNavPPO` tree beside this one, or point `DNS_PPO_DIR` at it. Then
+run a checkpoint on a world:
+
+{HARNESS}
+
+Add `--processing lidar_processing-1.0.0` to run with the sensor processing on;
+leave it off for today's sensing. Both are recorded in the record, so a result
+always says which it used.
+
+## 3. Your next task
+
+From the research plan, [WP-PPO](../RESEARCH_PLAN.md#wp-ppo-an-improved-policy-spencer):
+
+1. **Document the current baseline** in this repository: reward terms, network
+   size, training budget, seeds.
+2. **Observation.** Keep the relative goal and own velocity; add temporal
+   context by frame stacking (k = 3-4) or a recurrent layer.
+3. **Training.** Many seeds of the four v3 worlds, a curriculum from `static`
+   through `dynamic` to `hard`, and domain randomisation of the LiDAR noise
+   model once it exists.
+
+**Done when:** "the variants are trained on the frozen training seeds,
+checkpoints are hashed, and each variant is evaluated in Webots by the harness
+on the test seeds, never by its own training scripts."
+
+The training surrogate (gate D3) is a joint task with {PEOPLE['me_name']}: a
+kinematic environment built from the manifests, held to sector error under
+0.05 m and outcome agreement of 90 % or better against Webots.
+
+## 4. What to send back
+
+- The checkpoints you want evaluated, with a SHA-256 for each file.
+- The training settings that produced them: seeds, budget, reward terms,
+  network size.
+- Nothing else needs to change here: the harness calls `PPO.load(...).predict`
+  exactly as Phase 1 did.
+
+{{ask}}
+
+---
+
+## Phase 1, for reference
+
+The layout ladder, the 540 logged episodes and the checkpoint comparison are
+unchanged and archived: [Phase 1 at a glance](../archive/PHASE1.md), and the
+full write-up with every table
+[here](../archive/README_v2_phase1.md). Nothing on this page replaces those
+numbers; they were measured on the v2 warehouse, not on these worlds.
+"""
+
+
+FOR_ARIANA = rf"""# For Ariana — the A* and RRT baselines on the v3.2 worlds
+
+**Your prototype is already in this repository, unmodified**
+([`baselines/traditional/`](../../baselines/traditional/README.md)). This page is
+what the environment offers it and how to run it.
+
+## 1. What is ready for you
+
+{WORLDS_READY}
+
+- **Every static collider is listed in the manifests**
+  ([`config/benchmark_v3/`](../../config/benchmark_v3/)): position, shape, size
+  or radius, yaw and height, in the DNS frame. You do not have to read a `.wbt`
+  file or guess a footprint.
+- **Every mover too,** with its path, speed, pauses and behaviour, as an exact
+  function of simulation time from 0.
+- **The same command interface and speed limit as the PPO:** a velocity command
+  every 0.2 s, at most 1.2 m/s per axis, a 150-step horizon
+  ([ADR-008](../decisions/ADR-008-5-hz-velocity-commands-125-hz-loop-8-ms-step.md)).
+- **A worked example of a planner inside the harness:** the A\* follower,
+  `tests/client_follow_v3.py`, plans on a 0.05 m clearance grid and tracks the
+  plan by pure pursuit. It is the environment's test tool, not a baseline, but
+  it is the shape your planners plug into.
+
+{SPLITS}
+
+## 2. How to start
+
+```bash
+git clone https://github.com/khh4lid/dns-webots-simulation.git
+cd dns-webots-simulation
+python -m pip install -r requirements.txt
+python tests/test_benchworlds.py          # 48 checks, no Webots needed
+python -m benchworlds park hard 2000      # make any world, version and seed
+```
+
+Read a world's geometry without Webots:
+
+```python
+from dns.scenario import load_manifest
+world = load_manifest("config/benchmark_v3/BENCH3_Park_hard_s001.json", pair=0)
+world.start_xy, world.goal_xy
+world.placed_at(7.5)        # every body's footprint at t = 7.5 s, movers included
+world.clearance_at((3.0, 1.0), 7.5)
+```
+
+Then run a controller through the harness:
+
+{HARNESS}
+
+## 3. Your next task
+
+From the research plan,
+[WP-BASE](../RESEARCH_PLAN.md#wp-base-traditional-baselines-in-webots-ariana):
+
+1. **Port the planners** from the 2D prototype to the scenario geometry: A\*
+   (8-connected) and RRT with 10 % goal bias, a 0.05 m grid inflated by 0.18 m
+   plus a margin, optionally RRT\* and one reactive planner.
+2. **Two information settings:** an oracle static map (the upper bound), and
+   LiDAR-only replanning every 0.2 s, which is the same information the PPO has.
+3. **Fly the plans** with the existing reference tracker, under the same
+   command interface and speed limit as the PPO.
+
+**Done when:** "both planners run on every v3 world and tier through the
+evaluation harness, with the same episode counts as PPO."
+
+## 4. What to send back
+
+Your planner code, delivered the way {PEOPLE['sensor_name']}'s was: a folder
+with a version number, everything it needs to run, and no edits expected to
+anything of ours. It is committed unmodified, pinned by SHA-256 and credited to
+you ([how](../../CONTRIBUTING.md)). Say which entry point takes a scenario and
+returns a command, and we write the adapter.
+
+{{ask}}
+"""
+
+
+FOR_RAINA = rf"""# For Raina — the benchmark review
+
+## 1. What is ready for you
+
+- **Your review is published**
+  ([`WEAK_POINTS_REVIEW.md`](../benchmark/WEAK_POINTS_REVIEW.md)), with the
+  **After v3.2** column filled in against the rebuilt worlds. Two of your
+  three *No* rows are now covered:
+  - *people stop or turn suddenly* — every hard tier has a walker that pauses
+    1.5-4.0 s and one that turns 90-180 degrees inside one 0.2 s step; in the
+    Office one walker does both;
+  - *simple moving obstacles* — speeds now change along a walk, and rush hour
+    holds 9, 8, 5 and 8 moving things.
+  - *people do not react to the drone* stays open, and is stated as a
+    limitation the benchmark shares.
+- **The worlds themselves:** [WORLDS_V3](../benchmark/WORLDS_V3.md) for the
+  rules and the decisions, the
+  [gallery](../worlds/GALLERY_V3_PREVIEW.md) for what each one looks like.
+- **The evidence behind every figure:** the Webots checks
+  ([summary](../../results/bench_v3/validation_v3.2/SUMMARY.md)) and the seed
+  sweep ([README](../../results/bench_v3/sweep_v3.2/README.md)).
+- **The harness exists now,** so the protocol you are about to check is a
+  thing you can read and run rather than a plan.
+
+## 2. How to start
+
+```bash
+git clone https://github.com/khh4lid/dns-webots-simulation.git
+cd dns-webots-simulation
+python scripts/check_docs.py              # every link and figure resolves
+python scripts/benchmark_reanalysis.py    # the paper's own numbers, re-derived
+```
+
+Where each harness setting lives, for task 2:
+
+| Setting | Where it is fixed |
+|---|---|
+| 300 episodes per method and scene | 30 test seeds x 10 pairs, `config/benchmark_v3/seeds.json` |
+| 150-step horizon | `protocol.horizon_steps` in every manifest |
+| success at 1 m (theirs) and 0.4 m (ours) | `protocol.benchmark_goal_tolerance_m` and `protocol.goal_tolerance_m` |
+| the command period, 0.2 s | `protocol.command_period_s` |
+| what is recorded per episode | the record contract in [the research plan](../RESEARCH_PLAN.md#the-evaluation-record) |
+
+## 3. Your next task
+
+From the research plan,
+[WP-BENCH](../RESEARCH_PLAN.md#wp-bench-benchmark-review-raina-with-khaled):
+
+2. **The protocol against the paper.** Check the harness settings: 300 episodes
+   per method and scene, the 150-step horizon, success at 1 m (theirs) and
+   0.4 m (ours), and the WP-EVAL metrics.
+3. **The comparison table for the paper:** their setting, ours, and why each
+   difference keeps the comparison fair, starting from
+   [§9 of the analysis](../benchmark/BENCHMARK_TVT2025.md#9-how-we-will-compare-fairly-decision-d1).
+
+**Done when:** "every row of the comparison is marked, every *to fix* is fixed
+or explained, and the supervisor has reviewed the table."
+
+## 4. What to send back
+
+The protocol table, marked the way you marked the worlds: *matches*, *differs
+on purpose* with the reason, or *to fix*. A *to fix* row is an issue on the
+repository, and it is fixed or explained in writing before any result uses it.
+
+{{ask}}
+"""
+
+
+FOR_SENSOR_V3 = f"""# For {PEOPLE['sensor_name']} — your processing is in, and what it does on the v3.2 worlds
+
+## 1. What is ready for you
+
+- **Your v1.0.0 is in the repository, exactly as you delivered it**, under
+  [`lidar_processing/v1.0.0/`](../../lidar_processing/v1.0.0/), with a
+  `SHA256SUMS` over all twenty files. Nothing of yours was edited.
+- **It is pinned.** `dns/lidar_processing.py` refuses to run unless the version
+  is 1.0.0 and every delivered file still matches its hash, so a result can
+  always say exactly which code produced it.
+- **It is opt-in,** and off by default:
+
+  ```python
+  ranges, valid = sensing.lidar_scan(image, mapping)                        # today
+  ranges, valid = sensing.lidar_scan(image, mapping,
+                                     processing="lidar_processing-1.0.0")   # yours
+  ```
+
+  The harness takes `--processing lidar_processing-1.0.0`, and the record says
+  which was used.
+- **How it fits our sensor,** row by row with the bridge for each:
+  [`lidar_processing/README.md`](../../lidar_processing/README.md#how-it-fits-our-sensor).
+  Every row matched without changing your code. The one bridge is a rename, and
+  it lives in our adapter: our recordings call the beams `range_m` where your
+  decoder expects `distances_m`.
+- **The raw scans you asked for** are recorded:
+  [`results/bench_v3/raw_scans_v3.2/`](../../results/bench_v3/raw_scans_v3.2/),
+  20 files, 3.5 MB. Each frame holds `range_m` (float32, **`inf` kept**),
+  `no_return`, `t_s`, `pose_xy`, `yaw_rad`, the twelve packed sectors, and the
+  ray-cast truth for those sectors. The archive's missing beams are no longer a
+  limit: the beam behind a spike can now be named.
+
+### The 0.0536 m case
+
+| | |
+|---|---|
+| Your figure for the analytic truth | **3.9303 m** |
+| The same method, re-run here | **3.9303 m** — to four decimal places |
+| `dns.sensing.geometric_scan`, the sub-rays W3 uses | 4.04 m |
+| The sector's centre ray alone | 4.3837 m |
+| What the LiDAR recorded | 0.053567 m |
+
+The three ways of measuring differ only in how densely they sample the 30°
+sector; all of them put the nearest real surface about 4 m away. Your count
+reproduces exactly too: 1 frame changed in 2,624, in the run and step you named
+([detail](../../results/lidar_processing/v1.0.0/v2_runs/SUMMARY.md)).
+
+### What it does on the v3.2 worlds
+
+Over 1,676 recorded frames
+([detail](../../results/lidar_processing/v1.0.0/v3_worlds/SUMMARY.md)):
+
+| | |
+|---|--:|
+| Frames changed | 35 |
+| Sectors changed | 82 |
+| Walker sightings in range | 1,497 |
+| Walker sightings lost | 2 |
+| Latency, mean / p95 | 10.0 / 13.2 µs |
+
+**The safety count is 47, not zero**, and it splits in two:
+
+- **20 frames where the drone really was inside 0.18 m** of something. The near
+  reading was broadly right and was silenced anyway, because the recorder
+  passed no collision flag and your `collision` escape could not fire. The
+  harness now passes it (D-39); these frames are yours to leave alone by design.
+- **27 where the near reading was false** but the sector still held a real
+  surface between 0.2 m and 2 m. Refusing the reading is right; the cost is
+  that the sector reads *unknown* instead of naming the surface further out.
+  This is the coverage your own limitations section predicts, measured.
+
+Every one of the 47 is listed with its world, time, sector, truth and
+measurement.
+
+## 2. How to start
+
+```bash
+git clone https://github.com/khh4lid/dns-webots-simulation.git
+cd dns-webots-simulation
+python tests/test_lidar_processing.py          # our contract test, 14 checks
+
+cd lidar_processing/v1.0.0/03_CODE
+DNS_REPO_ROOT=../../.. PYTHONPATH=../../.. python -m unittest     sensor.tests.test_lidar_processing sensor.tests.test_processing_v1     sensor.tests.test_capture_serialization
+# Ran 21 tests ... OK (skipped=1)
+```
+
+Your suite needs `DNS_REPO_ROOT` to find the recorded runs; without it four
+more tests skip, which is why running it from your folder alone reports five
+skips rather than one. The remaining skip is the live capture, which lives in
+your `06_LIVE_CAPTURE/` rather than in `results/`.
+
+To measure a change you make:
+
+```bash
+python scripts/check_lidar_processing.py --set v2    # the archived runs
+python scripts/check_lidar_processing.py --set v3    # the v3.2 recordings
+```
+
+## 3. Your next task
+
+From the research plan,
+[WP-SENS](../RESEARCH_PLAN.md#wp-sens-lidar-processing-tao-wan):
+
+2. **Extended representation (output 2).** Finer bins, and motion cues from
+   consecutive scans — frame differences, or clustered moving returns — with
+   per-bin validity. The raw scans now carry everything this needs.
+3. **The uncertainty model (O6):** Gaussian range noise, beam dropout, fewer
+   usable returns at range, and a body-fixed mount that tilts with the drone
+   instead of today's ideal gimbal.
+5. **The forward-only mask for E7:** keep only the front 90° of the scan, the
+   field of view of the benchmark's camera.
+
+**Done when:** "sensor v3 passes its contract test, matches today's sectors on
+the logged runs (output 1), and comes with a documented noise model and its
+parameters." The first two hold for 1.0.0; the noise model is what is left.
+
+## 4. What to send back
+
+A folder the same way, with the version number raised: everything it needs to
+run, no edits expected to anything of ours, and a note of what changed. We hash
+it, pin it, and the switch takes the new name. If a bridge is needed, tell us
+what the field is called and we write it on our side.
+
+{{ask}}
+"""
+
+
+FOR_SUPERVISOR_V3 = f"""# For the supervisor — one page
+
+## 1. What is ready
+
+**Phase 2 has delivered three things, all public and all checked.**
+
+- **Four benchmark worlds, v3.2.** Matched to the four scenes of the TVT 2026
+  paper, with a new layout every seed and a new start and goal every episode.
+  Rush hour now holds 9, 8, 5 and 8 moving obstacles, including people who stop
+  and people who turn suddenly — the failure case the paper itself reports.
+  All four pass the Webots checks W1-W8
+  ([summary](../../results/bench_v3/validation_v3.2/SUMMARY.md)); the rules hold
+  over 324 benchmark worlds and 2,000 training worlds
+  ([sweep](../../results/bench_v3/sweep_v3.2/README.md)).
+- **{PEOPLE['sensor_name']}'s LiDAR processing, version 1.0.0,** added exactly as
+  she delivered it and pinned by SHA-256. It is opt-in, so no earlier number
+  changes ([what it does, and what it costs](../../lidar_processing/README.md)).
+- **One evaluation harness** that runs any navigation method on those worlds and
+  writes one traceable record per episode — the thing Spencer and Ariana were
+  waiting for.
+
+Everything is reproducible from the repository, and every number in a document
+has a row in the claims register
+([Phase 2](../../evidence/CLAIMS_EVIDENCE_PHASE2.csv)).
+
+## 2. How to look at it
+
+Nothing needs to be installed to read the result:
+
+- the [repository front page](https://github.com/khh4lid/dns-webots-simulation),
+  which opens with the four worlds and says who is doing what next;
+- [Raina's review](../benchmark/WEAK_POINTS_REVIEW.md), which is the honest
+  account of what the worlds do and do not cover;
+- [the research plan](../RESEARCH_PLAN.md), which carries the objectives, the
+  gates and the timeline.
+
+<a id="decisions-i-need-from-you"></a>
+
+## 3. Decisions needed
+
+| # | Decision | Where it stands |
+|---|---|---|
+| **D4** | **L04 is recorded as FAIL** and has been since Phase 1: the drone does not settle within 6.0 s on that layout, reproducibly, and the layout has not been touched since. Keep it excluded from the headline figures, or run a longer-horizon diagnostic? | **Yours.** The failure is recorded in `results/layout_gate/SUMMARY.json` and `results/gate_L04_retry.txt`. |
+| **D1** | The comparison with the paper: which differences are fair, and which must be matched exactly. | Raina's table, task 3, is the input. |
+| **D2** | The strict deterministic reset. The current reset misses the gate on 1 of 5 targets. | Open. Training data meant for publication waits for it. |
+| **D3** | The training surrogate: sector error under 0.05 m and outcome agreement of 90 % or better against Webots. | Open, a joint task for {PEOPLE['me_name']} and {PEOPLE['spencer_name']}. |
+
+## 4. The honest limitations
+
+- **People do not react to the drone.** The benchmark shares this limitation;
+  ours is stated rather than implied.
+- **One flying height.** A single scan plane at 1.14 m cannot support a second.
+- **No wind, and no LiDAR noise model yet.** The noise model is
+  {PEOPLE['sensor_name']}'s next task.
+- **No navigation result yet.** The harness runs, and a smoke test proves every
+  method starts on every world, but the 300-episode runs have not been made.
+  Nothing on these worlds should be quoted as a result until they are.
+- **L04 remains excluded**, pending D4.
+
+{{ask}}
+
+---
+
+## Phase 1, for reference
+
+Nothing on this page restates a Phase 1 number. If you look at them, the
+figures and their caveat are in [Phase 1 at a glance](../archive/PHASE1.md) and
+the [full write-up](../archive/README_v2_phase1.md):
+
+*PPO pooled over the three checkpoints; n = 45 distinct cart phases per layout
+in Mode C. Per-seed values are plotted but never ranked — their intervals
+overlap. Source: `results/v2_S6/pooled_rates.csv`.*
+
+> [!IMPORTANT]
+> **The Wilson intervals are approximate.** A Wilson interval assumes
+> independent trials. The 15 cart-phase variants inside a cell are run back
+> to back and are coupled through residual airframe state across the reset
+> (`docs/verification/RESET_DETERMINISM.md`), so they are not strictly
+> independent draws. The deliberate cart-phase variation is far larger than
+> the coupling, but the intervals should be read as indicative rather than
+> exact.
+"""
+
+
 def main() -> int:
     TEAM.mkdir(parents=True, exist_ok=True)
     INTERFACES.mkdir(parents=True, exist_ok=True)
     written = [
-        (TEAM / "FOR_SUPERVISOR.md", FOR_SUPERVISOR),
-        (TEAM / "FOR_SPENCER.md", FOR_SPENCER),
-        (TEAM / "FOR_SENSOR_TEAM.md", FOR_SENSOR),
+        (TEAM / "FOR_SUPERVISOR.md", FOR_SUPERVISOR_V3.replace("{ask}", ASK)),
+        (TEAM / "FOR_SPENCER.md", FOR_SPENCER_V3.replace("{ask}", ASK)),
+        (TEAM / "FOR_ARIANA.md", FOR_ARIANA.replace("{ask}", ASK)),
+        (TEAM / "FOR_RAINA.md", FOR_RAINA.replace("{ask}", ASK)),
+        (TEAM / "FOR_SENSOR_TEAM.md", FOR_SENSOR_V3.replace("{ask}", ASK)),
         (TEAM / "SIMULATION_ENVIRONMENT_DOSSIER.md", DOSSIER),
         (INTERFACES / "PPO_Interface_v2.md",
          FOR_SPENCER.replace("# For Spencer — evaluating checkpoints on the layout ladder",
