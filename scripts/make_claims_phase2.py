@@ -7,7 +7,9 @@ kinds of claim:
 * about the benchmark paper's own numbers (``results/benchmark_tvt2025/``,
   written by ``scripts/benchmark_reanalysis.py``);
 * about the v3 benchmark worlds (``config/benchmark_v3/`` manifests and the
-  verified asset table in ``benchworlds/assets.py``).
+  verified asset table in ``benchworlds/assets.py``);
+* about v3.2: the Webots checks in ``results/bench_v3/validation_v3.2/`` and the
+  seed sweep in ``results/bench_v3/sweep_v3.2/``.
 
 Run::
 
@@ -97,6 +99,141 @@ def main() -> int:
     add("W-4", "v3 worlds (seed 1): straight start-goal line blocked", f"{blocked}/{len(routes)}",
         "worlds", len(routes), "config/benchmark_v3/", "benchworlds/build.py",
         "docs/benchmark/WORLDS_V3.md")
+
+    # ---------------------------------------------------------- v3.2 movers
+    WORLDS = ("t", "factory", "room", "park")
+    TITLES = {"t": "Open Hall", "factory": "Factory", "room": "Office", "park": "Car Park"}
+    GALLERY = "README,docs/worlds/GALLERY_V3_PREVIEW.md"
+    REVIEW = "README,docs/benchmark/WEAK_POINTS_REVIEW.md"
+
+    hard = {m["world"]: m for m in loaded if m["tier"] == "hard"}
+    counts = [len(hard[w]["agents"]) for w in WORLDS]
+    add("W-5", "v3.2 hard tier (seed 1): moving agents per world, "
+        "Open Hall / Factory / Office / Car Park",
+        " / ".join(str(c) for c in counts), "agents", 4, "config/benchmark_v3/",
+        "benchworlds/build.py",
+        "README,docs/benchmark/WORLDS_V3.md,docs/worlds/GALLERY_V3_PREVIEW.md,"
+        "docs/benchmark/WEAK_POINTS_REVIEW.md,docs/RESEARCH_PLAN.md,CHANGELOG.md")
+
+    VAL = "results/bench_v3/validation_v3.2"
+    checks = {w: json.loads((ROOT / VAL / f"{w}.json").read_text(encoding="utf8"))
+              for w in WORLDS}
+    passing = sum(all(c["checks"].values()) for c in checks.values())
+    names = sorted(next(iter(checks.values()))["checks"])
+    add("W-6", f"v3.2 worlds: Webots checks {names[0]}-{names[-1]} passing "
+        "(all three tiers per world)", f"{passing}/{len(WORLDS)}", "worlds", len(WORLDS),
+        f"{VAL}/SUMMARY.md", "scripts/validate_worlds_v3.py",
+        "README,docs/benchmark/WORLDS_V3.md,docs/RESEARCH_PLAN.md,benchworlds/README.md")
+
+    def sessions(world: str, key: str) -> list:
+        return [s[key] for s in checks[world]["sessions"] if key in s]
+
+    w3_hard = {w: sessions(w, "W3")[-1]["non_exempt_mean_m"] for w in WORLDS}
+    add("W-7", "v3.2 hard tier: W3 mean LiDAR error against the ray cast over the gated "
+        "classes, " + " / ".join(TITLES[w] for w in WORLDS),
+        " / ".join(f"{w3_hard[w]:.4f}" for w in WORLDS), "m", 4,
+        f"{VAL}/w3_by_class.csv", "tests/client_validate_v3.py",
+        "README,docs/benchmark/WORLDS_V3.md,CHANGELOG.md")
+
+    classes = read(f"{VAL}/w3_by_class.csv")
+    gated = [c for c in classes if c["verdict"] == "pass"]
+    worst = max(gated, key=lambda c: float(c["mean_abs_m"]))
+    add("W-8", f"v3.2: worst gated asset class for W3 ({worst['asset_class']})",
+        f"{float(worst['mean_abs_m']):.4f}", "m", worst["beams"],
+        f"{VAL}/w3_by_class.csv", "scripts/report_w3_classes.py",
+        "README,docs/benchmark/WORLDS_V3.md")
+    exempt = [c for c in classes if c["verdict"] != "pass"]
+    add("W-9", "v3.2: W3 mean error for the exempt class "
+        f"({exempt[0]['asset_class']}, a cylinder in the manifest against the Webots mesh)",
+        f"{float(exempt[0]['mean_abs_m']):.4f}", "m", exempt[0]["beams"],
+        f"{VAL}/w3_by_class.csv", "scripts/report_w3_classes.py",
+        "docs/benchmark/WORLDS_V3.md")
+
+    rtf = {w: min(s["real_time_factor"] for s in sessions(w, "W4")) for w in WORLDS}
+    add("W-10", "v3.2: W4 real-time factor, slowest tier of each world",
+        f"{min(rtf.values()):.2f}-{max(rtf.values()):.2f}", "x real time", 4,
+        f"{VAL}/", "scripts/validate_worlds_v3.py", "README")
+
+    flown = sum(f["pairs_reached"] for c in checks.values() for f in c["follower"])
+    total = sum(f["pairs_flown"] for c in checks.values() for f in c["follower"])
+    add("W-11", "v3.2: W7 start/goal pairs flown to the goal by the A* follower",
+        f"{flown}/{total}", "pairs", total, f"{VAL}/", "tests/client_follow_v3.py", "README")
+
+    SWEEP = "results/bench_v3/sweep_v3.2"
+    bench = json.loads((ROOT / SWEEP / "benchmark_summary.json").read_text(encoding="utf8"))
+    train = json.loads((ROOT / SWEEP / "training_summary.json").read_text(encoding="utf8"))
+    add("W-12", "v3.2 mover rules on the benchmark seeds (seed 1, 50 validation, 30 test, "
+        "four worlds), under the strict rule",
+        f"{bench['jobs'] - len(bench['failed'])}/{bench['jobs']}", "worlds", bench["jobs"],
+        f"{SWEEP}/benchmark.jsonl", "scripts/sweep_v32.py",
+        "README,docs/benchmark/WORLDS_V3.md,docs/RESEARCH_PLAN.md,benchworlds/README.md")
+    seats = {w: bench["per_world"][w]["behaviour_counts"].get(b, 0)
+             for w, b in (("t", "lane"), ("factory", "lane"), ("park", "bay_vehicle"))}
+    per = bench["per_world"]["t"]["seeds"]
+    add("W-13", "v3.2: benchmark seeds where the planned vehicle fits the optional slot, "
+        "Open Hall / Factory / Car Park",
+        " / ".join(f"{seats[w]} of {per}" for w in ("t", "factory", "park")), "seeds", per,
+        f"{SWEEP}/benchmark_summary.json", "scripts/sweep_v32.py", REVIEW)
+    add("W-14", "v3.2 mover rules on the training seeds (500 per world, every second seed "
+        "1000-1998)", f"{train['jobs'] - len(train['failed'])}/{train['jobs']}", "worlds",
+        train["jobs"], f"{SWEEP}/training_summary.json", "scripts/sweep_v32.py",
+        "README,docs/RESEARCH_PLAN.md,benchworlds/README.md")
+    room = train["per_world"]["room"]
+    add("W-15", "v3.2: training seeds where the Office could not seat the walker its required "
+        "slot planned", f"{room['required_slot_fallback_seeds']} of {room['seeds']}", "seeds",
+        room["seeds"], f"{SWEEP}/training_summary.json", "scripts/sweep_v32.py",
+        "docs/benchmark/WORLDS_V3.md")
+    longest = max(v["r7c_longest_route_m"] for v in bench["per_world"].values())
+    add("W-16", "v3.2: longest planned route over the benchmark seeds (the 18 m rule holds)",
+        f"{longest:.2f}", "m", bench["jobs"], f"{SWEEP}/benchmark_summary.json",
+        "scripts/sweep_v32.py", "docs/benchmark/WORLDS_V3.md")
+
+    # The stop and the turn each gallery clip shows, read back from the manifest
+    # the clip was captured from.
+    import math                                                      # noqa: PLC0415
+    folders = {"t": "1_open_hall", "factory": "2_factory",
+               "room": "3_office", "park": "4_car_park"}
+    dwells, turns = {}, {}
+    for world in WORLDS:
+        media = json.loads((ROOT / "assets" / "worlds_v3" / folders[world] / "media.json")
+                           .read_text(encoding="utf8"))
+        manifest = hard[world]
+        for event in media["stopturn"]:
+            agent = next(a for a in manifest["agents"] if a["id"] == event["id"])
+            points = agent["motion"]["waypoints"]
+            here = min(range(len(points)),
+                       key=lambda i: (points[i][0] - event["xy"][0]) ** 2
+                       + (points[i][1] - event["xy"][1]) ** 2)
+            if event["kind"] == "stop":
+                dwells[world] = agent["motion"]["dwell_s"][here]
+            else:
+                before, at, after = points[here - 1], points[here], points[(here + 1)
+                                                                          % len(points)]
+                first = (at[0] - before[0], at[1] - before[1])
+                second = (after[0] - at[0], after[1] - at[1])
+                turns[world] = abs(math.degrees(math.atan2(
+                    first[0] * second[1] - first[1] * second[0],
+                    first[0] * second[0] + first[1] * second[1])))
+    add("W-17", "v3.2 (seed 1): the pause each gallery clip shows, "
+        + " / ".join(TITLES[w] for w in WORLDS),
+        " / ".join(f"{dwells[w]:.2f}" for w in WORLDS), "s", 4, "config/benchmark_v3/",
+        "scripts/media/capture_preview.py", GALLERY)
+    add("W-18", "v3.2 (seed 1): the turn each gallery clip shows, "
+        + " / ".join(TITLES[w] for w in WORLDS),
+        " / ".join(f"{turns[w]:.0f}" for w in WORLDS), "degrees", 4, "config/benchmark_v3/",
+        "scripts/media/capture_preview.py", GALLERY)
+
+    tests = (ROOT / "tests" / "test_benchworlds.py").read_text(encoding="utf8")
+    add("W-19", "v3 world generator tests", sum(line.startswith("@test(")
+                                                for line in tests.splitlines()),
+        "checks", "", "tests/test_benchworlds.py", "tests/test_benchworlds.py",
+        "README,benchworlds/README.md,docs/RESEARCH_PLAN.md")
+
+    scans = sorted((ROOT / "results" / "bench_v3" / "raw_scans_v3.2").glob("*.npz"))
+    add("W-20", "v3.2: recorded raw-scan files (every beam of every scan, with the ray-cast "
+        "truth)", f"{len(scans)} files, {sum(f.stat().st_size for f in scans) / 1e6:.1f} MB",
+        "files", len(scans), "results/bench_v3/raw_scans_v3.2/", "tests/raw_scan.py",
+        "CHANGELOG.md,docs/team/FOR_SENSOR_TEAM.md")
 
     target = ROOT / "evidence" / "CLAIMS_EVIDENCE_PHASE2.csv"
     with target.open("w", newline="", encoding="utf8") as handle:

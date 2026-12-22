@@ -17,6 +17,286 @@
     {
       "rule": "personal_abs_path",
       "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/factory.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/factory.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/factory.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/flights.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/park.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/park.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/park.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Factory_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Factory_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Factory_static_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Park_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Park_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Park_static_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Room_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Room_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_Room_static_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_T_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_T_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/BENCH3_T_static_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_Factory_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_Factory_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_Park_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_Park_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_Room_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_Room_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_T_dynamic_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/raw/follow_BENCH3_T_hard_s001.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/room.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/room.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/room.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/t.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/t.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/bench_v3/validation_v3.2/t.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
       "where": "results/build_worlds.txt",
       "match": "D:\\Download",
       "note": "generated log, not documentation"
@@ -299,20 +579,6 @@
       "severity": "low",
       "where": "results/security_scan.json",
       "match": "D:\\\\Program",
-      "note": "generated log, not documentation"
-    },
-    {
-      "rule": "personal_abs_path",
-      "severity": "low",
-      "where": "results/security_scan.json",
-      "match": "D:\\\\Download",
-      "note": "generated log, not documentation"
-    },
-    {
-      "rule": "personal_abs_path",
-      "severity": "low",
-      "where": "results/security_scan.json",
-      "match": "D:\\\\Download",
       "note": "generated log, not documentation"
     },
     {

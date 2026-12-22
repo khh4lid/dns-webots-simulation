@@ -55,7 +55,7 @@ Every world is checked against this rule when it is generated, and again by the 
 
 - At least **0.60 m** from every collider and every piece of floor clutter.
 - A straight-line distance inside each world's range: Factory and T 8–15 m, Room 5–11 m, Park 9–17 m.
-- An A\* route that stays at least **0.40 m** from every static body, measured from its centreline, and is **no longer than 18 m**, so it fits the 30 s horizon at 0.6 m/s, half the drone's per-axis cap. The longest route in the committed worlds is 15.08 m.
+- An A\* route that stays at least **0.40 m** from every static body, measured from its centreline, and is **no longer than 18 m**, so it fits the 30 s horizon at 0.6 m/s, half the drone's per-axis cap. The longest route in the committed worlds is 16.31 m, the Car Park's pair 0; the longest over the 81 benchmark seeds is 17.93 m.
 - In the Room, start and goal are in **different rooms**.
 - The same start and goal in all three tiers of a seed.
 - The drone keeps a fixed heading, as in v2, so no start heading is drawn.
@@ -270,6 +270,8 @@ any existing blockage longer.
 | D-34 | Every slot has a fallback chain, the generator never raises, and `v32_slots` records what each slot got. |
 | D-35 | The scene director drives the scheduled walkers on every platform. On Windows they did not move under their own controller; the cause was not established, and on Linux the same world runs them correctly. |
 | D-36 | W3's aggregate gates on `non_exempt_mean_m`, the beam-weighted mean over the classes it gates. It had filtered a pose label against a class name, so nothing was excluded. |
+| D-37 | A close-up camera sets its height from its distance and a pitch in the 30 to 45 degree band, rather than from a fixed list. A fixed height collapses the angle as the subject grows: 3.5 m at 16 m looks down 12 degrees, which puts the subject on the horizon over a frame of bare floor. The Office also gets two steeper angles, because its 2.5 m room walls hide the floor from any shallow view. |
+| D-38 | A generated document keeps the paragraphs written by hand. `scripts/make_support_docs.py` rewrote `CHANGELOG.md` and the folder READMEs from its own constants, so every `reproduce.py --fast` deleted the changelog entries after 2.0 and the hand-written sections of `docs/README.md` and `worlds/README.md`. It now replaces only the paragraphs it owns. |
 
 ## The checks
 

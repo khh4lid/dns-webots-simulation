@@ -7,8 +7,10 @@ All notable changes to the simulation environment.
 Answers the benchmark's gap G2 and part of G10, the two the
 [weak-point review](docs/benchmark/WEAK_POINTS_REVIEW.md) left open. Frozen
 Phase 1 files are untouched. **Every v3.1 mover, both lower tiers and all ten
-start/goal pairs are bit-identical:** the new movers are drawn from a fourth
-random stream, after the pairs, so nothing earlier in the sequence moves.
+start/goal pairs are unchanged:** the new movers are drawn from a fourth random
+stream, after the pairs, so nothing earlier in the sequence moves. The eight
+lower-tier manifests differ from v3.1 in three lines only — `schema`,
+`spec_version` and the `sha256` that covers them.
 
 ### Added
 - **Three new walkers, in the `hard` tier only.** `stop_and_go` pauses once or twice for 1.5–4.0 s on a 3–5 anchor circuit with a speed of its own on each leg; `sudden_turn` changes heading by 90°–180° inside one 0.2 s step; `stop_and_turn`, in the Office alone, pauses and then leaves on a heading 90°–180° from the one it arrived on. A `bay_vehicle` van reverses out of an empty bay and drives back in. A `stroller` fills an optional slot when the mover planned for it will not fit.
@@ -33,6 +35,7 @@ random stream, after the pairs, so nothing earlier in the sequence moves.
 - **`dns/generator.py`** wrote all twelve scenarios and then raised `NameError` on an undefined `DATA`. The regenerated report is byte-identical.
 - **`config/scenarios/generator_config.yaml`** is marked `-text`, so the checkout stops rewriting the one hashed input `reproduce.py --fast` reads. The committed bytes never changed; only the working copy did.
 - **W3's per-class report** compared the exempt class against a pose label, so nothing was ever excluded and the Car Park's hard tier read 0.0582 m. Comparing the class gives 0.0239 m, and the figure is now reported next to the raw mean rather than in place of it.
+- **`scripts/make_support_docs.py` deleted text written by hand.** It wrote `CHANGELOG.md` and the folder READMEs from its own constants, so every `reproduce.py --fast` quietly removed the changelog entries after 2.0 and the hand-written sections of `docs/README.md` and `worlds/README.md`. It now replaces only the three paragraphs it owns and the 2.0 entry, and leaves the rest where its author put it (D-38).
 
 ## [Unreleased] — 2026-12-05 — README rebuilt around diagrams; team named; Phase 1 archived
 
