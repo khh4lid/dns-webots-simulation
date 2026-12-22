@@ -272,6 +272,7 @@ any existing blockage longer.
 | D-36 | W3's aggregate gates on `non_exempt_mean_m`, the beam-weighted mean over the classes it gates. It had filtered a pose label against a class name, so nothing was excluded. |
 | D-37 | A close-up camera sets its height from its distance and a pitch in the 30 to 45 degree band, rather than from a fixed list. A fixed height collapses the angle as the subject grows: 3.5 m at 16 m looks down 12 degrees, which puts the subject on the horizon over a frame of bare floor. The Office also gets two steeper angles, because its 2.5 m room walls hide the floor from any shallow view. |
 | D-38 | A generated document keeps the paragraphs written by hand. `scripts/make_support_docs.py` rewrote `CHANGELOG.md` and the folder READMEs from its own constants, so every `reproduce.py --fast` deleted the changelog entries after 2.0 and the hand-written sections of `docs/README.md` and `worlds/README.md`. It now replaces only the paragraphs it owns. |
+| D-39 | The harness passes the collision flag to the LiDAR processing. Her `correct_sectors` leaves a frame alone when a contact is flagged, because a real contact explains a near return. Our raw-scan recorder passed no flag, so the 20 frames in which a kinematic walker was inside the drone's 0.18 m radius had their sector silenced. The measurement stands as it ran; the harness carries the flag. |
 
 ## The checks
 

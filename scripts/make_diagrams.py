@@ -108,7 +108,9 @@ def architecture() -> tuple[str, int, int]:
         box(*b, "Quadrotor", ["Webots physics, 8 ms", "autopilot at 125 Hz", "flies at 1.0 m, fixed heading"],
             BLUE, step=2),
         box(*c, "360° LiDAR", ["720 beams, 0.5° apart", "range 5 m", "one scan plane at 1.14 m"], SKY, step=3),
-        box(*d, "LiDAR processing", ["12 sectors with validity", "noise and missing-beam models"], PURPLE, step=4,
+        box(*d, "LiDAR processing 1.0.0 (opt-in)",
+            ["12 sectors with validity", "refuses a reading that cannot be real",
+             "noise model still to come"], PURPLE, step=4,
             chips=chip("Tao Wan", PURPLE)),
         box(*e, "Navigation", [], ORANGE, step=5, inner=(
             f'<div style="border:2px solid #f3e3bf;border-radius:12px;padding:10px 12px;margin-bottom:10px">'

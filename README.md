@@ -28,6 +28,7 @@
   <a href="#the-worlds">The worlds</a> ·
   <a href="#what-the-drone-must-avoid">Obstacles</a> ·
   <a href="#checked-in-webots">Checked in Webots</a> ·
+  <a href="#lidar-processing-tao-wan">LiDAR processing</a> ·
   <a href="#team">Team</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#archive">Archive</a>
@@ -43,7 +44,7 @@ Where each part stands today. A row says **done** only once its pull request has
 |---|---|---|---|
 | Worlds v3.2 | **done**, checked in Webots | Supermarket and Street, if asked | [Khaled](docs/RESEARCH_PLAN.md#wp-env-dynamic-worlds-khaled) |
 | Harness on v3.2 | in review (PR 3) | reset gate D2; the 300-episode runs | [Khaled](docs/RESEARCH_PLAN.md#wp-eval-one-harness-one-standard-khaled-used-by-all) |
-| LiDAR processing | in review (PR 2) | output 2, the noise model, the forward-only mask | [Tao Wan](docs/team/FOR_SENSOR_TEAM.md) |
+| LiDAR processing | **done**, v1.0.0 added and checked | output 2, the noise model, the forward-only mask | [Tao Wan](docs/team/FOR_SENSOR_TEAM.md) |
 | PPO policy | ready to start on v3.2 | WP-PPO tasks 1–3 | [Spencer](docs/team/FOR_SPENCER.md) |
 | A\*/RRT baselines | ready to start on v3.2 | WP-BASE tasks 1–3 | [Ariana](baselines/traditional/README.md) |
 | Benchmark review | worlds reviewed (5 Dec) | the protocol check | [Raina](docs/benchmark/WEAK_POINTS_REVIEW.md) |
@@ -193,6 +194,38 @@ Beyond seed 1, the world rules were checked on every benchmark seed (324 worlds,
 
 ---
 
+## LiDAR processing (Tao Wan)
+
+Her **v1.0.0**, delivered on 9 December 2026 and added here unmodified, reads the twelve-sector scan this repository already produces and marks a reading that cannot be real as *unknown* rather than inventing a distance for it. Two rules: a valid sector closer than the airframe's own 0.18 m radius, and a sector that drops by 0.6 m or more into that band in one 0.2 s step. Every other sector comes back unchanged.
+
+The case she was given: in `L00_B_reactive_v00` the scan reads **0.0536 m** at step 38, sector 10, where the geometry says about **3.93 m**. v1.0.0 turns that into `(0.0, False)`.
+
+| | Frames | Changed | Walker sightings | Cost | Latency, mean / p95 |
+|---|--:|--:|--:|--:|---|
+| The 60 archived Phase 1 runs | 2,624 | **1** | — | — | 7.646 µs / 9.4 µs |
+| The 20 v3.2 raw-scan recordings | 1,676 | 35 | 1,497 | 2 sightings | 10.022 µs / 13.2 µs |
+
+Her own machine measured 4.206 µs and 6.300 µs; a 0.2 s command step is 200,000 µs either way. Her count of exactly one changed frame in the archive reproduces here. **The safety count is not zero:** 20 of the silenced sectors were frames where the drone really was inside 0.18 m of something, which her `collision` escape is designed to leave alone — the harness must pass that flag (D-39) — and 27 were false near readings whose sector still had a real surface between 0.2 m and 2 m. Every one is listed.
+
+**Switching it on** is per run and never global:
+
+```bash
+python tests/test_lidar_processing.py                      # the contract, no Webots
+python scripts/check_lidar_processing.py --set v3          # the measurements above
+```
+
+```python
+ranges, valid = sensing.lidar_scan(image, mapping)                               # today
+ranges, valid = sensing.lidar_scan(image, mapping,
+                                   processing="lidar_processing-1.0.0")          # with hers
+```
+
+`None` is the default, so Phase 1 and `reproduce.py` are untouched. The adapter refuses to run unless the version is 1.0.0 and every delivered file still matches `lidar_processing/SHA256SUMS`.
+
+[What it is, how it fits our sensor, and what we measured →](lidar_processing/README.md)
+
+---
+
 ## Team
 
 <img src="assets/diagrams/team.png" width="100%" alt="Who does what: Khaled builds the worlds and runs the evaluation; Spencer trains the PPO policy; Tao Wan processes the LiDAR; Ariana builds the A* and RRT baselines; Raina reviews the worlds and the protocol against the benchmark; the supervisor sets the direction.">
@@ -206,7 +239,7 @@ Beyond seed 1, the world rules were checked on every benchmark seed (324 worlds,
 | **Raina** | benchmark review, with Khaled | [the weak-point review](docs/benchmark/WEAK_POINTS_REVIEW.md) |
 | **The supervisor** | direction and decisions | [one-page summary](docs/team/FOR_SUPERVISOR.md) |
 
-Teammates' code stays in their own repositories; this one records the interfaces and the SHA-256 of each file it ran against. New contributors: [CONTRIBUTING](CONTRIBUTING.md).
+Spencer's PPO stays in his repository, pinned by SHA-256; Tao Wan's LiDAR processing v1.0.0 and Ariana's A\*/RRT prototype are included unmodified. New contributors: [CONTRIBUTING](CONTRIBUTING.md).
 
 ---
 
@@ -231,6 +264,7 @@ Then open `worlds/BENCH3_Park_hard_s001.wbt` in Webots. Running a policy needs S
 | What | Command | Needs Webots |
 |---|---|---|
 | v3 world tests | `python tests/test_benchworlds.py` (48 checks) | no |
+| LiDAR processing contract | `python tests/test_lidar_processing.py` (14 checks) | no |
 | Phase 1 generator tests | `python tests/test_generator.py` (26 checks) | no |
 | Regenerate the v3 worlds and maps | `python -m benchworlds --all --maps` | no |
 | Re-analyse the benchmark's numbers, then rebuild the Phase 2 claims | `python scripts/benchmark_reanalysis.py` then `python scripts/make_claims_phase2.py` | no |
@@ -254,6 +288,7 @@ controllers/   scene director (carts, vans), camera rig, diagnostics
 dns/           simulation package: scenario, backend, autopilot, sensing, generator
 protos/        DnsQuadcopter.proto: airframe, rotors, LiDAR mount
 baselines/     Ariana's A*/RRT prototype (notebook, report, slides)
+lidar_processing/  Tao Wan's LiDAR processing v1.0.0, as delivered, with SHA256SUMS
 docs/          benchmark analysis, research plan, worlds, team guides, decisions, archive
 results/       Webots validation (bench_v3/), Phase 1 runs (v2_S6/), the benchmark's numbers
 scripts/       runners, diagrams and media, re-analysis, documentation checks

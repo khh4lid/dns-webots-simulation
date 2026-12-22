@@ -114,7 +114,21 @@ flowchart LR
 
 ### WP-SENS: LiDAR processing (Tao Wan)
 
-1. **Plug in at the existing swap point.** This is `dns/sensing.lidar_scan` (see *Plugging in your processing* in the [sensor guide](team/FOR_SENSOR_TEAM.md)). Keep output 1 in the 12-sector encoding that `navigation.pack_scan` produces today, so the current PPO still runs.
+**Delivered and integrated:** version **1.0.0**, 9 December 2026, in
+[`lidar_processing/`](../lidar_processing/README.md), unmodified and pinned by
+`SHA256SUMS`. It is opt-in through `dns.sensing.lidar_scan(processing=...)`, which
+defaults to `None`, so every Phase 1 number still reproduces. On the 60 archived runs it
+changes exactly 1 frame of 2,624; on the 20 v3.2 raw-scan
+recordings, 35 frames and 82 sectors of
+1,676 frames, costing 2 of
+1,497 walker sightings. The safety count is
+47, of which 20 are frames
+where the drone really was inside 0.18 m and the collision flag was not passed (D-39)
+([measurements](../results/lidar_processing/v1.0.0/)).
+
+1. **Plug in at the existing swap point.** ~~This is `dns/sensing.lidar_scan`~~ **Done:** the
+   hook is `dns.sensing.lidar_scan(processing="lidar_processing-1.0.0")` and output 1 keeps
+   the 12-sector encoding, so the current PPO still runs.
 2. **Extended representation (output 2).** Finer bins, and motion cues from consecutive scans such as frame differences or clustered moving returns, with per-bin validity.
 3. **Uncertainty model** for training and for robustness tests:
    - Gaussian range noise;
@@ -124,7 +138,7 @@ flowchart LR
 4. **Validation against ground truth.** Use the 60 v2 runs with `lidar.npz` and `scripts/analyse_lidar_cart.py`, then check W3 on the v3 worlds: vans, rack faces, walkers, closed doors. Report sector error, whether walkers are detected, and latency.
 5. **The forward-only mask for E7.** Keep only the front 90° of the scan, the field of view of the benchmark's camera.
 
-**Done when:** sensor v3 passes its contract test, matches today's sectors on the logged runs (output 1), and comes with a documented noise model and its parameters.
+**Done when:** sensor v3 passes its contract test, matches today's sectors on the logged runs (output 1), and comes with a documented noise model and its parameters. The first two hold for 1.0.0 ([`tests/test_lidar_processing.py`](../tests/test_lidar_processing.py), 14 checks); the noise model is still to come.
 
 ### WP-PPO: an improved policy (Spencer)
 

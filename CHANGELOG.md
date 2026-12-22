@@ -2,6 +2,29 @@
 
 All notable changes to the simulation environment.
 
+## [Unreleased] — 2026-12-23 — LiDAR processing v1.0.0 (Tao Wan), added and checked
+
+Her package as delivered, pinned, opt-in, and measured on our own recordings.
+Nothing of hers was edited, and nothing changes unless a run asks for it.
+
+### Added
+- **[`lidar_processing/`](lidar_processing/README.md)**: Tao Wan's LiDAR processing v1.0.0 of 9 December 2026, the twenty files exactly as she delivered them, with `SHA256SUMS` over every one. It marks a reading that cannot be real — a valid sector inside the airframe's own 0.18 m radius, or one that drops 0.6 m or more into that band in a single 0.2 s step — as `(0.0, False)`, and never substitutes an invented distance.
+- **`dns/lidar_processing.py`**, our adapter: it refuses to run unless the version is 1.0.0 and every delivered file still matches `SHA256SUMS`, and it keeps the previous frame an episode at a time, dropping it on reset.
+- **The switch**: `dns.sensing.lidar_scan(processing="lidar_processing-1.0.0")`. The default stays `None`, so Phase 1 and `reproduce.py` are bit-for-bit unchanged.
+- **`tests/test_lidar_processing.py`** (14 checks, no Webots): the pin is enforced, exactly the one archived frame changes, `None` reproduces today's output, every returned frame is legal, her decoder reads both scan formats, and a reset drops the history.
+- **`scripts/check_lidar_processing.py`** and [`results/lidar_processing/v1.0.0/`](results/lidar_processing/v1.0.0/): her validation re-run here, and the first measurement of her processing on the v3.2 worlds.
+
+### Measured
+- **Her numbers reproduce.** On the 60 archived Phase 1 runs: 60 runs, 2,624 frames, **exactly 1 frame changed**, the one she reported. Her way of measuring that sector's analytic truth reproduces to four decimals, 3.9303 m against her 3.9303 m. Latency is 7.646 µs mean and 9.4 µs p95 here against her 4.206 and 6.300 µs: a different CPU, not a different result.
+- **On the v3.2 worlds**, over 1,676 recorded frames: 35 frames and 82 sectors changed, and 2 of 1,497 walker sightings lost.
+- **The safety count is 47, not zero.** 20 of those are frames where the drone really was inside 0.18 m of something and the collision flag was not passed (D-39); the other 27 are false near readings whose sector still held a real surface between 0.2 m and 2 m, which is the coverage her own limitations section names. Every frame is listed.
+
+### Changed
+- **The architecture diagram's step 4** reads "LiDAR processing 1.0.0 (opt-in)".
+- **`CONTRIBUTING.md`** states how a teammate's code enters: unmodified, pinned, credited and opt-in, with every bridge in our adapter rather than in their files.
+- **The research plan's WP-SENS** records 1.0.0 as delivered and integrated, with its numbers; output 2, the noise model and the forward-only mask stay open.
+- **The README** gains a LiDAR-processing section and marks that row done.
+
 ## [Unreleased] — 2026-12-22 — v3.2: walkers who stop and turn suddenly, raw scan logs
 
 Answers the benchmark's gap G2 and part of G10, the two the

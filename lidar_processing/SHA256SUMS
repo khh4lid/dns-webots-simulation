@@ -1,0 +1,24 @@
+# SHA-256 of every file Tao Wan delivered, as delivered.
+# Checked by dns/lidar_processing.py before the processing may run.
+# Rebuild: python scripts/hash_lidar_processing.py
+
+5df313aae1037bcb3f5cdf24a10ddd4d9c280744a0302d598f810526c92d1a04  v1.0.0/01_MAIN_RESULT/Validation_Report_and_Integration.md
+760a0dd781372df48705f3b23f7d233bdb0a2928186371089a0c75462dd84870  v1.0.0/02_EVIDENCE/LiDAR_Anomaly_Investigation_Report.md
+5a3a1c752df6e05bc13212dd9d769d489ca8d2069577ee817d05966137b2d63b  v1.0.0/02_EVIDENCE/Sensor_Configuration_Report.md
+ac9b60aa45899b1920db83f2c7afba64e98536295743cdc2653f5ab5bf704141  v1.0.0/03_CODE/sensor/__init__.py
+cf49e8ad0af0724503ba10bdb0e6b99f498d862b501d48d04bf3380492d4210f  v1.0.0/03_CODE/sensor/CHANGELOG.md
+98b09decb4b3bb4acd5e7248f7ee9a30a7a925e14551676dc777832d32d1c10f  v1.0.0/03_CODE/sensor/handoff.py
+959aa6cbc293d816c046ab1acd718728a7e6f8cc45e0ef5d96e4940d06af28ee  v1.0.0/03_CODE/sensor/lidar_processing.py
+650694e9659b7b94c9eb932bc79c49efe06d5d082374f99089577765416b449a  v1.0.0/03_CODE/sensor/processing_v1.py
+6f6e304246dc660615b173b730e9c7eb1cccdba8ab5ab344431e5322b421f0b8  v1.0.0/03_CODE/sensor/README.md
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  v1.0.0/03_CODE/sensor/tests/__init__.py
+e55ddb5eff1b45f36e96042702a85f56b8e07e6d0af88314c6a94bf173e6e756  v1.0.0/03_CODE/sensor/tests/test_capture_serialization.py
+3188c07174e3525a1a2971d047fa7552c7b6310fa0b97d9ae51957b4a47ec558  v1.0.0/03_CODE/sensor/tests/test_lidar_processing.py
+22a207e2f1916f68360dae9a572c1b149ee6c5696d5053f42d343f98e55b18a5  v1.0.0/03_CODE/sensor/tests/test_processing_v1.py
+8bd2dbf23101b11c9889fb96e0ab3052d32854850285e95f141abc3e445c474b  v1.0.0/03_CODE/tests/client_hy_capture.py
+25b6dfe52a5005141f26a9cbcdff51a697859fc6b8fe179e3df66264ffe9309f  v1.0.0/03_CODE/validation_latency.py
+a744dfcebbf0c1e8741198fbf3ffe2883b93f955d384640def222d5b5008c575  v1.0.0/04_TEAM_DOC/docs/team/SENSOR_PROCESSING_HY.md
+3318c6ecb9194cc6d7bd3536c34908fd461ac52f3d6edd69963ddb36a2865d28  v1.0.0/05_EXPERIMENTS/EXPERIMENTS_HY.md
+d6f46f8e51d42baf95a8e20fab4d452d27863cc67768d9121eb6d8b97f448c19  v1.0.0/06_LIVE_CAPTURE/hy_capture_gui.json
+d6f46f8e51d42baf95a8e20fab4d452d27863cc67768d9121eb6d8b97f448c19  v1.0.0/06_LIVE_CAPTURE/hy_capture_live.json
+4b3ed2139bd1f8e86923c200f767dc01d4bc6a8ab6d0fd42adf3ed49894fae6a  v1.0.0/README_START_HERE.md

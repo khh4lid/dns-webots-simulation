@@ -235,6 +235,46 @@ def main() -> int:
         "files", len(scans), "results/bench_v3/raw_scans_v3.2/", "tests/raw_scan.py",
         "CHANGELOG.md,docs/team/FOR_SENSOR_TEAM.md")
 
+    # ------------------------------------------- Tao Wan's LiDAR processing
+    LP = "results/lidar_processing/v1.0.0"
+    LP_SCRIPT = "scripts/check_lidar_processing.py"
+    LP_WHERE = "README,lidar_processing/README.md,CHANGELOG.md,docs/RESEARCH_PLAN.md"
+    v2_check = ROOT / LP / "v2_runs" / "check.json"
+    v3_check = ROOT / LP / "v3_worlds" / "summary.json"
+    if v2_check.is_file() and v3_check.is_file():
+        v2 = json.loads(v2_check.read_text(encoding="utf8"))
+        v3 = json.loads(v3_check.read_text(encoding="utf8"))
+        totals = v3["totals"]
+        add("L-1", "LiDAR processing 1.0.0: frames changed in the 60 archived Phase 1 runs",
+            f"{v2['corrected_frames']} of {v2['frames']}", "frames", v2["frames"],
+            f"{LP}/v2_runs/check.json", LP_SCRIPT, LP_WHERE)
+        truth = v2["anomaly_truth"]
+        add("L-2", "LiDAR processing 1.0.0: the corrected reading, and the analytic truth for "
+            "that sector by her method", f"{truth['recorded_m']} vs "
+            f"{truth['her_method_60_bearings_m']} (she reported "
+            f"{truth['her_reported_m']})", "m", 1, f"{LP}/v2_runs/check.json", LP_SCRIPT,
+            LP_WHERE)
+        add("L-3", "LiDAR processing 1.0.0: latency per frame on this machine, mean and p95",
+            f"{v2['latency_us']['mean']}/{v2['latency_us']['p95']}", "microseconds",
+            v2["frames"], f"{LP}/v2_runs/check.json", LP_SCRIPT, LP_WHERE)
+        add("L-4", "LiDAR processing 1.0.0 on the v3.2 recordings: frames and sectors changed",
+            f"{totals['frames_changed']} frames, {totals['sectors_changed']} sectors",
+            "of " + str(totals["frames"]) + " frames", totals["frames"],
+            f"{LP}/v3_worlds/summary.json", LP_SCRIPT, LP_WHERE)
+        add("L-5", "LiDAR processing 1.0.0 on the v3.2 recordings: walker sightings lost",
+            f"{totals['walkers_seen_before'] - totals['walkers_seen_after']} of "
+            f"{totals['walkers_in_range']}", "sightings", totals["walkers_in_range"],
+            f"{LP}/v3_worlds/summary.json", LP_SCRIPT, LP_WHERE)
+        add("L-6", "LiDAR processing 1.0.0: sectors silenced while the truth had a surface "
+            "within 2 m, and how many of those were a real contact",
+            f"{totals['unknown_with_something_near']}, of which "
+            f"{totals['unknown_while_truly_touching']} were a real contact", "sectors",
+            totals["sectors_changed"], f"{LP}/v3_worlds/summary.json", LP_SCRIPT, LP_WHERE)
+        add("L-7", "LiDAR processing: delivered files, pinned by SHA-256",
+            v2["pin"]["files"], "files", v2["pin"]["files"], "lidar_processing/SHA256SUMS",
+            "scripts/hash_lidar_processing.py",
+            "lidar_processing/README.md,CONTRIBUTING.md")
+
     target = ROOT / "evidence" / "CLAIMS_EVIDENCE_PHASE2.csv"
     with target.open("w", newline="", encoding="utf8") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS)

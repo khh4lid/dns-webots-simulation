@@ -172,6 +172,25 @@ force-pushes to `main`, no history rewriting. Open a PR and work the checklist:
 | A figure | `scripts/make_figures.py` or `make_visuals.py` — never a hand-drawn image |
 | A teammate-facing guide | `docs/team/` |
 
+## A teammate's code
+
+Code written by someone else enters this repository only when its author
+delivers it, and then it enters whole:
+
+- **unmodified** -- their files are committed exactly as delivered, under
+  `<area>/<version>/`, and no later commit edits them;
+- **pinned** -- a `SHA256SUMS` beside them covers every delivered file, and the
+  adapter that loads them refuses to run if one has changed or is missing;
+- **credited** -- the author is named in the folder's README, in the changelog
+  entry and in `CITATION.cff`;
+- **opt-in** -- nothing it changes happens by default, so every earlier result
+  still reproduces.
+
+Anything that has to be bridged -- a renamed field, a frame of reference, the
+place a previous frame is kept -- is bridged in our adapter, never by editing
+their files. If something cannot be bridged that way, it is reported to its
+author rather than patched here. `lidar_processing/` is the worked example.
+
 ## Issues
 
 Label with one of `env`, `ppo`, `sensor`, `verification`, `decision-needed`,

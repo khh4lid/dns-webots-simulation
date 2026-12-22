@@ -160,7 +160,8 @@ def fit_lidar_mapping(measured: np.ndarray, origin_dns: np.ndarray, low: np.ndar
 
 
 def lidar_scan(range_image, mapping: LidarMapping,
-               max_range: float = RANGE) -> tuple[np.ndarray, np.ndarray]:
+               max_range: float = RANGE, processing=None,
+               collision: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """Bin a raw Webots range image into 12 sectors with Spencer's ``pack_scan``.
 
     Beams the device reported are passed through in metres with ``valid=True``;
@@ -168,6 +169,15 @@ def lidar_scan(range_image, mapping: LidarMapping,
     "observed clear to RANGE", which is exactly the ``(5.0, True)`` encoding
     Spencer specified. No value is invented and nothing is normalised here --
     ``navigation.observation`` is the only place scaling happens.
+
+    ``processing`` is the opt-in hook for a teammate's sensor processing. The
+    default ``None`` is this function as it has always been, which is what
+    Phase 1 and ``reproduce.py`` use. Pass the pinned name
+    ``"lidar_processing-1.0.0"``, or an already-built
+    :class:`dns.lidar_processing.Processor` when a caller wants to keep one
+    across the steps of an episode, and the packed frame is passed through it
+    before it is returned. ``collision`` is handed on: a real contact explains
+    a near return, so the processing leaves such a frame alone.
     """
     distances = np.asarray(range_image, dtype=float)
     if len(distances) != mapping.resolution:
@@ -177,4 +187,11 @@ def lidar_scan(range_image, mapping: LidarMapping,
     valid = ~np.isnan(distances)
     clipped = np.where(np.isfinite(distances), np.clip(distances, 0.0, max_range), np.inf)
     ranges, seen = pack_scan(bearings, clipped, valid)
-    return np.clip(ranges, 0.0, max_range), seen
+    ranges = np.clip(ranges, 0.0, max_range)
+    if processing is None:
+        return ranges, seen
+    if isinstance(processing, str):
+        from dns.lidar_processing import processor              # noqa: PLC0415
+        processing = processor(processing)
+    ranges, seen, _ = processing(ranges, seen, collision)
+    return ranges, seen
