@@ -48,10 +48,10 @@
   "stopturn.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 2.4,
+   "mb": 1.03,
    "frames": 92,
    "fps": 12.5,
-   "sha256": "8d2839753d1b3db8d46ff4337e9fcfbab016eabef9c0423dad0991fe9feea942"
+   "sha256": "d5bde75206ac756e34a30e78f802e9b5b26ce6c71fb97a95e0cda7849abd2203"
   },
   "overview.jpg": {
    "kb": 110,
@@ -82,7 +82,23 @@
    "xy": [
     6.65,
     -0.35
-   ]
+   ],
+   "id": "ped_5",
+   "t0": 39.22,
+   "t1": 43.02,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    11.23001045485746,
+    0.3239592151118346,
+    10.166286065149212
+   ],
+   "target": [
+    6.489393407683937,
+    0.3239592151118346,
+    1.0
+   ],
+   "fov": 0.8
   },
   {
    "kind": "turn",
@@ -91,28 +107,44 @@
    "xy": [
     6.632396873062032,
     -0.34529584421477333
-   ]
+   ],
+   "id": "ped_5",
+   "t0": 49.95,
+   "t1": 53.75,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    10.638413101660284,
+    0.14898545557129206,
+    10.166286065149212
+   ],
+   "target": [
+    5.89779605448676,
+    0.14898545557129206,
+    1.0
+   ],
+   "fov": 0.8
   }
  ],
  "obstacle_tiles": [
   {
    "file": "obstacles/rooms_doors_furniture.jpg",
    "caption": "Rooms, doors and furniture, Office",
-   "kb": 207,
-   "sha256": "70cefe632f1edcdc196b58d9c8b675179a8e4ec41b0c8922813bbf38b56827f7"
+   "kb": 137,
+   "sha256": "53a50399b878f773d2f6df0f86a650650732a5900ba69e01ff9f2d9457579646"
   }
  ],
  "runs": {
   "hard": {
-   "seconds": 56.2,
+   "seconds": 56.0,
    "manifest_sha256": "60cd8ca23dc29e29c982deecdec29ec3222c3504734434a05a6d2e62405d1812"
   },
   "dynamic": {
-   "seconds": 4.4,
+   "seconds": 4.5,
    "manifest_sha256": "115351576b3ccd2207869b13e914bc1da5c4530a0859d0c8be6828a58a03624e"
   },
   "static": {
-   "seconds": 4.0,
+   "seconds": 3.9,
    "manifest_sha256": "e23c41c038ab488fdc8c74cdf6a7c3ed41247a42be99d8ceb1ed95b855e57e35"
   }
  },

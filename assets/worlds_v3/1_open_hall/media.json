@@ -48,10 +48,10 @@
   "stopturn.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 1.34,
+   "mb": 1.27,
    "frames": 87,
    "fps": 12.5,
-   "sha256": "c680d303c5c18fb77cdd3fb6390c0571e93c6872cca1454d5c2954e7961131af"
+   "sha256": "bd91a9b326e454b62ba51bdc76ebde12202e508468fb15725ae6a10b4a72df6d"
   },
   "overview.jpg": {
    "kb": 137,
@@ -82,7 +82,23 @@
    "xy": [
     14.25,
     -1.55
-   ]
+   ],
+   "id": "ped_6",
+   "t0": 43.17,
+   "t1": 46.97,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    11.858905174163985,
+    5.608910880997276,
+    10.166286065149212
+   ],
+   "target": [
+    14.229213697750746,
+    1.5034160885314316,
+    1.0
+   ],
+   "fov": 0.8
   },
   {
    "kind": "turn",
@@ -91,26 +107,42 @@
    "xy": [
     8.14908447475669,
     0.9470638229201715
-   ]
+   ],
+   "id": "ped_7",
+   "t0": 46.64,
+   "t1": 50.44,
+   "every_ms": 80,
+   "blocked": 0.067,
+   "eye": [
+    14.240310254692659,
+    -0.3463540342685404,
+    9.18863782504045
+   ],
+   "target": [
+    7.806356783720463,
+    -0.3463540342685404,
+    1.0
+   ],
+   "fov": 0.8
   }
  ],
  "obstacle_tiles": [
   {
    "file": "obstacles/columns_and_panels.jpg",
    "caption": "Columns and wall panels, Open Hall",
-   "kb": 176,
-   "sha256": "cf7e1b863212da59088efc8a6b7b4c8f4ce8b49846db536e0a009ac115016375"
+   "kb": 208,
+   "sha256": "5d70517c6442e2bad835dbedd6089c56cf1c8072c2eb9155b6981a386ed8a617"
   },
   {
    "file": "obstacles/pushed_carts.jpg",
    "caption": "A pushed cart, Open Hall",
-   "kb": 157,
-   "sha256": "226fe769b9d0a7b2ab1e8c51c1e2ff3836c9d32c13eb689256ef4fb632c0b182"
+   "kb": 182,
+   "sha256": "2aa12a7ab9c05aac87814d292b2d0acbeec111a121bc7ba8501af6c7d5575db0"
   }
  ],
  "runs": {
   "hard": {
-   "seconds": 57.6,
+   "seconds": 59.1,
    "manifest_sha256": "80691e2a701ce0927f516faf8199c8e2b3124807a1617902ef99950df6b24677"
   },
   "dynamic": {

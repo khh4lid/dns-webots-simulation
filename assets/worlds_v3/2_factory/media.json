@@ -48,10 +48,10 @@
   "stopturn.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 0.67,
+   "mb": 0.58,
    "frames": 77,
    "fps": 12.5,
-   "sha256": "eaaf29e217865ab48a053eb6f032b0f3ab504a836fefcd362993f59a1fd93289"
+   "sha256": "4bae2082f1b578b1c0620c39ca85e4cd2d6597c32f9a72e1abcabc1ba1881571"
   },
   "overview.jpg": {
    "kb": 205,
@@ -82,7 +82,23 @@
    "xy": [
     0.85,
     -2.15
-   ]
+   ],
+   "id": "ped_5",
+   "t0": 37.56,
+   "t1": 41.36,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    10.151158693468114,
+    2.1485036594577784,
+    6.272609706767412
+   ],
+   "target": [
+    0.8516323715006052,
+    2.1485036594577784,
+    1.0
+   ],
+   "fov": 0.8
   },
   {
    "kind": "turn",
@@ -91,40 +107,56 @@
    "xy": [
     4.65668175004699,
     4.056287677576105
-   ]
+   ],
+   "id": "ped_6",
+   "t0": 40.2,
+   "t1": 44.0,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    14.64114700678978,
+    -4.608206682237504,
+    6.272609706767412
+   ],
+   "target": [
+    5.34162068482227,
+    -4.608206682237504,
+    1.0
+   ],
+   "fov": 0.8
   }
  ],
  "obstacle_tiles": [
   {
    "file": "obstacles/racks.jpg",
    "caption": "Racks with boxes, Factory",
-   "kb": 177,
-   "sha256": "18a3d791cf6ab9440ba5a7746250ac2308eb6f4de05b327f4a30815e93a268e6"
+   "kb": 224,
+   "sha256": "a2d8f6786578909859f884708893b6976334a936673f5bcd281d7c378a9000a2"
   },
   {
    "file": "obstacles/stacks.jpg",
    "caption": "Pallet and carton stacks, Factory",
-   "kb": 204,
-   "sha256": "a7dc10dd3e98bb5a9be59f6e721900b55dfeab7f8389708f5e67af2abf3e9ab3"
+   "kb": 224,
+   "sha256": "023e935ba6aa5bfa687963378f2694e7b93d667c5bcdef91bd0434c5c346a5b6"
   },
   {
    "file": "obstacles/people_walking.jpg",
    "caption": "People walking, Factory",
-   "kb": 177,
-   "sha256": "282cacd15ec1db403342e8151c3c1845898ace66d5d127451e6da5cab7c335b3"
+   "kb": 213,
+   "sha256": "24057c4cead26b14eb56c3ad75d0a1bf764cc132c4292162aa3319e39e48c242"
   }
  ],
  "runs": {
   "hard": {
-   "seconds": 57.3,
+   "seconds": 57.0,
    "manifest_sha256": "c34c93f99ddc6030639982fd4430786b2bd6914804c3e4b180c0e08d32ca859b"
   },
   "dynamic": {
-   "seconds": 5.2,
+   "seconds": 5.0,
    "manifest_sha256": "1c206f0dd55da50277e795d86d35b3d304144a2a6c5e79c6327c7878cd653121"
   },
   "static": {
-   "seconds": 4.4,
+   "seconds": 4.3,
    "manifest_sha256": "e30d5d927517ff20e1544ec5b06bcf7d37af10dc6a787d5cb6ad165c2d811aa5"
   }
  },

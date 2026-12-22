@@ -48,10 +48,10 @@
   "stopturn.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 1.78,
+   "mb": 0.97,
    "frames": 92,
    "fps": 12.5,
-   "sha256": "b410b036fdb2ab35012430d4f289b6d99992e247d38d9920ca3f1b827fa0f95a"
+   "sha256": "40c7efa6d725d4457fbd619c8d333b77a7f8befecf770a6c04a1d22c353ff45d"
   },
   "overview.jpg": {
    "kb": 162,
@@ -82,7 +82,23 @@
    "xy": [
     2.05,
     0.65
-   ]
+   ],
+   "id": "ped_5",
+   "t0": 52.74,
+   "t1": 56.54,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    10.077552760767537,
+    -0.8503822037251171,
+    7.931797474292926
+   ],
+   "target": [
+    2.1457552864746106,
+    -0.8503822037251171,
+    1.0
+   ],
+   "fov": 0.8
   },
   {
    "kind": "turn",
@@ -91,40 +107,56 @@
    "xy": [
     9.949132228091933,
     -6.9475943992650215
-   ]
+   ],
+   "id": "ped_6",
+   "t0": 57.6,
+   "t1": 61.4,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    17.39588134364928,
+    6.127650319676494,
+    7.931797474292926
+   ],
+   "target": [
+    9.464083869356351,
+    6.127650319676494,
+    1.0
+   ],
+   "fov": 0.8
   }
  ],
  "obstacle_tiles": [
   {
    "file": "obstacles/parked_vans.jpg",
    "caption": "Parked vans, Car Park",
-   "kb": 94,
-   "sha256": "59a03204fa4eb8565c37eb61b2a0fc82c62b79a87efb5cf2a0fa86ff8dd4a84e"
+   "kb": 139,
+   "sha256": "e599cf42a306ea20b6024c641e970b70fff0acc1d2dead140e7c04a1d5d874dc"
   },
   {
    "file": "obstacles/pillars.jpg",
    "caption": "Pillars, Car Park",
-   "kb": 37,
-   "sha256": "6f014f7a2da9609c7e7e8839a6564359b95fc3075b2df2fa129befa754061631"
+   "kb": 181,
+   "sha256": "905d1513cf76a29ac4a81bbe088240b89d191bcc80e3e44fd9d02d5a2f7ffbc3"
   },
   {
    "file": "obstacles/van_driving.jpg",
    "caption": "The van that drives, Car Park",
-   "kb": 177,
-   "sha256": "4db90faa34b7f9941282a192701700b7dd1fa6d3d93e561cfa190b6b910d4ff9"
+   "kb": 167,
+   "sha256": "837ed7e0e2a95e97c18fb5e8199806268540dac03fed6958cf24997c30a828d6"
   }
  ],
  "runs": {
   "hard": {
-   "seconds": 70.2,
+   "seconds": 71.9,
    "manifest_sha256": "dd00a452910bb54621231b16eb7cc064a7588838476a960a513b937cbd2fefda"
   },
   "dynamic": {
-   "seconds": 5.8,
+   "seconds": 5.7,
    "manifest_sha256": "5b40cae0a741acf21c63aa3fc4f4990b0857c15fc40a7d0ff50c2945a1c83e33"
   },
   "static": {
-   "seconds": 5.0,
+   "seconds": 5.1,
    "manifest_sha256": "c523b2cc6335f31b9bcdf88664f63cbd21a62f21996daa6fe251fd694fe4c99d"
   }
  },
