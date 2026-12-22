@@ -26,7 +26,9 @@ TAU = 2.0 * math.pi
 
 @dataclass(frozen=True)
 class AgentSpec:
-    behaviour: str                # crossing, emerging, wandering, sweep, visiting, overtaking, lane
+    behaviour: str                # crossing, emerging, wandering, sweep, visiting,
+                                  # overtaking, lane, stop_and_go, sudden_turn,
+                                  # stop_and_turn, bay_vehicle, stroller
     kind: str = "pedestrian"      # pedestrian, cart, van, bus, cage, scooter
     #: Which group a ``group`` walker belongs to. Walkers sharing an id walk
     #: side by side on one offset loop; different ids are separate groups.
@@ -69,6 +71,11 @@ class Design:
     dynamic: tuple[AgentSpec, ...] = ()
     #: Added on top in the ``hard`` tier.
     extras: tuple[AgentSpec, ...] = (AgentSpec("overtaking"), AgentSpec("lane", "cart"))
+    #: Added on top again in the ``hard`` tier, by the v3.2 stream-4 pass
+    #: (D-22). Kept separate from ``extras`` on purpose: these movers are drawn
+    #: from their own random stream *after* the ten start/goal pairs exist, so
+    #: every v3.1 mover, tier and pair stays bit-identical.
+    extras_v32: tuple[AgentSpec, ...] = ()
     paper_scene = ""
     #: How ``build.place_agents`` seats the movers.
     #:
@@ -175,6 +182,9 @@ class Factory(Design):
     perimeter_look = ("CorrugatedMetal", (0.78, 0.8, 0.82))
     min_start_goal_m, max_start_goal_m = 8.0, 14.0
     dynamic = (AgentSpec("crossing"), AgentSpec("emerging"), AgentSpec("wandering"))
+    #: v3.2: 5 -> 8. A second loaded cart shares the aisles with the first.
+    extras_v32 = (AgentSpec("stop_and_go"), AgentSpec("sudden_turn"),
+                  AgentSpec("lane", "cart"))
 
     RACK_DEPTH = 1.0
     RACK_TOP = 2.6
@@ -317,6 +327,14 @@ class Room(Design):
     #: A trolley in a 2 m corridor cannot avoid non-reactive walkers, so the
     #: Room's extra moving body is a third, faster walker.
     extras = (AgentSpec("overtaking"), AgentSpec("visiting"))
+    #: v3.2: 4 -> 5, one walker, and no optional slot (D-30). At 108 m2 with
+    #: four v3.1 walkers the Office is at walker capacity: two separate new
+    #: walkers fail on several benchmark seeds, and a sixth mover fails on test
+    #: seed 3004 and validation seed 2045. One `stop_and_turn` walker carries
+    #: both hazards -- it pauses, then leaves on a heading 90-180 degrees from
+    #: the one it arrived on -- so gap G2 is covered with one body. Still the
+    #: densest world of the four.
+    extras_v32 = (AgentSpec("stop_and_turn"),)
 
     T = 0.12            # partition thickness
     DOOR = 1.0          # clear doorway width
@@ -486,6 +504,9 @@ class TScene(Design):
     min_start_goal_m, max_start_goal_m = 8.0, 14.0
     dynamic = (AgentSpec("sweep"), AgentSpec("sweep"), AgentSpec("wandering"),
                AgentSpec("wandering"))
+    #: v3.2: 6 -> 9. A second cart crosses the open floor on its own lane.
+    extras_v32 = (AgentSpec("stop_and_go"), AgentSpec("sudden_turn"),
+                  AgentSpec("lane", "cart"))
 
     def layout(self, rng):
         colliders: list[Collider] = []
@@ -539,6 +560,11 @@ class Park(Design):
     min_start_goal_m, max_start_goal_m = 9.0, 15.0
     dynamic = (AgentSpec("emerging"), AgentSpec("emerging"), AgentSpec("crossing"))
     extras = (AgentSpec("overtaking"), AgentSpec("lane", "van"))
+    #: v3.2: 5 -> 8. The third vehicle is a van reversing out of an empty bay
+    #: and driving back in, which is the manoeuvre a drone crossing a car park
+    #: actually has to survive (D-26).
+    extras_v32 = (AgentSpec("stop_and_go"), AgentSpec("sudden_turn"),
+                  AgentSpec("bay_vehicle", "van"))
 
     LANE = 3.0          # half-width of the 6.0 m driving aisle (UK 90-degree bays)
     BAY_W, BAY_D = 3.0, 7.0
@@ -616,6 +642,32 @@ class Park(Design):
                     blockers.append(c)
                     break
         return colliders, decor, blockers
+
+    def free_bays(self, colliders) -> list[tuple[float, float, float]]:
+        """Empty bays, as ``(x, sign, parked_y)``: where a van could stand.
+
+        ``layout`` fills each bay only with probability ``occupancy``
+        (0.55-0.85), so one to five bays are always empty. A van that drives
+        has to start in one of those, or it would be parked inside another.
+        """
+        taken = {c.id for c in colliders}
+        # An empty bay keeps its wheel stop: `layout` only skips the stop where
+        # a parked van already stands. The stop leaves 6.47 m of bay behind it
+        # and the Sprinter is 6.6 m long, so a van that drives parks a little
+        # shallower than the parked ones and its nose sits about 0.23 m inside
+        # the aisle. That is what a van too long for its bay really looks like,
+        # and it keeps the body clear of the stop (D-26).
+        face = self.high[1] - 0.45 - 0.08                 # wheel stop, near side
+        deepest = face - 0.10 - self.VAN_SIZE[0] / 2.0
+        parked = min(self.LANE + 0.15 + self.VAN_SIZE[0] / 2.0, deepest)
+        out = []
+        for side, sign in (("n", 1.0), ("s", -1.0)):
+            for i in range(6):
+                if f"van_{side}{i + 1}" in taken:
+                    continue
+                x = self.BAY_W * i + self.BAY_W / 2
+                out.append((x, sign, sign * parked))
+        return out
 
     def lane_candidates(self, rng, colliders):
         out = []

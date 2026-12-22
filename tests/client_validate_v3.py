@@ -40,6 +40,7 @@ from benchworlds import validate as V             # noqa: E402
 from benchworlds.census import census             # noqa: E402
 from benchworlds.model import (COMMAND_PERIOD_S, CRUISE_ALTITUDE_M,  # noqa: E402
                                LIDAR_RANGE_M)
+from tests.raw_scan import RawScanLog             # noqa: E402
 
 from controller import Supervisor                 # noqa: E402
 
@@ -60,9 +61,17 @@ def agent_def(agent_id: str) -> str:
 
 
 class Checker:
-    def __init__(self, world: Path, manifest: dict):
+    def __init__(self, world: Path, manifest: dict, raw_scans: Path | None = None):
         self.world = world
         self.manifest = manifest
+        #: Step 7. The W3 poses are the only place in this client where a full
+        #: 720-beam scan is taken, so they are what gets recorded for the
+        #: sensor team. None means record nothing, which keeps W3 as it was.
+        self.raw_path = raw_scans
+        self.raw = None
+        if raw_scans is not None:
+            self.raw = RawScanLog(manifest,
+                                  f"{manifest['world']}/{manifest['tier']}")
         self.robot = Supervisor()
         self.ts = int(self.robot.getBasicTimeStep())
         self.steps_per_command = max(1, round(COMMAND_PERIOD_S * 1000.0 / self.ts))
@@ -105,6 +114,11 @@ class Checker:
 
     def drone_xy(self) -> tuple[float, float]:
         return V.to_dns(self.drone.getPosition())
+
+    def drone_yaw(self) -> float:
+        """Heading in the DNS frame. Webots yaw is the negative of ours."""
+        axis_angle = self.drone.getField("rotation").getSFRotation()
+        return float(-axis_angle[3] if axis_angle[2] >= 0.0 else axis_angle[3])
 
     # -- W1 -----------------------------------------------------------------
     def w1(self) -> dict:
@@ -181,6 +195,16 @@ class Checker:
         # calibrated on the first sample; what matters afterwards is whether
         # the body keeps that offset, i.e. keeps facing the way it travels.
         heading_bias: dict[str, float] = {}
+        # A scheduled walker must be *still* while it is paused, not merely
+        # near its waypoint: the stop is the hazard. Only a step whose *both*
+        # ends are inside the pause counts -- the step that enters a pause
+        # carries real travel, which is one control step of walking and would
+        # read as 0.08 to 0.14 m of creep that is not creep. Samples within
+        # 0.1 s of a boundary are skipped as well, because the pause can start
+        # between two samples.
+        pause_motion = {i: 0.0 for i in nodes}
+        pause_samples = {i: 0 for i in nodes}
+        was_paused: dict[str, bool] = {}
         overlaps = []
         t0_wall = time.perf_counter()
         t0_sim = self.robot.getTime()
@@ -212,6 +236,24 @@ class Checker:
                     bias = heading_bias.setdefault(record["id"], diff)
                     error = abs((diff - bias + math.pi) % (2 * math.pi) - math.pi)
                     heading_error[record["id"]] = max(heading_error[record["id"]], error)
+                motion = record.get("motion") or {}
+                if motion.get("type") == "schedule":
+                    paused = V.schedule_state(
+                        motion["waypoints"], motion["speeds_mps"],
+                        motion["dwell_s"], float(motion["phase_s"]), t)[3]
+                    edge = any(
+                        V.schedule_state(
+                            motion["waypoints"], motion["speeds_mps"],
+                            motion["dwell_s"], float(motion["phase_s"]),
+                            t + d)[3] != paused
+                        for d in (-0.1, 0.1))
+                    if (paused and not edge and record["id"] in last
+                            and was_paused.get(record["id"])):
+                        pause_samples[record["id"]] += 1
+                        pause_motion[record["id"]] = max(
+                            pause_motion[record["id"]],
+                            math.dist(xy, last[record["id"]]))
+                    was_paused[record["id"]] = paused
                 last[record["id"]] = xy
             for a in range(len(records)):
                 for b in range(a + 1, len(records)):
@@ -241,6 +283,9 @@ class Checker:
             problems.append(f"movers that never moved (pedestrian controller? D-10): {still}")
         if overlaps:
             problems.append(f"movers interpenetrated: {overlaps[:4]}")
+        creeping = sorted(i for i, m in pause_motion.items() if m > W2_LIMIT_M)
+        if creeping:
+            problems.append(f"walkers that moved while paused: {creeping}")
         if not ok:
             problems.append("the simulation ended before the window closed")
 
@@ -254,6 +299,9 @@ class Checker:
                               "max_step_m": round(jumps[i], 4),
                               "max_heading_error_deg": round(math.degrees(heading_error[i]), 1)}
                           for i in sorted(nodes)},
+            "paused_still": {i: {"samples": pause_samples[i],
+                                 "max_motion_m": round(pause_motion[i], 4)}
+                             for i in sorted(nodes) if pause_samples[i]},
             "interpenetrations": overlaps,
             "problems": problems,
             "pass": not problems,
@@ -283,6 +331,9 @@ class Checker:
             # Compare against where the airframe really is, not where it was
             # asked to be, so a millimetre of settling cannot look like error.
             origin = self.drone_xy()
+            if self.raw is not None:
+                self.raw.add(image, t, origin, yaw=self.drone_yaw(),
+                             tag=f"w3:{pose['label']}")
             error = V.scan_error(image, self.manifest, origin, t,
                                  resolution=len(image), max_range=LIDAR_RANGE_M)
             entry = {"label": pose["label"],
@@ -308,19 +359,34 @@ class Checker:
         failing = sorted(k for k, s in classes.items()
                          if s["mean_abs_m"] > W3_TIER.get(k, W3_LIMIT_M)
                          and k not in W3_EXEMPT)
-        static_means = [r["mean_abs_m"] for r in results if r["compared"] > 0
-                        and r["label"] not in W3_EXEMPT]
-        static_overall = float(np.mean(static_means)) if static_means else overall
+        # The gated aggregate: one mean over every beam whose class is not
+        # exempt, weighted by beams because that is what the per-class lists
+        # hold. Until this fix it filtered on the *pose* label -- start, goal,
+        # pillar, vehicle, open -- against a *class* name, so it excluded
+        # nothing and every walker's beams sat in a mean the message called
+        # "static". It has read that way since v3.1 (30 Nov); the per-class
+        # verdicts below were always right, and the v3.1 results stay as they
+        # were recorded. The limit and the exempt class are unchanged, and the
+        # van and the carts are in the aggregate, so it was never "static"
+        # either (D-36).
+        non_exempt = [m for k, v in per_class.items() if k not in W3_EXEMPT for m in v]
+        non_exempt_mean = float(np.mean(non_exempt)) if non_exempt else None
         problems = []
         if len(results) < 8:
             problems.append(f"only {len(results)} poses scanned, 8 required")
-        if not means or static_overall > W3_LIMIT_M:
-            problems.append(f"mean per-beam error {static_overall:.4f} m over static "
+        if not means or non_exempt_mean is None or non_exempt_mean > W3_LIMIT_M:
+            shown = "n/a" if non_exempt_mean is None else f"{non_exempt_mean:.4f} m"
+            problems.append(f"mean per-beam error {shown} over non-exempt "
                             f"classes exceeds {W3_LIMIT_M} m")
         if failing:
             problems.append(f"asset classes above the limit: {failing}")
         return {"poses": results, "poses_scanned": len(results),
                 "mean_abs_m": round(overall, 4) if means else None,
+                "mean_abs_m_note": ("every beam, people included, so it carries the "
+                                    "bias below; the gate is non_exempt_mean_m"),
+                "non_exempt_mean_m": (round(non_exempt_mean, 4)
+                                      if non_exempt_mean is not None else None),
+                "non_exempt_beams": len(non_exempt),
                 "per_class": classes,
                 "exempt_classes": sorted(W3_EXEMPT),
                 "people_bias_note": ("a person is a 0.30 m cylinder in the collision "
@@ -403,11 +469,14 @@ def main(argv=None) -> int:
     parser.add_argument("--seconds", type=float, default=40.0)
     parser.add_argument("--only-t0", action="store_true",
                         help="record the t=0 fingerprint and exit (fresh-launch W5)")
+    parser.add_argument("--raw-scans", type=Path, default=None,
+                        help="write the 720-beam scans taken at the W3 poses here "
+                             "(.npz), for the sensor team")
     args = parser.parse_args(argv)
 
     manifest = json.loads(args.manifest.read_text(encoding="utf8"))
     world = args.world or (PROJECT_ROOT / manifest["webots"]["world_file"])
-    checker = Checker(world, manifest)
+    checker = Checker(world, manifest, raw_scans=args.raw_scans)
 
     out: dict = {"world_file": str(Path(manifest["webots"]["world_file"]).as_posix()),
                  "manifest": str(args.manifest.relative_to(PROJECT_ROOT).as_posix()),
@@ -427,6 +496,9 @@ def main(argv=None) -> int:
         out["W2"], out["W4"] = checker.w2_w4(args.seconds)
         out["W5"] = checker.w5()
 
+    if checker.raw is not None:
+        out["raw_scans"] = checker.raw.write(args.raw_scans)
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf8")
     for key in ("W1", "W2", "W3", "W4", "W5"):
@@ -435,6 +507,9 @@ def main(argv=None) -> int:
             print(f"CHECK {key}: {state}")
             for problem in out[key].get("problems", [])[:6]:
                 print(f"    - {problem}")
+    if out.get("raw_scans", {}).get("frames"):
+        print(f"CHECK raw scans: {out['raw_scans']['frames']} frame(s), "
+              f"{out['raw_scans']['bytes'] / 1e6:.2f} MB -> {args.raw_scans}")
     print(f"CHECK wrote {args.out}")
     return 0
 

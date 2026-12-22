@@ -189,7 +189,75 @@ hash-for-hash.
 
 ---
 
+## 22 December 2026 — v3.2 worlds, and Phase 2 on GitHub
+
+Phase 1 is frozen and untouched: `results/v2_S6/`, `config/scenarios/`,
+`worlds/DNS_L0*`, `docs/archive/` and `docs/meetings/` are hash-for-hash as they
+were, and `scripts/freeze.py --verify` reports **319 recorded, 0 changed, 0
+missing, 0 new**.
+
+### The Phase 1 baseline, re-run in a throwaway worktree
+
+| Check | Result |
+|---|---|
+| `scripts/freeze.py --verify` | PASS: 319 recorded, 0 changed, 0 missing, 0 new |
+| `tests/test_generator.py` | 26 passed, 0 failed |
+| `tests/test_benchworlds.py` | 48 passed, 0 failed |
+| `scripts/check_docs.py` | every link, image and referenced path resolves |
+| `scripts/consistency_sweep.py --check` | 0 problems |
+| `scripts/run_gates.py` | L00-L03 and L05 PASS, L04 FAIL (as recorded) |
+| `reproduce.py --fast` | 14/14 steps passed in 151 s |
+
+Two of these could not run at all before this phase, and the cause in each case
+was a migration left half-finished, not a change to Phase 1 data:
+
+- **`scripts/freeze.py`** read `10_EVIDENCE`, a directory deleted in `0c30a49`
+  (25 Nov), so the frozen-path guard raised `NameError` instead of reporting.
+  It now reads `evidence/`.
+- **`reproduce.py --fast`** failed its "regenerate the six layouts
+  (byte-identical)" step. The committed blob of
+  `config/scenarios/generator_config.yaml` is correct LF; `.gitattributes`
+  `* text=auto` was checking it out CRLF on Windows, and `config_sha256()`
+  hashes the file as it is on disk. One `-text` line for that one path fixes the
+  checkout. The committed bytes never changed.
+- **`scripts/run_gates.py`** gives L00–L03 and L05 PASS with **L04 FAIL**, which
+  is the recorded baseline (`results/layout_gate/SUMMARY.json`,
+  `results/gate_L04_retry.txt`) and the subject of gate D4. L04 was not touched.
+
+### Security scan
+
+`scripts/security_scan.py --json results/security_scan.json` — **VERDICT:
+CLEAN**. 0 secrets in the tree, 0 in git history, 0 files over 50 MB. The 795
+`personal_abs_path` hits are all `D:\Download` or `D:\Program` in generated
+result logs: a drive path, no user name anywhere.
+
+### Where the work lives
+
+| Branch | Role |
+|---|---|
+| `main` | the published state |
+| `feature/v3.2-movers-lidar` | PR 1: the v3.2 movers, the checks and the documents |
+
+### Not committed, and why
+
+- **Spencer's `DroneNavPPO/`** — his code and checkpoints are his to publish.
+  Only the interface and the SHA-256 fingerprints are recorded here.
+- The `.rar` archives, the photographs and the PDFs that came with them.
+
+---
+
 ## Next action
+
+1. PR 2: Tao Wan's LiDAR processing v1.0.0, added unmodified and pinned by
+   SHA-256.
+2. PR 3: the evaluation harness reading the v3.2 manifests, so Spencer and
+   Ariana can run on the same worlds; then a start page for each of them.
+3. Still open from Phase 1: gate D2 (the strict deterministic reset) and gate
+   D4 (the supervisor's call on L04).
+4. Phase 1's own list below is done: the four names were supplied, `gh` is
+   installed and signed in, and the branch, tags and releases are pushed.
+
+### Phase 1's own list, kept for the record
 
 1. Fill the four names, then re-run `scripts/make_team_docs.py`,
    `scripts/make_slides.py` and `scripts/make_support_docs.py`.

@@ -8,76 +8,156 @@
   "movers.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 0.74,
+   "mb": 1.13,
    "frames": 99,
    "fps": 12.5,
-   "sha256": "0a725b235da5565cc8b25e14341db2bfd8413fac8230f1a1dab6fd54096f130c"
+   "sha256": "02b12b2aa2dcc0bfff539f81bed17afb8e95e47791f1124717ba046864d71f61"
   },
   "flight.gif": {
    "width": 800,
    "colors": 160,
-   "mb": 0.63,
+   "mb": 0.81,
    "frames": 62,
    "fps": 12.5,
-   "sha256": "e26499e90984f91e0e90c09786caa017accc404efaa5c4d0a445ba06c949bc0f"
+   "sha256": "d204fadcd34fa3e0ecc8f6f9067b0865c69687c3effc566bf125dcb73a2599b8"
   },
   "card.gif": {
    "width": 480,
    "colors": 160,
-   "mb": 0.19,
+   "mb": 0.25,
    "frames": 31,
    "fps": 6.25,
-   "sha256": "6e8d803ad6e452f3f83616b8b564f20a1872a4c4b425829948fbfdba800bd977"
+   "sha256": "fe99dcf21b48a8a2a2ad1a35d15b93ee849170592dede6dd0a23c45d08fd0e63"
   },
   "hero.gif": {
    "width": 448,
    "colors": 80,
-   "mb": 2.82,
+   "mb": 2.87,
    "frames": 48,
    "fps": 12.5,
-   "sha256": "e9b4f63feb6bf484bed828a513dab97fb38a328909a664fa6dd1da825fe3b6eb"
+   "sha256": "32bf99e885f6f08386166cef673655d2579e74a3e879d20f7a18fe2c394a078e"
   },
   "points.gif": {
    "width": 600,
    "colors": 160,
-   "mb": 0.2,
+   "mb": 0.22,
    "frames": 10,
    "fps": 1.1,
-   "sha256": "2ce4b141b9c8191ec9af4dc3e19d2b358f18a299d15e97754442f89eb82d01d7"
+   "sha256": "4481814d36fc68e9396d1874e3fd79bce39ada0b895e428e297f7eaec24e5389"
+  },
+  "stopturn.gif": {
+   "width": 800,
+   "colors": 160,
+   "mb": 0.58,
+   "frames": 77,
+   "fps": 12.5,
+   "sha256": "4bae2082f1b578b1c0620c39ca85e4cd2d6597c32f9a72e1abcabc1ba1881571"
   },
   "overview.jpg": {
-   "kb": 211,
-   "sha256": "7e38121a35c7105261d3e0c4b72f3b399485ae20b400ce390f83041de0cfb67d"
+   "kb": 205,
+   "sha256": "f898d9123a0091536032c7e9885f1d3ab9c97d468d9defc2cf39626829a9f884"
   },
   "map3d.jpg": {
-   "kb": 144,
-   "sha256": "3b1f85e24b6e62bb530f48b289a27ef69e7992ec61c9c9cf380768e860469b04"
+   "kb": 142,
+   "sha256": "5a86d71bbc1ce856e1c3afe1c19a523be8e59c6b2efad6b909782ac0780a62d3"
   },
   "topdown.jpg": {
-   "kb": 194,
-   "sha256": "98f1a63405e8a7e60a296fd190b04633ba667f1c3abebee2f027025c273d4294"
+   "kb": 191,
+   "sha256": "c861959e3bf92b5ee76c417eb5ef93b813d261de4279298eb240c2ee4d5b1b32"
   },
   "closeup.jpg": {
    "kb": 215,
-   "sha256": "f009f8d06d6c947d6e0d552774ddfc28172a05c3e825c11f28f606a2338c3ca4"
+   "sha256": "a584c039fde442f10e3b667a6ecfcb83eddd2560b0ce9a2dc272976296f46367"
   },
   "tiers.jpg": {
-   "kb": 115,
-   "sha256": "641b67a3c9e905904eb109ebd1a13cec4aeb51d51609c4e74a749195d2657c9f"
+   "kb": 116,
+   "sha256": "e3320d371f11b52f72a0a84b0b559715695fbc8242192a7d610b5da8ade76cdc"
   }
  },
+ "stopturn": [
+  {
+   "kind": "stop",
+   "behaviour": "stop_and_go",
+   "at_s": 39.16,
+   "xy": [
+    0.85,
+    -2.15
+   ],
+   "id": "ped_5",
+   "t0": 37.56,
+   "t1": 41.36,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    10.151158693468114,
+    2.1485036594577784,
+    6.272609706767412
+   ],
+   "target": [
+    0.8516323715006052,
+    2.1485036594577784,
+    1.0
+   ],
+   "fov": 0.8
+  },
+  {
+   "kind": "turn",
+   "behaviour": "sudden_turn",
+   "at_s": 41.8,
+   "xy": [
+    4.65668175004699,
+    4.056287677576105
+   ],
+   "id": "ped_6",
+   "t0": 40.2,
+   "t1": 44.0,
+   "every_ms": 80,
+   "blocked": 0.0,
+   "eye": [
+    14.64114700678978,
+    -4.608206682237504,
+    6.272609706767412
+   ],
+   "target": [
+    5.34162068482227,
+    -4.608206682237504,
+    1.0
+   ],
+   "fov": 0.8
+  }
+ ],
+ "obstacle_tiles": [
+  {
+   "file": "obstacles/racks.jpg",
+   "caption": "Racks with boxes, Factory",
+   "kb": 224,
+   "sha256": "a2d8f6786578909859f884708893b6976334a936673f5bcd281d7c378a9000a2"
+  },
+  {
+   "file": "obstacles/stacks.jpg",
+   "caption": "Pallet and carton stacks, Factory",
+   "kb": 224,
+   "sha256": "023e935ba6aa5bfa687963378f2694e7b93d667c5bcdef91bd0434c5c346a5b6"
+  },
+  {
+   "file": "obstacles/people_walking.jpg",
+   "caption": "People walking, Factory",
+   "kb": 213,
+   "sha256": "24057c4cead26b14eb56c3ad75d0a1bf764cc132c4292162aa3319e39e48c242"
+  }
+ ],
  "runs": {
   "hard": {
-   "seconds": 165.1,
-   "manifest_sha256": "8159fb146cbb6a04e024393d1bf039d0f83200b360abb94f714279e8247896dd"
+   "seconds": 57.0,
+   "manifest_sha256": "c34c93f99ddc6030639982fd4430786b2bd6914804c3e4b180c0e08d32ca859b"
   },
   "dynamic": {
-   "seconds": 26.7,
-   "manifest_sha256": "5e355064ea402fa62d1febed12841ffd9a76d64cf733aed636a918fdfdb343a3"
+   "seconds": 5.0,
+   "manifest_sha256": "1c206f0dd55da50277e795d86d35b3d304144a2a6c5e79c6327c7878cd653121"
   },
   "static": {
-   "seconds": 25.7,
-   "manifest_sha256": "8ea0ce5f523a8c44d2b01d9fe2fc56fb2e77f62ce5d6eefd7a7785300dbdd9bf"
+   "seconds": 4.3,
+   "manifest_sha256": "e30d5d927517ff20e1544ec5b06bcf7d37af10dc6a787d5cb6ad165c2d811aa5"
   }
  },
  "hero": {

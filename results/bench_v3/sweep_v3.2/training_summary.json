@@ -1,0 +1,106 @@
+{
+  "failed": [],
+  "jobs": 2000,
+  "per_world": {
+    "factory": {
+      "behaviour_counts": {
+        "lane": 24,
+        "stop_and_go": 502,
+        "sudden_turn": 550,
+        "wandering": 424
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "lane/cart": 8
+      },
+      "fixed_count": 8,
+      "passed": 500,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 17.95,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 0,
+      "seconds_median": 21.29,
+      "seeds": 500,
+      "v31_blocked_pair_seeds": 0
+    },
+    "park": {
+      "behaviour_counts": {
+        "bay_vehicle": 6,
+        "stop_and_go": 500,
+        "sudden_turn": 573,
+        "wandering": 421
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "bay_vehicle/van": 9
+      },
+      "fixed_count": 8,
+      "passed": 500,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 17.99,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 0,
+      "seconds_median": 62.65,
+      "seeds": 500,
+      "v31_blocked_pair_seeds": 0
+    },
+    "room": {
+      "behaviour_counts": {
+        "stop_and_go": 2,
+        "stop_and_turn": 493,
+        "wandering": 5
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "stop_and_turn/pedestrian": 7
+      },
+      "fixed_count": 5,
+      "passed": 500,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 17.99,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 7,
+      "seconds_median": 9.84,
+      "seeds": 500,
+      "v31_blocked_pair_seeds": 0
+    },
+    "t": {
+      "behaviour_counts": {
+        "lane": 226,
+        "stop_and_go": 500,
+        "sudden_turn": 528,
+        "wandering": 246
+      },
+      "empty_slot_seeds": 0,
+      "empty_slots": {},
+      "fallbacks": {
+        "lane/cart": 3
+      },
+      "fixed_count": 9,
+      "passed": 500,
+      "r7a_max_s": 4.0,
+      "r7b_all_clean": true,
+      "r7c_longest_route_m": 15.85,
+      "r7c_over_18m": 0,
+      "required_slot_fallback_seeds": 0,
+      "seconds_median": 9.83,
+      "seeds": 500,
+      "v31_blocked_pair_seeds": 0
+    }
+  },
+  "provenance": {
+    "built_from": [
+      "training_before_d33_d34.jsonl: 2000 job(s)",
+      "training_fixed_9.jsonl: 36 job(s)"
+    ],
+    "jobs_after_merge": 2000,
+    "rule": "later file wins for the same (world, seed)"
+  },
+  "strict": false
+}

@@ -284,6 +284,219 @@
     ]
    ],
    "yaw_rad": 0.0
+  },
+  {
+   "behaviour": "stop_and_go",
+   "id": "ped_5",
+   "kind": "pedestrian",
+   "loop_period_s": 18.4301,
+   "motion": {
+    "dwell_s": [
+     3.9801,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "period_s": 18.4301,
+    "phase_s": 14.1452,
+    "speeds_mps": [
+     1.3551,
+     1.3551,
+     1.3551,
+     0.5361,
+     1.2891,
+     0.5828,
+     0.5828,
+     0.9927,
+     0.9927
+    ],
+    "type": "schedule",
+    "waypoints": [
+     [
+      0.85,
+      -2.15
+     ],
+     [
+      2.05,
+      -1.05
+     ],
+     [
+      2.15,
+      -0.45
+     ],
+     [
+      2.0608,
+      -0.3013
+     ],
+     [
+      2.3894,
+      -0.6861
+     ],
+     [
+      0.7142,
+      -2.5862
+     ],
+     [
+      2.05,
+      -1.05
+     ],
+     [
+      2.5161,
+      0.5849
+     ],
+     [
+      2.05,
+      -1.05
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.3551,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     0.85,
+     -2.15
+    ],
+    [
+     2.05,
+     -1.05
+    ],
+    [
+     2.15,
+     -0.45
+    ],
+    [
+     2.0608,
+     -0.3013
+    ],
+    [
+     2.3894,
+     -0.6861
+    ],
+    [
+     0.7142,
+     -2.5862
+    ],
+    [
+     2.05,
+     -1.05
+    ],
+    [
+     2.5161,
+     0.5849
+    ],
+    [
+     2.05,
+     -1.05
+    ]
+   ]
+  },
+  {
+   "behaviour": "sudden_turn",
+   "id": "ped_6",
+   "kind": "pedestrian",
+   "loop_period_s": 2.7719,
+   "motion": {
+    "dwell_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "period_s": 2.7719,
+    "phase_s": 9.7377,
+    "speeds_mps": [
+     0.9506,
+     1.4671,
+     1.1777
+    ],
+    "type": "schedule",
+    "waypoints": [
+     [
+      5.8795,
+      5.0043
+     ],
+     [
+      4.65,
+      4.05
+     ],
+     [
+      5.5673,
+      4.9132
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.4671,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     5.8795,
+     5.0043
+    ],
+    [
+     4.65,
+     4.05
+    ],
+    [
+     5.5673,
+     4.9132
+    ]
+   ]
+  },
+  {
+   "behaviour": "wandering",
+   "id": "ped_7",
+   "kind": "pedestrian",
+   "loop_period_s": 12.2539,
+   "motion": {
+    "lead_m": 0.0,
+    "period_s": 12.2539,
+    "speed_mps": 0.7815,
+    "type": "loop",
+    "waypoints": [
+     [
+      15.3842,
+      -5.486
+     ],
+     [
+      13.4573,
+      -4.9712
+     ],
+     [
+      10.7187,
+      -4.4126
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 0.7815,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     15.3842,
+     -5.486
+    ],
+    [
+     13.4573,
+     -4.9712
+    ],
+    [
+     10.7187,
+     -4.4126
+    ]
+   ]
   }
  ],
  "arena": {
@@ -330,6 +543,21 @@
     "closest_approach_to_route_m": 1.863,
     "hidden_from_start_at_t0": true,
     "id": "cart_1"
+   },
+   {
+    "closest_approach_to_route_m": 4.209,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_5"
+   },
+   {
+    "closest_approach_to_route_m": 6.121,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_6"
+   },
+   {
+    "closest_approach_to_route_m": 4.307,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_7"
    }
   ],
   "astar_length_m": 9.812,
@@ -944,6 +1172,7 @@
   "goal_tolerance_m": 0.4,
   "horizon_steps": 150
  },
+ "r7c_v31_blocked_pairs": [],
  "route_waypoints": [
   [
    6.35,
@@ -968,10 +1197,10 @@
   "min_collider_width_m": 0.1,
   "route_clearance_m": 0.4
  },
- "schema": "dns-bench-world-v3.1",
+ "schema": "dns-bench-world-v3.2",
  "seed": 1,
- "sha256": "8159fb146cbb6a04e024393d1bf039d0f83200b360abb94f714279e8247896dd",
- "spec_version": "3.1",
+ "sha256": "c34c93f99ddc6030639982fd4430786b2bd6914804c3e4b180c0e08d32ca859b",
+ "spec_version": "3.2",
  "start_xy": [
   6.35,
   -2.05
@@ -1181,6 +1410,23 @@
  "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
  "tier": "hard",
  "title": "Factory",
+ "v32_slots": [
+  {
+   "id": "ped_5",
+   "planned": "stop_and_go/pedestrian",
+   "seated": "stop_and_go/pedestrian"
+  },
+  {
+   "id": "ped_6",
+   "planned": "sudden_turn/pedestrian",
+   "seated": "sudden_turn/pedestrian"
+  },
+  {
+   "id": "ped_7",
+   "planned": "lane/cart",
+   "seated": "wandering/pedestrian"
+  }
+ ],
  "webots": {
   "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
   "asset_url_form": "raw",

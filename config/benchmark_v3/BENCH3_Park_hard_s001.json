@@ -197,6 +197,195 @@
     ]
    ],
    "yaw_rad": 0.0
+  },
+  {
+   "behaviour": "stop_and_go",
+   "id": "ped_5",
+   "kind": "pedestrian",
+   "loop_period_s": 10.9939,
+   "motion": {
+    "dwell_s": [
+     2.0907,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "period_s": 10.9939,
+    "phase_s": 10.2001,
+    "speeds_mps": [
+     0.9606,
+     1.4028,
+     0.6684,
+     0.9721,
+     0.9787
+    ],
+    "type": "schedule",
+    "waypoints": [
+     [
+      2.05,
+      0.65
+     ],
+     [
+      2.6714,
+      2.5051
+     ],
+     [
+      2.496,
+      0.9029
+     ],
+     [
+      3.5132,
+      2.7078
+     ],
+     [
+      2.0564,
+      0.7758
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.4028,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     2.05,
+     0.65
+    ],
+    [
+     2.6714,
+     2.5051
+    ],
+    [
+     2.496,
+     0.9029
+    ],
+    [
+     3.5132,
+     2.7078
+    ],
+    [
+     2.0564,
+     0.7758
+    ]
+   ]
+  },
+  {
+   "behaviour": "sudden_turn",
+   "id": "ped_6",
+   "kind": "pedestrian",
+   "loop_period_s": 3.3114,
+   "motion": {
+    "dwell_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "period_s": 3.3114,
+    "phase_s": 1.8575,
+    "speeds_mps": [
+     1.1701,
+     0.9367,
+     1.1409
+    ],
+    "type": "schedule",
+    "waypoints": [
+     [
+      8.955,
+      -5.577
+     ],
+     [
+      9.95,
+      -6.95
+     ],
+     [
+      9.5269,
+      -5.7771
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.1701,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     8.955,
+     -5.577
+    ],
+    [
+     9.95,
+     -6.95
+    ],
+    [
+     9.5269,
+     -5.7771
+    ]
+   ]
+  },
+  {
+   "behaviour": "wandering",
+   "id": "ped_7",
+   "kind": "pedestrian",
+   "loop_period_s": 5.6903,
+   "motion": {
+    "lead_m": 0.0,
+    "period_s": 5.6903,
+    "speed_mps": 1.1742,
+    "type": "loop",
+    "waypoints": [
+     [
+      17.1342,
+      1.3894
+     ],
+     [
+      16.8557,
+      0.9139
+     ],
+     [
+      17.2443,
+      -1.3124
+     ],
+     [
+      17.0754,
+      0.4758
+     ],
+     [
+      16.8897,
+      1.9378
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.1742,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     17.1342,
+     1.3894
+    ],
+    [
+     16.8557,
+     0.9139
+    ],
+    [
+     17.2443,
+     -1.3124
+    ],
+    [
+     17.0754,
+     0.4758
+    ],
+    [
+     16.8897,
+     1.9378
+    ]
+   ]
   }
  ],
  "arena": {
@@ -243,6 +432,21 @@
     "closest_approach_to_route_m": 1.195,
     "hidden_from_start_at_t0": false,
     "id": "van_1"
+   },
+   {
+    "closest_approach_to_route_m": 1.432,
+    "hidden_from_start_at_t0": false,
+    "id": "ped_5"
+   },
+   {
+    "closest_approach_to_route_m": 6.786,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_6"
+   },
+   {
+    "closest_approach_to_route_m": 4.415,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_7"
    }
   ],
   "astar_length_m": 16.312,
@@ -885,6 +1089,7 @@
   "goal_tolerance_m": 0.4,
   "horizon_steps": 150
  },
+ "r7c_v31_blocked_pairs": [],
  "route_waypoints": [
   [
    2.65,
@@ -909,10 +1114,10 @@
   "min_collider_width_m": 0.1,
   "route_clearance_m": 0.4
  },
- "schema": "dns-bench-world-v3.1",
+ "schema": "dns-bench-world-v3.2",
  "seed": 1,
- "sha256": "275bcc899ebf5ed9e8a67020f3d4c68e70b41a6690bc8c2f3bfaae2fab48fd1e",
- "spec_version": "3.1",
+ "sha256": "dd00a452910bb54621231b16eb7cc064a7588838476a960a513b937cbd2fefda",
+ "spec_version": "3.2",
  "start_xy": [
   2.65,
   -0.65
@@ -1146,6 +1351,23 @@
  "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
  "tier": "hard",
  "title": "Park",
+ "v32_slots": [
+  {
+   "id": "ped_5",
+   "planned": "stop_and_go/pedestrian",
+   "seated": "stop_and_go/pedestrian"
+  },
+  {
+   "id": "ped_6",
+   "planned": "sudden_turn/pedestrian",
+   "seated": "sudden_turn/pedestrian"
+  },
+  {
+   "id": "ped_7",
+   "planned": "bay_vehicle/van",
+   "seated": "wandering/pedestrian"
+  }
+ ],
  "webots": {
   "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
   "asset_url_form": "raw",

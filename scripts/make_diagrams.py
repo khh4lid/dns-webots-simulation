@@ -17,6 +17,7 @@ Usage::
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -101,7 +102,8 @@ def architecture() -> tuple[str, int, int]:
         '<div class="subtitle">One loop every 0.2 s: the world, the drone, its LiDAR and a navigation method. '
         'Every episode is logged and scored the same way.</div>',
         box(*a, "Webots world", ["four worlds matched to the benchmark", "new layout every seed",
-                                 "new start and goal every episode", "walking people, a driving van"], GREEN,
+                                 "new start and goal every episode",
+                                 "walking people, a driving van"], GREEN,
             step=1, chips=chip("Khaled", GREEN)),
         box(*b, "Quadrotor", ["Webots physics, 8 ms", "autopilot at 125 Hz", "flies at 1.0 m, fixed heading"],
             BLUE, step=2),
@@ -162,8 +164,8 @@ OBJECTIVES = [
     ("O1", "LiDAR only", "No camera, no map, no extra sensor at test time.", ["Tao Wan", "Spencer"], SKY),
     ("O2", "Dynamic tasks", "A new start and goal every episode and a new layout every seed, in four "
      "benchmark worlds.", ["Khaled", "Raina"], GREEN),
-    ("O3", "Hard moving obstacles", "Walkers from behind cover or from behind the drone, and moving "
-     "vehicles; each case reported on its own.", ["Khaled", "Spencer"], RED),
+    ("O3", "Hard moving obstacles", "Walkers from behind, from cover, who stop or turn suddenly, "
+     "and moving vehicles; each case reported on its own.", ["Khaled", "Spencer"], RED),
     ("O4", "A better PPO", "Beats the Phase 1 PPO and A*/RRT on worlds it never trained on.", ["Spencer", "Ariana"],
      ORANGE),
     ("O5", "Benchmark-grade evaluation", "300 episodes, 150 steps, success at 0.4 m and 1 m, with intervals.",
@@ -221,7 +223,9 @@ ROWS = [
     ("Learning", "D3QN, 8 discrete actions", "PPO, continuous velocity commands"),
     ("Start and goal", "goal fixed at (10, 0)", "new start and goal every episode"),
     ("Obstacle layout", "fixed per scene", "new layout every seed"),
-    ("Moving obstacles", "2–4 pedestrians on fixed paths", "2–4 walkers on new paths, one from behind, a vehicle"),
+    ("Moving obstacles", "2–4 pedestrians on fixed paths",
+     "5–9 at rush hour: one from behind, walkers who stop and turn, "
+     "a vehicle in 3 of the 4 worlds"),
     ("Tested on", "the 4 scenes it trained on", "test seeds never used in training"),
     ("Success", "within 1 m", "within 0.4 m, and within 1 m as theirs"),
     ("Statistics", "point estimates only", "Wilson intervals, Holm-corrected tests"),
@@ -325,11 +329,40 @@ def team() -> tuple[str, int, int]:
 DIAGRAMS = {"architecture": architecture, "objectives": objectives, "benchmark": benchmark, "team": team}
 
 
+#: Where to find Chrome. DNS_CHROME wins; then the usual places on each
+#: platform; then Playwright's own Chromium, which is what makes this run on a
+#: machine with no Chrome installed at all.
+CHROME_CANDIDATES = (
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+)
+
+
+def chrome_path() -> str | None:
+    """An explicit Chrome to use, or None to let Playwright pick its own."""
+    override = os.environ.get("DNS_CHROME")
+    if override:
+        if not Path(override).is_file():
+            raise SystemExit(f"DNS_CHROME={override} is not a file")
+        return override
+    for candidate in CHROME_CANDIDATES:
+        if Path(candidate).is_file():
+            return candidate
+    return None
+
+
 def render(names):
     from playwright.sync_api import sync_playwright
     OUT.mkdir(parents=True, exist_ok=True)
+    executable = chrome_path()
+    launch: dict = {"args": ["--no-sandbox"]}
+    if executable:
+        launch["executable_path"] = executable
+    print(f"[diagrams] browser: {executable or "Playwright's bundled Chromium"}")
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        browser = p.chromium.launch(**launch)
         for name in names:
             html, w, h = DIAGRAMS[name]()
             pg = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1.25)

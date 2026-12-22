@@ -62,6 +62,9 @@ print("generating seed 1 of every world ...")
 WORLDS = {key: build.generate(key, 1) for key in DESIGNS}
 FACTS = {key: build.audit(world) for key, world in WORLDS.items()}
 PAPER_PEDESTRIANS = {"factory": 3, "room": 2, "t": 4, "park": 3}   # TVT 2026, p. 8
+#: The fixed hard-tier count per world (R8). The Office carries one combined
+#: stop_and_turn walker and no optional slot (D-30).
+HARD_COUNTS = {"t": 9, "factory": 8, "room": 5, "park": 8}
 
 
 def load_director():
@@ -251,16 +254,16 @@ def _():
             assert closest >= 0.6 - 1e-9, (key, label, round(closest, 3))
 
 
-@test("the manifest records all ten pairs under schema v3.1")
+@test("the manifest records all ten pairs under schema v3.2")
 def _():
     # Breaks: Spencer's runner and Ariana's planners, which read the episodes
     # from the manifest rather than re-running the generator.
     import benchworlds
-    assert benchworlds.SCHEMA == "dns-bench-world-v3.1", benchworlds.SCHEMA
+    assert benchworlds.SCHEMA == "dns-bench-world-v3.2", benchworlds.SCHEMA
     for key, world in WORLDS.items():
         for tier in TIERS:
             body = json.loads(manifest_path(world, tier).read_text(encoding="utf8"))
-            assert body["schema"] == "dns-bench-world-v3.1", key
+            assert body["schema"] == "dns-bench-world-v3.2", key
             assert body["pairs_per_seed"] == build.PAIRS_PER_SEED, key
             episodes = body["episodes"]
             assert len(episodes) == build.PAIRS_PER_SEED, (key, tier)
@@ -524,7 +527,11 @@ def _():
         assert static == [], key
         assert len(dynamic) == PAPER_PEDESTRIANS[key], (key, len(dynamic))
         assert all(a.kind == "pedestrian" for a in dynamic), key
-        assert hard[:len(dynamic)] == dynamic and len(hard) == len(dynamic) + 2, key
+        assert hard[:len(dynamic)] == dynamic, key
+        # v3.1's two extras plus v3.2's fixed slots (R8, D-30).
+        assert len(hard) == HARD_COUNTS[key], (key, len(hard))
+        assert len(hard) == (len(dynamic) + len(world.design.extras)
+                             + len(world.design.extras_v32)), key
         assert any(a.behaviour == "overtaking" for a in hard[len(dynamic):]), key
         speeds = [a.speed for a in dynamic]
         assert all(0.5 <= s <= 1.5 for s in speeds), (key, speeds)   # benchmark range, p. 8
@@ -638,7 +645,10 @@ def _():
     for key, world in WORLDS.items():
         text = wbt_path(world, "hard").read_text(encoding="utf8")
         args = re.findall(r'"--trajectory=([^"]+)"\s*"--speed=([^"]+)"', text)
-        walkers = [a for a in world.agents_for("hard") if a.kind == "pedestrian"]
+        # A `schedule` walker is driven by controllers/dns_pedestrian instead,
+        # and carries --schedule; it is checked just below.
+        walkers = [a for a in world.agents_for("hard")
+                   if a.kind == "pedestrian" and a.motion != "schedule"]
         assert len(args) == len(walkers), key
         for (trajectory, speed), agent in zip(args, walkers):
             # Parsed the way projects/humans/pedestrian/controllers/pedestrian.py does.
@@ -647,6 +657,37 @@ def _():
             assert len(points) == len(expected) >= 2, key
             assert max(math.dist(p, q) for p, q in zip(points, expected)) < 1e-4, (key, agent.id)
             assert abs(float(speed) - agent.speed) < 1e-4, (key, agent.id)
+
+
+@test("the scene director carries every scheduled walker, with no controller")
+def _():
+    # Breaks: a schedule walker left on Webots' own pedestrian controller,
+    # which takes one speed and no pauses, or on a controller name Webots
+    # cannot resolve for a PROTO loaded from a raw URL, which leaves it
+    # standing still (D-35). Either way it is not where the collision test and
+    # the ray caster think it is.
+    for key, world in WORLDS.items():
+        text = wbt_path(world, "hard").read_text(encoding="utf8")
+        scheduled = [a for a in world.agents_for("hard") if a.motion == "schedule"]
+        assert text.count('controller ""') == len(scheduled), key
+        assert "dns_pedestrian" not in text, key
+        found = re.search(r'customData "((?:\\.|[^"\\])*)"', text)
+        assert found is not None, key
+        spec = json.loads(found.group(1).encode().decode("unicode_escape"))
+        plans = [e["motion"] for e in spec["agents"]
+                 if e["motion"].get("type") == "schedule"]
+        assert len(plans) == len(scheduled), (key, len(plans), len(scheduled))
+        for plan, agent in zip(plans, scheduled):
+            expected = [(x, -y) for x, y in agent.waypoints]
+            assert len(plan["waypoints"]) == len(expected), (key, agent.id)
+            assert max(math.dist(p, q) for p, q in zip(plan["waypoints"], expected)) < 1e-4, \
+                (key, agent.id)
+            assert len(plan["speeds_mps"]) == len(agent.speeds), (key, agent.id)
+            assert max(abs(a - b) for a, b in zip(plan["speeds_mps"], agent.speeds)) < 1e-6, \
+                (key, agent.id)
+            assert max(abs(a - b) for a, b in zip(plan["dwell_s"], agent.dwells)) < 1e-6, \
+                (key, agent.id)
+            assert abs(plan["phase_s"] - agent.phase) < 1e-6, (key, agent.id)
 
 
 @test("the scene director moves vehicles on the manifest's paths")
@@ -668,12 +709,18 @@ def _():
     for key, world in WORLDS.items():
         text = wbt_path(world, "hard").read_text(encoding="utf8")
         found = re.search(r'customData "((?:\\.|[^"\\])*)"', text)
-        vehicles = [a for a in world.agents_for("hard") if a.kind != "pedestrian"]
-        if not vehicles:
+        # The director also carries the scheduled walkers now (D-35); those are
+        # checked by the test above. Here only the vehicles are compared, and
+        # they keep their place at the head of the list.
+        vehicles = [a for a in world.agents_for("hard")
+                    if a.kind != "pedestrian" and a.motion != "schedule"]
+        driven = [a for a in world.agents_for("hard")
+                  if a.kind != "pedestrian" or a.motion == "schedule"]
+        if not driven:
             assert found is None, key
             continue
         payload = json.loads(found.group(1).encode().decode("unicode_escape"))
-        assert len(payload["agents"]) == len(vehicles), key
+        assert len(payload["agents"]) == len(driven), key
         for entry, agent in zip(payload["agents"], vehicles):
             expected = [(x, -y) for x, y in agent.waypoints]
             assert max(math.dist(p, q) for p, q in zip(entry["waypoints"], expected)) < 1e-4
@@ -701,6 +748,413 @@ def _():
         for c in world.colliders:
             ref = np.minimum(ref, c.placed().surface_distance(pts))
         assert float(np.abs(world.space.clearance(pts) - ref).max()) < 1e-12, key
+
+
+# ---------------------------------------------------------------------------
+# the schedule motion (C1, D-20)
+# ---------------------------------------------------------------------------
+#: A four-corner circuit with a slow segment, a fast segment and two pauses.
+_SCHED_WPS = [(0.0, 0.0), (3.0, 0.0), (3.0, 2.0), (1.0, 2.5)]
+_SCHED_SPEEDS = [0.6, 1.4, 0.9, 1.25]
+_SCHED_DWELL = [2.0, 0.0, 3.5, 0.0]
+
+
+@test("a schedule with no pauses and one speed is exactly a constant-speed loop")
+def _():
+    # Breaks: the new motion drifting from loop_position, which would make every
+    # existing walker's path depend on which code path drew it.
+    speeds = [1.1] * len(_SCHED_WPS)
+    zero = [0.0] * len(_SCHED_WPS)
+    worst = max(math.dist(model.schedule_position(_SCHED_WPS, speeds, zero, 0.0, t),
+                          model.loop_position(_SCHED_WPS, 1.1, t))
+                for t in np.arange(0.0, 40.0, 0.01))
+    assert worst <= 1e-9, worst
+
+
+@test("a scheduled walker's position is continuous in time")
+def _():
+    # Breaks: a walker teleporting at a waypoint or at the end of a pause, which
+    # the LiDAR would see as an obstacle appearing from nowhere.
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    step = 1e-4
+    ceiling = max(_SCHED_SPEEDS) * step + 1e-9
+    for k in range(int(2.0 * period / step)):
+        t = k * step
+        gap = math.dist(model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t),
+                        model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t + step))
+        assert gap <= ceiling, (t, gap)
+
+
+@test("the schedule period is every segment plus every pause, and the motion repeats")
+def _():
+    # Breaks: period_s in the manifest disagreeing with the motion, so W2 would
+    # compare the checker against the wrong phase of the cycle.
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    expected = sum(_SCHED_DWELL) + sum(
+        math.dist(_SCHED_WPS[i], _SCHED_WPS[(i + 1) % len(_SCHED_WPS)]) / _SCHED_SPEEDS[i]
+        for i in range(len(_SCHED_WPS)))
+    assert abs(period - expected) <= 1e-12, (period, expected)
+    worst = max(math.dist(model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t),
+                          model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t + period))
+                for t in np.arange(0.0, 20.0, 0.01))
+    assert worst <= 1e-12, worst
+
+
+@test("a pause holds the waypoint and the incoming heading, then turns")
+def _():
+    # Breaks: the sudden turn. If the heading changed during the pause, or the
+    # walker crept, there would be no stop and no turn for the drone to meet.
+    leave = math.dist(_SCHED_WPS[0], _SCHED_WPS[1]) / _SCHED_SPEEDS[0]
+    arrive = leave + math.dist(_SCHED_WPS[1], _SCHED_WPS[2]) / _SCHED_SPEEDS[1]
+    incoming = math.atan2(_SCHED_WPS[2][1] - _SCHED_WPS[1][1],
+                          _SCHED_WPS[2][0] - _SCHED_WPS[1][0])
+    outgoing = math.atan2(_SCHED_WPS[3][1] - _SCHED_WPS[2][1],
+                          _SCHED_WPS[3][0] - _SCHED_WPS[2][0])
+    for offset in (0.01, 1.0, 3.49):
+        x, y, heading, paused = model.schedule_state(
+            _SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, arrive + offset)
+        assert paused, offset
+        assert math.dist((x, y), _SCHED_WPS[2]) <= 1e-12, offset
+        assert abs(heading - incoming) <= 1e-12, offset
+    _x, _y, heading, paused = model.schedule_state(
+        _SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, arrive + _SCHED_DWELL[2] + 1e-6)
+    assert not paused
+    assert abs(heading - outgoing) <= 1e-9, (heading, outgoing)
+    # A zero pause is no pause: the walker must not stand at waypoint 1.
+    assert not model.schedule_state(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL,
+                                    0.0, leave + 1e-9)[3]
+
+
+def load_pedestrian():
+    """Import the scheduled-pedestrian controller as a module, by path."""
+    path = (PROJECT_ROOT / "controllers" / "dns_pedestrian" / "dns_pedestrian.py")
+    stub = types.ModuleType("controller")
+    stub.Supervisor = object
+    sys.modules.setdefault("controller", stub)
+    spec = importlib.util.spec_from_file_location("dns_pedestrian_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@test("the pedestrian controller's schedule matches the model's to 1e-6 m")
+def _():
+    # Breaks: the walker in Webots standing somewhere other than where the
+    # collision test, the ray caster and W2 all think it is. The controller
+    # cannot import the generator, so the function is copied; this is what
+    # keeps the two copies honest.
+    walker = load_pedestrian()
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    assert abs(walker.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+               - period) <= 1e-12
+    worst = 0.0
+    worst_heading = 0.0
+    for t in np.arange(0.0, 2.0 * period, 0.01):
+        mx, my, mh, mp = model.schedule_state(_SCHED_WPS, _SCHED_SPEEDS,
+                                              _SCHED_DWELL, 0.7, float(t))
+        cx, cy, ch, cp = walker.schedule_state(_SCHED_WPS, _SCHED_SPEEDS,
+                                               _SCHED_DWELL, 0.7, float(t))
+        worst = max(worst, math.dist((mx, my), (cx, cy)))
+        worst_heading = max(worst_heading, abs(mh - ch))
+        assert mp == cp, t
+    assert worst <= 1e-6, worst
+    assert worst_heading <= 1e-9, worst_heading
+
+
+@test("the controller's gait is driven by distance, so a pause stops the legs")
+def _():
+    # Breaks: a paused walker sliding or skating -- the gait advancing while the
+    # body is still, or a slow segment walked with a fast stride.
+    walker = load_pedestrian()
+    args = (_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0)
+    # distance never decreases, and matches the path length actually covered
+    previous = -1.0
+    for t in np.arange(0.0, 30.0, 0.05):
+        here = walker.schedule_distance(*args, float(t))
+        assert here >= previous - 1e-12, t
+        previous = here
+    # during the 3.5 s pause at waypoint 2 the distance is constant
+    leave = math.dist(_SCHED_WPS[0], _SCHED_WPS[1]) / _SCHED_SPEEDS[0]
+    arrive = leave + math.dist(_SCHED_WPS[1], _SCHED_WPS[2]) / _SCHED_SPEEDS[1]
+    held = {round(walker.schedule_distance(*args, arrive + d), 9)
+            for d in (0.05, 1.0, 2.0, 3.4)}
+    assert len(held) == 1, held
+    # and over one period it advances by exactly the perimeter
+    perimeter = model.loop_lengths(_SCHED_WPS)[1]
+    period = model.schedule_period(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL)
+    grew = (walker.schedule_distance(*args, period + 1.3)
+            - walker.schedule_distance(*args, 1.3))
+    assert abs(grew - perimeter) <= 1e-9, (grew, perimeter)
+
+
+@test("phase_s shifts a schedule in time and nothing else")
+def _():
+    # Breaks: two scheduled walkers seeded with different phases no longer being
+    # the same walk, so a seed's movers could not be reasoned about one at a time.
+    worst = max(math.dist(model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 1.7, t),
+                          model.schedule_position(_SCHED_WPS, _SCHED_SPEEDS, _SCHED_DWELL, 0.0, t + 1.7))
+                for t in np.arange(0.0, 20.0, 0.02))
+    assert worst <= 1e-12, worst
+
+
+# ---------------------------------------------------------------------------
+# the v3.2 stream-4 mover pass (D-22), exercised with the switch forced on
+# ---------------------------------------------------------------------------
+#: Worlds built with the stream-4 pass on, cached: generating one costs
+#: seconds to minutes, and five tests read the same ones.
+V32_WORLDS: dict = {}   # keyed by (pass_on, key, seed)
+#: All four worlds: the Car Park is the only one with an R7c patch and the
+#: Office the only one with `stop_and_turn`, so leaving either out would leave
+#: a rule untested. Affordable now that the tracks are vectorised (D-32).
+V32_KEYS = ("t", "factory", "room", "park")
+
+
+def _generate_with(key: str, seed: int, pass_on: bool):
+    cache = V32_WORLDS.setdefault(pass_on, {})
+    if (key, seed) not in cache:
+        was = build.V32_MOVERS
+        build.V32_MOVERS = pass_on
+        try:
+            cache[(key, seed)] = build.generate(key, seed)
+        finally:
+            build.V32_MOVERS = was
+    return cache[(key, seed)]
+
+
+def with_v32(key: str, seed: int = 1):
+    """Generate ``key`` with the stream-4 pass on, whatever the default is."""
+    return _generate_with(key, seed, True)
+
+
+def without_v32(key: str, seed: int = 1):
+    """Generate ``key`` with the stream-4 pass off: the v3.1 mover set.
+
+    The pass is on by default since the spec became 3.2, so the identity test
+    needs this to have anything to compare against.
+    """
+    return _generate_with(key, seed, False)
+
+
+@test("a raw scan record keeps inf, the 12 sectors and the ray-cast truth")
+def _():
+    # Breaks: Step 7, and with it the only record that could name the beam
+    # behind a spike. The archived lidar.npz files hold packed sectors only,
+    # which is why the 0.0536 m reading cannot be traced; and the capture
+    # client's inf -> 0.0 defect is exactly what writing a no-return as a
+    # distance looks like.
+    from tests.raw_scan import RESOLUTION, RawScanLog
+
+    key = "t"
+    world = WORLDS[key]
+    manifest = json.loads(manifest_path(world, "hard").read_text(encoding="utf8"))
+    log = RawScanLog(manifest, "test")
+    # A scan with real returns, a no-return beam and a beam at exactly the
+    # range limit, taken at pair 0's start.
+    origin = tuple(manifest["start_xy"])
+    image = list(build.np.full(RESOLUTION, 3.5))
+    image[7] = float("inf")
+    image[11] = 5.0
+    log.add(image, 1.4, origin, yaw=0.0, tag="probe")
+    frame = log.frames[0]
+    assert frame["range_m"].dtype == np.float32
+    assert not np.isfinite(frame["range_m"][7]), "inf was not kept"
+    assert frame["no_return"][7] and frame["no_return"].sum() == 1
+    assert frame["sector_range_m"].size == 12 and frame["sector_valid"].dtype == bool
+    assert frame["truth_range_m"].size == 12 and frame["truth_valid"].dtype == bool
+    assert (frame["sector_range_m"] >= 0.0).all()
+    assert (frame["sector_range_m"] <= model.LIDAR_RANGE_M + 1e-9).all()
+    assert abs(frame["t_s"] - 1.4) < 1e-12
+    # The written file round-trips, and carries the manifest it was taken from.
+    out = PROJECT_ROOT / "results" / "bench_v3" / "_raw_scan_probe.npz"
+    try:
+        info = log.write(out)
+        assert info["frames"] == 1 and info["no_return_beams"] == 1
+        with np.load(out, allow_pickle=False) as data:
+            assert not np.isfinite(data["range_m"][0, 7])
+            assert bool(data["no_return"][0, 7])
+            assert str(data["manifest_sha256"]) == manifest["sha256"]
+            assert int(data["resolution"]) == RESOLUTION
+    finally:
+        out.unlink(missing_ok=True)
+
+
+@test("the vectorised mover track is bit-identical to Agent.position")
+def _():
+    # Breaks: everything downstream. positions() is what every gap, clearance
+    # and coverage check reads, and model.py's scalar form is what the scene
+    # director, the W2 checker and the controller all compute. They must not
+    # merely agree to a tolerance -- the manifests are compared byte for byte.
+    windows = (model.check_times(),
+               np.arange(0.0, build.COVER_HORIZON_S + 1e-9, build.COVER_DT_S))
+    for key in V32_KEYS:
+        for agent in with_v32(key, 1).agents:
+            for times in windows:
+                fast = build.positions(agent, times)
+                slow = np.array([agent.position(t) for t in times])
+                assert np.array_equal(fast, slow), (key, agent.id, agent.motion)
+    # Degenerate schedules the worlds do not happen to contain: a duplicate
+    # waypoint makes a zero-length leg, and a zero speed makes a leg take no
+    # time at all. Both divide by zero if the fast path is written carelessly.
+    rng = np.random.default_rng(7)
+    for trial in range(40):
+        n = int(rng.integers(3, 6))
+        wps = [(float(rng.uniform(-5, 5)), float(rng.uniform(-5, 5))) for _ in range(n)]
+        if trial % 3 == 0:
+            wps[1] = wps[0]
+        speeds = [float(rng.uniform(0.5, 1.5)) for _ in range(n)]
+        if trial % 4 == 0:
+            speeds[int(rng.integers(n))] = 0.0
+        dwells = [0.0] * n
+        dwells[int(rng.integers(n))] = float(rng.uniform(0.0, 4.0))
+        agent = model.Agent("probe", "pedestrian", "stop_and_go", wps,
+                            max(speeds) or 1.0, radius=build.PEDESTRIAN_RADIUS_M,
+                            motion="schedule", speeds=speeds, dwells=dwells,
+                            phase=float(rng.uniform(0.0, 20.0)))
+        for times in windows:
+            fast = build.positions(agent, times)
+            slow = np.array([agent.position(t) for t in times])
+            assert np.array_equal(fast, slow), ("degenerate", trial)
+
+
+@test("the v3.2 pass leaves every v3.1 mover, tier and pair bit-identical")
+def _():
+    # Breaks: C6. The whole point of drawing the new movers from their own
+    # stream, after the pairs, is that nothing already committed moves. If this
+    # fails, the v3.1 worlds are not reproducible from the v3.2 generator.
+    for key in V32_KEYS:
+        before, after = without_v32(key, 1), with_v32(key, 1)
+        assert after.n_v31 == len(before.agents), key
+        assert [a.id for a in after.v31_agents] == [a.id for a in before.agents], key
+        for old, new in zip(before.agents, after.v31_agents):
+            assert build.canonical(old.record()) == build.canonical(new.record()), \
+                (key, old.id)
+        for tier in ("static", "dynamic"):
+            assert ([a.id for a in before.agents_for(tier)]
+                    == [a.id for a in after.agents_for(tier)]), (key, tier)
+            assert all(build.canonical(x.record()) == build.canonical(y.record())
+                       for x, y in zip(before.agents_for(tier), after.agents_for(tier))), \
+                (key, tier)
+        assert len(before.episodes) == len(after.episodes) == 10, key
+        for old, new in zip(before.episodes, after.episodes):
+            assert np.allclose(old.start, new.start) and np.allclose(old.goal, new.goal), key
+            assert len(old.route) == len(new.route) and np.allclose(old.route, new.route), key
+        # and the static layout itself
+        assert all(build.canonical(x.record()) == build.canonical(y.record())
+                   for x, y in zip(before.colliders, after.colliders)), key
+
+
+@test("every v3.2 walker obeys R1, R2 and R4")
+def _():
+    # Breaks: a walker whose speed leaves the benchmark's range, which pauses
+    # too long or too often, or a sudden_turn with no sudden turn in it.
+    lo, hi = build.WALK_SPEED_RANGE
+    seen = set()
+    for key in V32_KEYS:
+        world = with_v32(key, 1)
+        for agent in world.v32_agents:
+            if agent.kind != "pedestrian":
+                continue
+            seen.add(agent.behaviour)
+            # R1 covers every v3.2 walker. A stroller taking an optional slot
+            # (D-29) is a plain constant-speed loop, so only its own speed
+            # applies; the rest of R1/R2/R4 is about a schedule.
+            assert lo - 1e-9 <= agent.speed <= hi + 1e-9, (key, agent.id, agent.speed)
+            if agent.motion != "schedule":
+                assert agent.behaviour == "wandering", (key, agent.id, agent.behaviour)
+                continue
+            assert len(agent.speeds) == len(agent.waypoints) == len(agent.dwells)
+            assert all(lo - 1e-9 <= v <= hi + 1e-9 for v in agent.speeds), \
+                (key, agent.id, agent.speeds)
+            holds = [d for d in agent.dwells if d > 0.0]
+            assert len(holds) <= build.MAX_PAUSES, (key, agent.id, holds)
+            for d in holds:
+                assert build.DWELL_RANGE[0] - 1e-9 <= d <= build.DWELL_RANGE[1] + 1e-9, \
+                    (key, agent.id, d)
+            # The anchors are readable back as runs of equal segment speed.
+            runs = sum(1 for i, v in enumerate(agent.speeds)
+                       if v != agent.speeds[i - 1])
+            assert 3 <= runs <= 5, (key, agent.id, runs)
+            low, high = build.TURN_RANGE_RAD
+            if agent.behaviour in ("stop_and_go", "stop_and_turn"):
+                assert holds, (key, agent.id)          # it must actually stop
+            if agent.behaviour == "stop_and_turn":
+                # D-30: exactly one pause, and that pause is also the turn.
+                assert len(holds) == 1, (key, agent.id, holds)
+                k = agent.dwells.index(holds[0])
+                turn = build.turn_angle(agent.waypoints, k)
+                assert low - 1e-9 <= turn <= high + 1e-9, (key, agent.id, turn)
+            if agent.behaviour in ("sudden_turn", "stop_and_turn"):
+                angles = [build.turn_angle(agent.waypoints, k)
+                          for k in range(len(agent.waypoints))]
+                assert any(low - 1e-9 <= a <= high + 1e-9 for a in angles), \
+                    (key, agent.id, max(angles))
+    assert {"stop_and_go", "sudden_turn", "stop_and_turn"} <= seen, seen
+
+
+@test("every v3.2 pause stands beside a route, never on one")
+def _():
+    # Breaks: R3 and the D-25 band. A walker standing on a centreline is not a
+    # hazard, it is a wall. R2 is timing only since D-31: where a walker may
+    # pause is settled by this band, by R6 and by R7, each tested separately.
+    for key in V32_KEYS:
+        world = with_v32(key, 1)
+        walk = build.Space(world.design, world.colliders + world.blockers)
+        for agent in world.v32_agents:
+            if agent.motion != "schedule":
+                continue
+            for k, hold in enumerate(agent.dwells):
+                if hold <= 0.0:
+                    continue
+                here = agent.waypoints[k]
+                assert float(walk.clearance(here)[0]) \
+                    >= build.PEDESTRIAN_RADIUS_M, (key, agent.id, k)
+                met = 0
+                for e in world.episodes:
+                    gap = build.distance_to_polyline(here, e.route)
+                    assert gap >= build.WALK_ROUTE_GAP_M - 1e-6, (key, agent.id, gap)
+                    if build.MEET_RANGE_M[0] <= gap <= build.MEET_RANGE_M[1]:
+                        met += 1
+                assert met >= build.MEET_MIN_PAIRS, (key, agent.id, met)
+
+
+@test("the v3.2 movers leave free passage on every pair's route")
+def _():
+    # Breaks: R7. A new mover that parks across a route takes the episode away
+    # from the drone entirely.
+    for key in V32_KEYS:
+        world = with_v32(key, 1)
+        if not world.v32_agents:
+            continue
+        worst = build.worst_coverage(world.episodes, world.v32_agents)
+        assert worst <= build.COVER_MAX_S, (key, worst)
+
+
+@test("a v3.2 walker keeps R5 and R6 against everything already in the world")
+def _():
+    # Breaks: a new walker inside an old one, or standing on a start or goal.
+    for key in V32_KEYS:
+        world = with_v32(key, 1)
+        new = [a for a in world.v32_agents if a.kind == "pedestrian"]
+        if not new:
+            continue
+        times = build.check_times()
+        tracks = {a.id: build.positions(a, times) for a in world.agents}
+        for agent in new:
+            for other in world.agents:
+                if other.id == agent.id or other.kind != "pedestrian":
+                    continue
+                gap = float(np.linalg.norm(tracks[agent.id] - tracks[other.id],
+                                           axis=1).min())
+                assert gap >= build.WALKER_GAP_M - 1e-9, (key, agent.id, other.id, gap)
+            closed = agent.waypoints + agent.waypoints[:1]
+            for e in world.episodes:
+                starts = np.asarray([e.start], float)
+                goals = np.asarray([e.goal], float)
+                assert float(build.polyline_distances(starts, closed).min()) \
+                    >= build.START_AGENT_GAP_M + agent.radius - 1e-6, (key, agent.id)
+                assert float(build.polyline_distances(goals, closed).min()) \
+                    >= build.GOAL_AGENT_GAP_M + agent.radius - 1e-6, (key, agent.id)
 
 
 if __name__ == "__main__":

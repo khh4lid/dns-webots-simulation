@@ -54,7 +54,7 @@ Fig. 10 of the paper (p. 8) shows the four training scenes. We rebuilt each scen
 | **Factory** | open steel racks with boxes; 3 pedestrians walking the aisles | 16 × 12 m; 2–3 rows of loaded racks with cross-aisles; pallet, box and drum stacks; tool cabinets; columns — **all placed by the seed**; 3 pedestrians (crossing, emerging from behind a rack, wandering) |
 | **Room** | wooden-walled rooms joined by doors and windows; furniture; 2 pedestrians | 12 × 9 m office: 6 rooms and a corridor; **doors open or closed by the seed**; pass-through windows the drone can use and people cannot; tall furniture; 2 pedestrians walking room to room |
 | **T** | open floor with tall cylinders and short wall panels; 4 randomly moving pedestrians (back-and-forth in the figure) | 16 × 12 m hall; 8–12 cylinders and 4–7 panels **placed by the seed**; 4 pedestrians (2 sweeping, 2 wandering) |
-| **Park** | underground car park; parked pickups in painted bays, one askew; 3 pedestrians stepping out from behind them | 18 × 18 m car park; 12 bays **filled at random** with tall vans in random colours and directions, sometimes one askew; pillars; 3 pedestrians (2 step out from between vans) |
+| **Park** | underground car park; parked pickups in painted bays, one askew; 3 pedestrians stepping out from behind them | 18 × 20 m car park; 12 bays **filled at random** with tall vans in random colours and directions, sometimes one askew; pillars; 3 pedestrians (2 step out from between vans) |
 | **All four** | goal fixed at (10, 0); same scenes in training and testing | **new start and goal for every seed**; a `hard` tier adds a walker who comes **from behind** and a moving vehicle; static and dynamic versions share the layout, as in the paper |
 
 ## 5. Their evaluation protocol and results
@@ -101,7 +101,7 @@ Each gap is confirmed in the text (page given) and maps to one of our objectives
 | # | Gap | Page | Why it matters | Our answer |
 |---|---|---|---|---|
 | G1 | Forward camera only (90° × 60°). The authors themselves say RGB-D is not enough for all-round avoidance and name LiDAR as future work. | 8, 13 | Most of their machinery exists to guess what the camera cannot see. | **O1**: 360° LiDAR removes the field-of-view blind spot by design. |
-| G2 | Collisions remain with pedestrians that **approach from behind** or turn suddenly. | 12 | Their method cannot see behind; nobody measures this case on its own. | **O3**: a dedicated *overtaking* walker in every `hard` world; success reported separately for it. |
+| G2 | Collisions remain with pedestrians that **approach from behind** or turn suddenly. | 12 | Their method cannot see behind; nobody measures this case on its own. | **O3, covered.** From behind and from cover since v3.0: an *overtaking* walker and an *emerging* one in every `hard` world. Stopping and sudden turns since v3.2: a walker that pauses 1.5–4.0 s and one that turns 90°–180° inside a 0.2 s step, in the Office one walker doing both. Each case is reported on its own. See [the review](WEAK_POINTS_REVIEW.md). |
 | G3 | Two extra side cameras supervise training only. | 8 | Training uses information the deployed drone lacks; any comparison must say so. | We use no privileged sensors at test time; a privileged critic in training is allowed only as a reported ablation (WP-PPO). |
 | G4 | Occlusion is never separated from field of view. A pedestrian behind a rack is invisible to **any** line-of-sight sensor, including LiDAR. | 8, 11 | The honest question for LiDAR is occlusion, not field of view. | **O3**: *emerging* walkers start hidden behind static bodies (checked by ray cast); the manifest records which agents start hidden. |
 
@@ -119,7 +119,7 @@ Each gap is confirmed in the text (page given) and maps to one of our objectives
 
 | # | Gap | Page | Why it matters | Our answer |
 |---|---|---|---|---|
-| G10 | Pedestrians follow **fixed paths and never react**. | 12 | Real people react; fixed paths can also be memorised. | **O3**: paths, speeds, phases and looks drawn per seed. Reactive pedestrians are future work and would be labelled as such. |
+| G10 | Pedestrians follow **fixed paths and never react**. | 12 | Real people react; fixed paths can also be memorised. | **O3, partly covered.** Paths, speeds, phases and looks are drawn per seed, and since v3.2 the speed changes along a walk and walkers pause. They still **do not react to the drone**, which the benchmark shares and which stays a stated limitation. |
 | G11 | Only pedestrians move; nothing large moves. | 8 | Large moving occluders (carts, vehicles) are common in factories and car parks. | `hard` tier adds a loaded cart or a moving van. |
 
 ### Statistics and metrics

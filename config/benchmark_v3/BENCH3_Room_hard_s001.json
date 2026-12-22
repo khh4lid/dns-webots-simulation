@@ -371,6 +371,60 @@
      -0.75
     ]
    ]
+  },
+  {
+   "behaviour": "stop_and_turn",
+   "id": "ped_5",
+   "kind": "pedestrian",
+   "loop_period_s": 8.331,
+   "motion": {
+    "dwell_s": [
+     3.2324,
+     0.0,
+     0.0
+    ],
+    "period_s": 8.331,
+    "phase_s": 15.1143,
+    "speeds_mps": [
+     1.2774,
+     0.6811,
+     1.4773
+    ],
+    "type": "schedule",
+    "waypoints": [
+     [
+      6.65,
+      -0.35
+     ],
+     [
+      3.6893,
+      0.4412
+     ],
+     [
+      4.3119,
+      0.0291
+     ]
+    ]
+   },
+   "node_origin_offset_m": 0.0,
+   "radius_m": 0.3,
+   "shape": "cylinder",
+   "speed_mps": 1.4773,
+   "top_m": 1.8,
+   "waypoints": [
+    [
+     6.65,
+     -0.35
+    ],
+    [
+     3.6893,
+     0.4412
+    ],
+    [
+     4.3119,
+     0.0291
+    ]
+   ]
   }
  ],
  "arena": {
@@ -412,6 +466,11 @@
     "closest_approach_to_route_m": 1.898,
     "hidden_from_start_at_t0": true,
     "id": "ped_4"
+   },
+   {
+    "closest_approach_to_route_m": 1.641,
+    "hidden_from_start_at_t0": true,
+    "id": "ped_5"
    }
   ],
   "astar_length_m": 8.914,
@@ -1146,6 +1205,7 @@
   "goal_tolerance_m": 0.4,
   "horizon_steps": 150
  },
+ "r7c_v31_blocked_pairs": [],
  "route_waypoints": [
   [
    10.75,
@@ -1174,10 +1234,10 @@
   "min_collider_width_m": 0.1,
   "route_clearance_m": 0.4
  },
- "schema": "dns-bench-world-v3.1",
+ "schema": "dns-bench-world-v3.2",
  "seed": 1,
- "sha256": "8141f2f09f2dad41d8882e8f997c88c0bd412468540eb145a281a47a1368f1d3",
- "spec_version": "3.1",
+ "sha256": "60cd8ca23dc29e29c982deecdec29ec3222c3504734434a05a6d2e62405d1812",
+ "spec_version": "3.2",
  "start_xy": [
   10.75,
   2.85
@@ -1699,6 +1759,13 @@
  "status": "preview: generated and statically checked by tests/test_benchworlds.py; not yet opened in Webots",
  "tier": "hard",
  "title": "Room",
+ "v32_slots": [
+  {
+   "id": "ped_5",
+   "planned": "stop_and_turn/pedestrian",
+   "seated": "stop_and_turn/pedestrian"
+  }
+ ],
  "webots": {
   "asset_url_base": "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/",
   "asset_url_form": "raw",

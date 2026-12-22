@@ -24,6 +24,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+#: Set by main() from --validation, so v3.1's folder stays the record of v3.1.
 VALIDATION = PROJECT_ROOT / "results" / "bench_v3" / "validation"
 OUT_MD = VALIDATION / "W3_BY_CLASS.md"
 OUT_CSV = VALIDATION / "w3_by_class.csv"
@@ -58,6 +59,10 @@ def gather() -> dict[str, dict]:
     rows: dict[str, dict] = {}
     for path in sorted(VALIDATION.glob("*.json")):
         document = json.loads(path.read_text(encoding="utf8"))
+        # The folder also holds flights.json, which is a list of recording
+        # flights rather than a world's sessions.
+        if not isinstance(document, dict):
+            continue
         for session in document.get("sessions", []):
             w3 = session.get("W3")
             if not isinstance(w3, dict):
@@ -78,7 +83,16 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--limit", type=float, default=0.05)
+    parser.add_argument("--validation", type=Path, default=None,
+                        help="the validation folder to read; defaults to "
+                             "results/bench_v3/validation")
     args = parser.parse_args(argv)
+    global VALIDATION, OUT_MD, OUT_CSV
+    if args.validation is not None:
+        VALIDATION = (args.validation if args.validation.is_absolute()
+                      else (PROJECT_ROOT / args.validation))
+        OUT_MD = VALIDATION / "W3_BY_CLASS.md"
+        OUT_CSV = VALIDATION / "w3_by_class.csv"
 
     rows = gather()
     if not rows:

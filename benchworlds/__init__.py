@@ -25,7 +25,12 @@ Run::
 
 __all__ = ["assets", "model", "designs", "build", "wbt", "maps"]
 
-#: v3.1 adds ``episodes``: the ten start/goal pairs a seed carries. ``start_xy``
+#: v3.1 added ``episodes``: the ten start/goal pairs a seed carries. ``start_xy``
 #: and ``goal_xy`` stay at the top level and are pair 0, so anything written
 #: against the preview schema keeps working.
-SCHEMA = "dns-bench-world-v3.1"
+#:
+#: v3.2 adds the ``schedule`` motion -- a speed per segment and a pause per
+#: waypoint -- and the movers that use it, in the ``hard`` tier only. The
+#: ``static`` and ``dynamic`` tiers are byte-identical to v3.1 apart from the
+#: version and hash fields.
+SCHEMA = "dns-bench-world-v3.2"

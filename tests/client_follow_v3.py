@@ -78,7 +78,8 @@ def smooth(points: list, grid: Grid, passes: int = 3) -> np.ndarray:
     return pts
 
 
-def fly(backend, manifest: dict, grid: Grid, start_xy, goal_xy) -> dict:
+def fly(backend, manifest: dict, grid: Grid, start_xy, goal_xy,
+        raw=None, pair: int = 0) -> dict:
     """Track an A* plan from ``start_xy`` to ``goal_xy``. Returns the outcome."""
     from dns.spencer_link import SPEED
 
@@ -104,6 +105,14 @@ def fly(backend, manifest: dict, grid: Grid, start_xy, goal_xy) -> dict:
     for step_index in range(HORIZON_STEPS):
         t = backend.robot.getTime()
         position = np.asarray(V.to_dns(backend.drone.getPosition()), float)
+
+        # Step 7: the raw scan at this control step, before anything is
+        # commanded -- the frame a policy would actually be shown.
+        if raw is not None and backend.lidar is not None:
+            image = backend.lidar.getRangeImage()
+            if image:
+                raw.add(image, t, position, yaw=0.0,
+                        tag=f"pair{pair}:step{step_index}")
 
         # Collisions and clearance are judged against the real bodies, movers
         # included, because the flight interface knows nothing about them.
@@ -172,6 +181,9 @@ def main(argv=None) -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=3,
                         help="how many start/goal pairs to fly")
+    parser.add_argument("--raw-scans", type=Path, default=None,
+                        help="record the 720-beam scan at every control step "
+                             "of every flight here (.npz), for the sensor team")
     args = parser.parse_args(argv)
 
     manifest = json.loads(args.manifest.read_text(encoding="utf8"))
@@ -183,10 +195,16 @@ def main(argv=None) -> int:
     backend = WebotsBackend(V.scenario_for(manifest))
     grid = clearance_grid_of(manifest)
 
+    raw = None
+    if args.raw_scans is not None:
+        from tests.raw_scan import RawScanLog
+        raw = RawScanLog(manifest, f"{manifest['world']}/{manifest['tier']}")
+
     runs = []
     for episode in episodes:
         backend.scenario = V.scenario_for(manifest, episode["start_xy"], episode["goal_xy"])
-        result = fly(backend, manifest, grid, episode["start_xy"], episode["goal_xy"])
+        result = fly(backend, manifest, grid, episode["start_xy"], episode["goal_xy"],
+                     raw=raw, pair=episode["id"])
         result["pair"] = episode["id"]
         result["start_xy"] = [round(float(v), 4) for v in episode["start_xy"]]
         result["goal_xy"] = [round(float(v), 4) for v in episode["goal_xy"]]
@@ -201,6 +219,10 @@ def main(argv=None) -> int:
            "pairs_flown": len(runs), "pairs_reached": reached,
            "pass": reached == len(runs) and len(runs) > 0,
            "runs": runs}
+    if raw is not None:
+        out["raw_scans"] = raw.write(args.raw_scans)
+        print(f"CHECK raw scans: {out['raw_scans']['frames']} frame(s), "
+              f"{out['raw_scans']['bytes'] / 1e6:.2f} MB -> {args.raw_scans}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf8")
     print(f"CHECK W7: {'pass' if out['pass'] else 'FAIL'} ({reached}/{len(runs)} reached)")

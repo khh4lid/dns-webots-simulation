@@ -247,19 +247,69 @@ FOLDERS = {
 }
 
 
+def folder_readme(folder: str, title: str, what: str, how: str) -> str:
+    """The folder README, keeping any paragraph written by hand (D-38).
+
+    This script owns three paragraphs: the title, "What is in here" and "How it
+    is produced". Several folder READMEs have since gained paragraphs written by
+    hand -- the benchmark-phase document table in ``docs/``, the v3 world
+    convention in ``worlds/``. Rewriting the template over the file deleted
+    them, so ``reproduce.py --fast`` quietly shortened those pages. Each
+    generated paragraph is now replaced in place and everything else is kept
+    where its author put it.
+    """
+    generated = {
+        "# `": f"# `{folder}/` — {title}",
+        "**What is in here.**": f"**What is in here.** {what}",
+        "**How it is produced.**": f"**How it is produced.** {how}",
+    }
+    target = ROOT / folder / "README.md"
+    if not target.is_file():
+        blocks = list(generated.values()) + ["[Back to the repository README](../README.md)"]
+        return "\n\n".join(blocks) + "\n"
+
+    out = []
+    for block in target.read_text(encoding="utf8").strip().split("\n\n"):
+        for prefix, replacement in generated.items():
+            if block.startswith(prefix):
+                out.append(replacement)
+                break
+        else:
+            out.append(block)
+    return "\n\n".join(out) + "\n"
+
+
+def changelog_text() -> str:
+    """``CHANGELOG`` with any entry written after the 2.0 release kept.
+
+    This script owns the 2.0 entry and the heading above it. Everything newer is
+    written by hand as the work happens, and sits above ``## [2.0]``. Writing
+    the constant straight over the file deleted those entries on every run, so
+    a Phase 1 ``reproduce.py --fast`` quietly gutted the changelog (D-38).
+    """
+    target = ROOT / "CHANGELOG.md"
+    marker = "## [2.0] "
+    if not target.is_file():
+        return CHANGELOG
+    current = target.read_text(encoding="utf8")
+    head, found, _ = current.partition(marker)
+    if not found:
+        return CHANGELOG
+    _, _, generated = CHANGELOG.partition(marker)
+    later = head.partition("All notable changes to the simulation environment.\n")[2]
+    return CHANGELOG.partition(marker)[0] + later.lstrip("\n") + marker + generated
+
+
 def main() -> int:
-    (ROOT / "CHANGELOG.md").write_text(CHANGELOG, encoding="utf8")
+    (ROOT / "CHANGELOG.md").write_text(changelog_text(), encoding="utf8")
     (ROOT / "CITATION.cff").write_text(CITATION, encoding="utf8")
     (ROOT / "CONTRIBUTING.md").write_text(CONTRIBUTING, encoding="utf8")
     for folder, (title, what, how) in FOLDERS.items():
         target = ROOT / folder
         if not target.is_dir():
             continue
-        (target / "README.md").write_text(
-            f"# `{folder}/` — {title}\n\n"
-            f"**What is in here.** {what}\n\n"
-            f"**How it is produced.** {how}\n\n"
-            f"[Back to the repository README](../README.md)\n", encoding="utf8")
+        (target / "README.md").write_text(folder_readme(folder, title, what, how),
+                                          encoding="utf8")
     print(f"wrote CHANGELOG.md, CITATION.cff, CONTRIBUTING.md "
           f"and {len(FOLDERS)} folder READMEs")
     return 0

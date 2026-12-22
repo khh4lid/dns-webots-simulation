@@ -32,7 +32,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]          # .../webots_dns
 WORKSPACE = PROJECT_ROOT.parent                             # .../drone_navigation_system
-EVIDENCE = PACKAGE / "10_EVIDENCE"
+EVIDENCE = PROJECT_ROOT / "evidence"
 
 #: Trees and files that are frozen for the duration of this work. Each entry is
 #: (label, path). Directories are walked; single files are hashed directly.

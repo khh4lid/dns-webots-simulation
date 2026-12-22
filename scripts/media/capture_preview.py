@@ -47,8 +47,33 @@ CAMERAS = {"cam_wide": (0.95, STILL_W, STILL_H), "cam_tele": (0.55, STILL_W, STI
            "cam_top": (0.70, STILL_W, STILL_H), "cam_clip": (0.80, CLIP_W, CLIP_H),
            "cam_chase": (0.60, CLIP_W, CLIP_H)}
 FLIGHT_SPEED = 1.0                                  # m/s along the A* route (preview only)
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+#: The label font, resolved against what is installed. DejaVu first, so a
+#: Linux render is byte-comparable with the earlier ones; then the Windows
+#: faces, which are metrically close enough that the strip looks the same.
+#: Only the label strip uses it -- the framing and the 3D view are Webots'.
+FONT_CANDIDATES = (
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "C:/Windows/Fonts/DejaVuSans.ttf",
+    "C:/Windows/Fonts/segoeui.ttf",
+    "C:/Windows/Fonts/arial.ttf",
+)
+FONT_BOLD_CANDIDATES = (
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "C:/Windows/Fonts/DejaVuSans-Bold.ttf",
+    "C:/Windows/Fonts/segoeuib.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+)
+
+
+def _find_font(candidates) -> str:
+    for name in candidates:
+        if Path(name).is_file():
+            return name
+    raise SystemExit("no label font found; tried " + ", ".join(candidates))
+
+
+FONT = _find_font(FONT_CANDIDATES)
+FONT_BOLD = _find_font(FONT_BOLD_CANDIDATES)
 START_RGB, GOAL_RGB = (0, 158, 115), (0, 114, 178)        # Okabe-Ito green, blue
 PROVENANCE = "Webots R2025a capture"
 PREVIEW_NOTE = "drone moved along the A* reference route (preview, not a navigation run)"
@@ -151,6 +176,272 @@ def collider_hits(manifest, p, pad=0.25):
     return False
 
 
+
+
+#: "What the drone must avoid": one Webots close-up per obstacle type. Each
+#: entry is (file stem, caption, how to find the subject). ``kind`` matches a
+#: static collider's kind, ``asset`` its asset, and ``mover`` an agent's
+#: behaviour. ``oblique`` frames from above instead of from eye level, which is
+#: the only way to see into the Office's rooms.
+OBSTACLE_TILES = {
+    "t": [("columns_and_panels", "Columns and wall panels, Open Hall",
+           {"kind": "pillar", "count": 3, "extent": 3.2}),
+          ("pushed_carts", "A pushed cart, Open Hall",
+           {"mover": "lane", "extent": 1.4, "fill": 0.45, "aim_z": 0.6})],
+    "factory": [("racks", "Racks with boxes, Factory",
+                 {"kind": "rack", "count": 2, "extent": 4.0}),
+                ("stacks", "Pallet and carton stacks, Factory",
+                 {"asset": ("pallet_stack", "box_stack"), "count": 3,
+                  "extent": 3.0}),
+                ("people_walking", "People walking, Factory",
+                 {"mover": "crossing", "extent": 2.2, "fill": 0.38,
+                  "aim_z": 1.0})],
+    "room": [("rooms_doors_furniture", "Rooms, doors and furniture, Office",
+              {"kind": "door", "count": 2, "extent": 7.0, "fill": 0.34,
+               "aim_z": 1.0})],
+    "park": [("parked_vans", "Parked vans, Car Park",
+              {"kind": "vehicle", "count": 3, "extent": 11.0, "fill": 0.32,
+               "aim_z": 1.5}),
+             ("pillars", "Pillars, Car Park",
+              {"kind": "pillar", "count": 1, "extent": 3.4, "fill": 0.40,
+               "aim_z": 1.5}),
+             ("van_driving", "The van that drives, Car Park",
+              {"mover": "road_vehicle", "extent": 7.0, "fill": 0.42,
+               "aim_z": 1.4})],
+}
+
+
+def _matches(body, how):
+    if "kind" in how and body.get("kind") != how["kind"]:
+        return False
+    if "asset" in how:
+        wanted = how["asset"]
+        wanted = wanted if isinstance(wanted, tuple) else (wanted,)
+        if body.get("asset") not in wanted:
+            return False
+    return True
+
+
+def tile_subject(manifest, how):
+    """Where the tile's subject sits, in Webots coordinates, or None.
+
+    A tile of "pillars" or "parked vans" shows two or three of them, so the
+    camera is aimed at the centre of the nearest group rather than at one body
+    alone. ``with`` pulls a second kind into the group: the Car Park's pillars
+    read as pillars only when a van stands beside them for scale.
+    """
+    if "mover" in how:
+        for record in manifest.get("agents", []):
+            if record["behaviour"] == how["mover"]:
+                how["mover_id"] = record["id"]
+                how["mover_record"] = record
+                return to_w(record["waypoints"][0])
+        return None
+
+    picked = [c for c in manifest.get("static_colliders", []) if _matches(c, how)]
+    if not picked:
+        return None
+    want = int(how.get("count", 1))
+    anchor = to_w(picked[0]["xy"])
+    spots = sorted((to_w(c["xy"]) for c in picked),
+                   key=lambda s: math.hypot(s[0] - anchor[0], s[1] - anchor[1]))
+    group = spots[:want]
+    if how.get("with"):
+        others = [to_w(c["xy"]) for c in manifest.get("static_colliders", [])
+                  if c.get("kind") == how["with"]]
+        if others:
+            centre = [sum(s[0] for s in group) / len(group),
+                      sum(s[1] for s in group) / len(group)]
+            nearest = min(others, key=lambda s: math.hypot(s[0] - centre[0],
+                                                           s[1] - centre[1]))
+            group = group + [nearest]
+    return [sum(s[0] for s in group) / len(group),
+            sum(s[1] for s in group) / len(group)]
+
+
+# ------------------------------------------------------------------ stop/turn
+def schedule_events(record, period_samples: int = 400):
+    """When and where a scheduled walker stops, and when it turns.
+
+    Returns a list of ``(kind, time_s, xy_webots)``. ``kind`` is "stop" or
+    "turn". The times come from the manifest's own schedule, sampled over one
+    period, so the camera is pointed at the moment the hazard happens rather
+    than at a guess.
+    """
+    motion = record.get("motion") or {}
+    if motion.get("type") != "schedule":
+        return []
+    sys.path.insert(0, str(ROOT))
+    from benchworlds import model                                # noqa: PLC0415
+
+    wps, speeds = motion["waypoints"], motion["speeds_mps"]
+    dwells, phase = motion["dwell_s"], float(motion["phase_s"])
+    period = model.schedule_period(wps, speeds, dwells)
+    if period <= 0.0:
+        return []
+    step = period / period_samples
+    states = []
+    for k in range(period_samples + 1):
+        tk = k * step
+        x, y, heading, paused = model.schedule_state(wps, speeds, dwells, phase, tk)
+        states.append((tk, x, y, heading, paused))
+
+    out = []
+    # the longest unbroken pause
+    best_len, best_mid = 0, None
+    run_start = None
+    for i, (tk, x, y, _h, paused) in enumerate(states):
+        if paused and run_start is None:
+            run_start = i
+        elif not paused and run_start is not None:
+            if i - run_start > best_len:
+                best_len, best_mid = i - run_start, (run_start + i) // 2
+            run_start = None
+    if run_start is not None and len(states) - run_start > best_len:
+        best_len, best_mid = len(states) - run_start, (run_start + len(states)) // 2
+    if best_mid is not None and best_len > 1:
+        tk, x, y, _h, _p = states[best_mid]
+        out.append(("stop", tk, [x, y]))
+    # the largest heading change between neighbouring samples
+    worst, worst_i = 0.0, None
+    for i in range(1, len(states)):
+        a, b = states[i - 1][3], states[i][3]
+        delta = abs((b - a + math.pi) % (2 * math.pi) - math.pi)
+        if delta > worst:
+            worst, worst_i = delta, i
+    if worst_i is not None and worst >= math.radians(85):
+        tk, x, y, _h, _p = states[worst_i]
+        out.append(("turn", tk, [x, y]))
+    return out
+
+
+def body_blocks(body, point_xy, z, t=None, pad=0.0):
+    """Does one body cover ``point_xy`` at height ``z``?
+
+    Bodies are extruded footprints, so a ray is blocked where it passes through
+    the footprint *below* the body's top. A camera looking down over a 2.7 m van
+    is not blocked by it; one at eye level is.
+    """
+    top = float(body.get("top_m", body.get("top", 2.5)))
+    if z > top:
+        return False
+    cx, cy = to_w(body["xy"])
+    if body.get("shape") == "cylinder":
+        radius = float(body.get("radius_m", body.get("radius", 0.3)))
+        return math.hypot(point_xy[0] - cx, point_xy[1] - cy) <= radius + pad
+    sx, sy = body.get("size_xy", [0.5, 0.5])
+    yaw = -float(body.get("yaw_rad", 0.0))
+    dx, dy = point_xy[0] - cx, point_xy[1] - cy
+    lx = dx * math.cos(-yaw) - dy * math.sin(-yaw)
+    ly = dx * math.sin(-yaw) + dy * math.cos(-yaw)
+    return abs(lx) <= sx / 2 + pad and abs(ly) <= sy / 2 + pad
+
+
+def movers_at(manifest, t):
+    """Every mover as a body at time ``t``, in the manifest's own terms."""
+    sys.path.insert(0, str(ROOT))
+    from benchworlds import validate as V                        # noqa: PLC0415
+
+    out = []
+    for record in manifest.get("agents", []):
+        body = dict(record)
+        body["xy"] = list(V.mover_xy(record, t))
+        out.append(body)
+    return out
+
+
+def sight_clear(manifest, eye, target, t, skip_id=None, samples=22, pad=0.05):
+    """Is the straight line from ``eye`` to ``target`` clear at time ``t``?
+
+    Checked against the static bodies **and every mover**, which is what the old
+    check missed: it is how a camera ended up directly behind a walker's head.
+    ``skip_id`` is the subject itself, which of course covers its own position.
+    """
+    bodies = list(manifest.get("static_colliders", []))
+    bodies += [m for m in movers_at(manifest, t) if m.get("id") != skip_id]
+    for k in range(1, samples):
+        u = k / samples
+        px = eye[0] + u * (target[0] - eye[0])
+        py = eye[1] + u * (target[1] - eye[1])
+        pz = eye[2] + u * (target[2] - eye[2])
+        for body in bodies:
+            if body_blocks(body, (px, py), pz, pad=pad):
+                return False
+    return True
+
+
+def framed_eye(manifest, focus, extent, times, fov, size, skip_id=None,
+               fill=0.45, aim_z=1.0):
+    """A raised camera that can actually see ``focus`` for the whole clip.
+
+    Raised 3 to 4 m and set back, looking down 30 to 45 degrees, which is the
+    style the card and overview shots use and the only one that clears a van or
+    a pillar. The distance is chosen so a subject ``extent`` metres tall spans
+    about ``fill`` of the frame height, never closer than 5 m. Every candidate
+    is scored by how often the subject's head, torso and feet are hidden over
+    the whole clip, and one blocked sample in ten is the most that is accepted.
+
+    Returns ``(eye, target, blocked_fraction)``.
+    """
+    x0, x1, yw0, yw1, _wall = arena_box(manifest)
+    vertical_fov = 2.0 * math.atan(math.tan(fov / 2.0) * size[1] / size[0])
+    # The slant range sets how big the subject looks; the ground distance and
+    # the height are then its two components for a given pitch.
+    slant = min(max(extent / max(fill * vertical_fov, 1e-6), 5.5), 17.0)
+    target = [focus[0], focus[1], aim_z]
+    checks = [0.05, aim_z, 1.70]          # feet, torso, head
+    best = None
+    # 30-45 degrees is the look the card and overview shots use. The height has
+    # to follow the distance or the angle collapses: at 16 m a 3.5 m camera
+    # looks down 12 degrees, which puts the subject on the horizon over a frame
+    # of bare floor. The two steeper angles are for the Office, whose 2.5 m
+    # room walls hide the floor from any shallow view (D-37).
+    pitches = (34.0, 30.0, 40.0, 45.0, 55.0, 65.0)
+    for step in range(24):
+        angle = math.radians(15.0 * step)
+        for pitch in pitches:
+            lean = math.radians(pitch)
+            ground = slant * math.cos(lean)
+            height = slant * math.sin(lean)
+            eye = [focus[0] + ground * math.cos(angle),
+                   focus[1] + ground * math.sin(angle), height]
+            if not (x0 + 0.3 < eye[0] < x1 - 0.3 and yw0 + 0.3 < eye[1] < yw1 - 0.3):
+                continue
+            if eye[2] > 18.0:
+                continue
+            blocked = total = 0
+            for when, spot in times:
+                for z in checks:
+                    total += 1
+                    if not sight_clear(manifest, eye, [spot[0], spot[1], z],
+                                       when, skip_id=skip_id):
+                        blocked += 1
+            if total == 0:
+                continue
+            share = blocked / total
+            if best is None or share < best[2]:
+                best = (eye, [focus[0], focus[1], aim_z], share)
+            if share <= 0.1:
+                return best
+    if best is None:
+        return ([focus[0] + ground, focus[1], 3.5], target, 1.0)
+    return best
+
+
+def walker_track(record, t0, t1, step=0.4):
+    """``[(time, xy)]`` for one mover across a clip, in Webots coordinates."""
+    sys.path.insert(0, str(ROOT))
+    from benchworlds import validate as V                        # noqa: PLC0415
+
+    out = []
+    when = t0
+    while when <= t1 + 1e-9:
+        out.append((when, to_w(V.mover_xy(record, when))))
+        when += step
+    return out
+
+
+
 # ------------------------------------------------------------------------ shots
 def plan_shots(manifest, frames_dir: Path, full: bool = True):
     x0, x1, yw0, yw1, wall = arena_box(manifest)
@@ -232,6 +523,95 @@ def plan_shots(manifest, frames_dir: Path, full: bool = True):
                       "pads": [si[0], si[1], gi[0], gi[1]], "drone_xy": si, "camera": "cam_top",
                       **{k: top[k] for k in ("eye", "target", "up")}})
         t += 0.25
+    # stop/turn: a fixed camera on the walker at the moment it stops, and at
+    # the moment it turns. Two shots join into one GIF where one frame cannot
+    # hold both; the Office's single walker does both at the same waypoint.
+    clips = []
+    for record in manifest["agents"]:
+        if (record.get("motion") or {}).get("type") != "schedule":
+            continue
+        period = float((record.get("motion") or {}).get("period_s") or 0.0)
+        for kind, when, xy in schedule_events(record):
+            clips.append((record["behaviour"], kind, when, xy, period, record))
+    # one stop and one turn, preferring the walker each was designed for
+    # Prefer the walker each hazard was designed for: stop_and_go (or the
+    # Office's combined stop_and_turn) for the stop, sudden_turn for the turn.
+    # A stop_and_go corner can exceed 85 degrees too, so without this the turn
+    # shot would be taken of the wrong walker.
+    prefer = {"stop": ("stop_and_go", "stop_and_turn"),
+              "turn": ("sudden_turn", "stop_and_turn")}
+    picked = []
+    for want in ("stop", "turn"):
+        best = None
+        for entry in clips:
+            if entry[1] != want:
+                continue
+            if entry[0] in prefer[want]:
+                best = entry
+                break
+            best = best or entry
+        if best is not None:
+            picked.append(best)
+    stopturn_meta = []
+    base = t + 0.5
+    for i, (behaviour, kind, when, xy, period, record) in enumerate(picked):
+        # The walker repeats its cycle, so take the next occurrence after
+        # whatever is already planned rather than rewinding the clock.
+        start = when
+        if period > 0.1:
+            while start < base:
+                start += period
+        elif start < base:
+            start = base
+        t0, t1 = round(start - 1.6, 2), round(start + 2.2, 2)
+        # Frame on where the walker actually is across the whole clip, not on
+        # the event point alone, and keep its head, torso and feet in sight.
+        track = walker_track(record, t0, t1)
+        middle = [sum(s[0] for _w, s in track) / len(track),
+                  sum(s[1] for _w, s in track) / len(track)]
+        eye, target, blocked = framed_eye(
+            manifest, middle, 2.2, track, 0.8, (CLIP_W, CLIP_H),
+            skip_id=record["id"], fill=0.42, aim_z=1.0)
+        shots.append({"name": f"stopturn{i}", "type": "clip",
+                      "t0": t0, "t1": t1,
+                      "every_ms": 80, "camera": "cam_clip",
+                      "eye": eye, "target": target})
+        stopturn_meta.append({"kind": kind, "behaviour": behaviour,
+                              "at_s": round(start, 2), "xy": xy,
+                              "id": record["id"], "t0": t0, "t1": t1,
+                              "every_ms": 80, "blocked": round(blocked, 3),
+                              "eye": eye, "target": target, "fov": 0.8})
+        base = start + 2.6
+    if stopturn_meta:
+        meta["stopturn"] = stopturn_meta
+    t = base
+
+    # obstacle tiles: one still per type this world is asked for.
+    tile_meta = []
+    for stem, caption, how in OBSTACLE_TILES.get(manifest["world"], []):
+        xy = tile_subject(manifest, how)
+        if xy is None:
+            continue
+        when = round(t, 2)
+        # A mover is not where it started: aim at where it will be when the
+        # shot is taken, or the cart is simply not in the picture.
+        if how.get("mover_record") is not None:
+            sys.path.insert(0, str(ROOT))
+            from benchworlds import validate as _V                # noqa: PLC0415
+            xy = to_w(_V.mover_xy(how["mover_record"], when))
+        extent = float(how.get("extent", 2.4))
+        eye, target, blocked = framed_eye(
+            manifest, xy, extent, [(when, xy)], 0.95, (STILL_W, STILL_H),
+            skip_id=how.get("mover_id"), fill=float(how.get("fill", 0.38)),
+            aim_z=float(how.get("aim_z", 1.0)))
+        shots.append({"name": f"tile_{stem}", "type": "still", "t": when,
+                      "camera": "cam_wide", "eye": eye, "target": target})
+        tile_meta.append({"stem": stem, "caption": caption, "xy": xy,
+                          "blocked": round(blocked, 3)})
+        t += 0.25
+    if tile_meta:
+        meta["tiles"] = tile_meta
+
     drone = {"route": route, "speed": FLIGHT_SPEED, "flights": [f1, f2], "z": 1.0}
     return shots, meta, drone
 
@@ -261,13 +641,32 @@ def capture_variant(world_src: Path, out_world: Path, spec: dict) -> None:
 
 
 def run_webots(world: Path, log: Path, timeout: float) -> float:
-    home = os.environ.get("WEBOTS_HOME", "/opt/webots")
-    env = dict(os.environ, WEBOTS_HOME=home, USER=os.environ.get("USER", "dns"), LANG="C.UTF-8")
-    args = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24", f"{home}/webots", "--batch",
-            "--mode=fast", "--stdout", "--stderr", "--minimize", "--no-rendering", str(world)]
+    """Open a world, let the rig save its frames, and close Webots.
+
+    The flags, the framing and the look are unchanged. Only how Webots is
+    started differs by platform: there is no xvfb on Windows, and the binary
+    sits under msys64, so the path and the environment come from
+    ``dns.launcher`` -- the same resolver ``scripts/with_webots.py`` uses. The
+    rig's cameras are offscreen, so ``--no-rendering`` still produces frames.
+    """
+    sys.path.insert(0, str(ROOT))
+    from dns import launcher                                   # noqa: PLC0415
+
+    home = launcher.find_webots_home()
+    binary = launcher.webots_binary(home)
+    env = launcher.controller_env(home)
+    env.setdefault("LANG", "C.UTF-8")
+    flags = ["--batch", "--mode=fast", "--stdout", "--stderr", "--minimize",
+             "--no-rendering"]
+    if os.name == "nt":
+        args = [str(binary), *flags, str(world)]
+    else:
+        args = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24",
+                str(binary), *flags, str(world)]
     started = time.time()
     with open(log, "w", encoding="utf8") as handle:
-        subprocess.run(args, stdout=handle, stderr=subprocess.STDOUT, env=env, timeout=timeout)
+        subprocess.run(args, stdout=handle, stderr=subprocess.STDOUT, env=env,
+                       timeout=timeout)
     return time.time() - started
 
 
@@ -509,6 +908,95 @@ def process_world(key: str, runs: dict, frames_root: Path, assets: Path) -> dict
         paths.append(p)
     media["files"]["points.gif"] = encode_gif(paths, out / "points.gif", 1.1, 600, 1.2)
 
+    # stop/turn: the walker Raina's review asked for, caught in the act. The
+    # clips are joined so one GIF carries both the stop and the turn where a
+    # single frame cannot.
+    events = meta.get("stopturn", [])
+    shots_by_clip = []
+    for i in range(4):
+        frames_i = sorted(fr.glob(f"stopturn{i}_*.png"))
+        if frames_i:
+            shots_by_clip.append((frames_i, events[i] if i < len(events) else None))
+    if shots_by_clip:
+        sys.path.insert(0, str(ROOT))
+        from benchworlds import validate as V                    # noqa: PLC0415
+
+        records = {r["id"]: r for r in manifest["agents"]}
+        what = " and ".join(dict.fromkeys(
+            {"stop": "a walker stops", "turn": "a walker turns"}[e["kind"]]
+            for e in events if e)) or "a walker stops"
+        behaviours = ", ".join(dict.fromkeys(e["behaviour"] for e in events if e))
+
+        plan = []                 # one entry per output frame
+        stopturn = []
+        for frames_i, event in shots_by_clip:
+            for k, path in enumerate(frames_i):
+                stopturn.append(path)
+                plan.append((event, k))
+
+        def stopturn_annotate(im, index):
+            event, k = plan[index]
+            if event is None:
+                return label_strip(im, f"{name} · {what}", PROVENANCE)
+            when = event["t0"] + k * event["every_ms"] / 1000.0
+            record = records.get(event["id"])
+            d = ImageDraw.Draw(im, "RGBA")
+            caption = None
+            if record is not None:
+                xy = to_w(V.mover_xy(record, when))
+                feet = project(event["eye"], event["target"], None,
+                               event["fov"], (CLIP_W, CLIP_H), [xy[0], xy[1], 0.03])
+                if feet:
+                    # a ring on the floor, so the eye finds the walker at once
+                    rx, ry = 26, 11
+                    d.ellipse([feet[0] - rx, feet[1] - ry,
+                               feet[0] + rx, feet[1] + ry],
+                              outline=(255, 214, 0, 255), width=4)
+                    d.ellipse([feet[0] - rx - 2, feet[1] - ry - 2,
+                               feet[0] + rx + 2, feet[1] + ry + 2],
+                              outline=(20, 20, 20, 170), width=2)
+                motion = record.get("motion") or {}
+                if motion.get("type") == "schedule":
+                    paused = V.schedule_state(
+                        motion["waypoints"], motion["speeds_mps"],
+                        motion["dwell_s"], float(motion["phase_s"]), when)[3]
+                    turning = (not paused and abs(when - event["at_s"]) <= 0.45
+                               and event["kind"] == "turn")
+                    if paused:
+                        caption = "stops"
+                    elif turning:
+                        caption = "turns"
+            if caption:
+                head = project(event["eye"], event["target"], None, event["fov"],
+                               (CLIP_W, CLIP_H), [xy[0], xy[1], 1.95])
+                if head:
+                    tag(d, (head[0], head[1]), caption, (214, 70, 40), size=26)
+            return label_strip(im, f"{name} · {what} ({behaviours})",
+                               f"{PROVENANCE}, annotated")
+
+        media["files"]["stopturn.gif"] = encode_gif(
+            stopturn, out / "stopturn.gif", 12.5, 800, 3.0, stopturn_annotate)
+        media["stopturn"] = events
+
+    # the obstacle tiles this world contributes
+    tiles_dir = assets / "obstacles"
+    for entry in meta.get("tiles", []):
+        source = fr / f"tile_{entry['stem']}.png"
+        if not source.is_file():
+            continue
+        tiles_dir.mkdir(parents=True, exist_ok=True)
+        img = label_strip(Image.open(source).convert("RGB"),
+                          entry["caption"], PROVENANCE, scale=1.5)
+        save_jpg(img, tiles_dir / f"{entry['stem']}.jpg", cap_kb=320)
+        # Kept out of media["files"], which is hashed relative to this world's
+        # own folder: the tiles are shared, one folder up.
+        media.setdefault("obstacle_tiles", []).append({
+            "file": f"obstacles/{entry['stem']}.jpg",
+            "caption": entry["caption"],
+            "kb": round((tiles_dir / f"{entry['stem']}.jpg").stat().st_size / 1024),
+            "sha256": hashlib.sha256(
+                (tiles_dir / f"{entry['stem']}.jpg").read_bytes()).hexdigest()})
+
     for f in ("overview.jpg", "map3d.jpg", "topdown.jpg", "closeup.jpg", "tiers.jpg"):
         media["files"][f] = {"kb": round((out / f).stat().st_size / 1024)}
     for f in list(media["files"]):
@@ -536,7 +1024,7 @@ def montage(assets: Path, frames: Path, keys: list[str]) -> None:
     sheet = Image.new("RGB", (cols * 800 + (cols - 1) * 8, rows * 450 + (rows - 1) * 8), (24, 26, 30))
     for i, t in enumerate(tiles):
         sheet.paste(t, ((i % cols) * 808, (i // cols) * 458))
-    sheet = label_strip(sheet, "DNS benchmark worlds v3.1 (preview) · rush-hour tier · seed 1", PROVENANCE,
+    sheet = label_strip(sheet, "DNS benchmark worlds v3.2 · rush-hour tier · seed 1", PROVENANCE,
                         scale=1.3)
     save_jpg(sheet, assets / "worlds_preview.jpg", cap_kb=600)
 

@@ -234,6 +234,11 @@ def main(argv=None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--boot-wait", type=float, default=8.0)
     parser.add_argument("--skip-regression", action="store_true")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="where the report goes. The default stays "
+                             "results/bench_v3/drone/w8.json, which is the "
+                             "30 Nov record, so a later run must name its own "
+                             "file rather than overwrite it (rule 8)")
     args = parser.parse_args(argv)
 
     TMP.mkdir(parents=True, exist_ok=True)
@@ -287,11 +292,14 @@ def main(argv=None) -> int:
 
     report["pass"] = all(ok(report[k]) for k in
                          ("self_scan", "compare", "performance", "static", "regression"))
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "w8.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n",
-                                 encoding="utf8")
+    out_path = args.out or (OUT / "w8.json")
+    if not out_path.is_absolute():
+        out_path = PROJECT_ROOT / out_path
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n",
+                        encoding="utf8")
     print(f"\n[w8] {'PASS' if report['pass'] else 'FAIL'} -> "
-          f"{(OUT / 'w8.json').relative_to(PROJECT_ROOT)}")
+          f"{out_path.relative_to(PROJECT_ROOT)}")
     return 0 if report["pass"] else 1
 
 
