@@ -2,6 +2,38 @@
 
 All notable changes to the simulation environment.
 
+## [Unreleased] — 2026-12-22 — v3.2: walkers who stop and turn suddenly, raw scan logs
+
+Answers the benchmark's gap G2 and part of G10, the two the
+[weak-point review](docs/benchmark/WEAK_POINTS_REVIEW.md) left open. Frozen
+Phase 1 files are untouched. **Every v3.1 mover, both lower tiers and all ten
+start/goal pairs are bit-identical:** the new movers are drawn from a fourth
+random stream, after the pairs, so nothing earlier in the sequence moves.
+
+### Added
+- **Three new walkers, in the `hard` tier only.** `stop_and_go` pauses once or twice for 1.5–4.0 s on a 3–5 anchor circuit with a speed of its own on each leg; `sudden_turn` changes heading by 90°–180° inside one 0.2 s step; `stop_and_turn`, in the Office alone, pauses and then leaves on a heading 90°–180° from the one it arrived on. A `bay_vehicle` van reverses out of an empty bay and drives back in. A `stroller` fills an optional slot when the mover planned for it will not fit.
+- **The `schedule` motion** (`benchworlds/model.py`): a closed loop with a speed per segment and a dwell at each waypoint, an exact function of time like `loop` and `shuttle`, so the generator, the controllers, the Webots checks and the harness each compute the same path without talking to one another.
+- **Rules R1–R9** for the new movers (speeds, pause length, where a pause or turn may be, walker spacing, the keep-outs of all ten pairs, route coverage, the counts, and byte-identical regeneration), in [WORLDS_V3](docs/benchmark/WORLDS_V3.md#the-rules-as-they-now-stand) with decisions D-20 to D-37.
+- **`controllers/dns_scene_director/`** now drives the scheduled walkers as well as the carts and vans: it sets the pose and the thirteen limb fields, importing the schedule and the walking gait from `controllers/dns_pedestrian/` so there is one copy of each (D-35).
+- **`controllers/dns_pedestrian/`**, derived from Webots' Apache-2.0 `pedestrian` controller, with the gait tables hoisted out so the scene director can use them.
+- **Raw LiDAR logs** (`results/bench_v3/raw_scans_v3.2/`, 20 files): every ray of every scan as `float32` metres with `inf` kept for no-return, the drone's pose and yaw, and the twelve sectors, next to the ray-cast truth. Written by `tests/raw_scan.py` via `--raw-scans` on the validator and the follower.
+- **A seed sweep** (`scripts/sweep_v32.py`, [results](results/bench_v3/sweep_v3.2/)): the rules checked over all 81 benchmark seeds per world (324 worlds, all passing) and 500 training seeds per world.
+- **`docs/benchmark/WEAK_POINTS_REVIEW.md`**: Raina's review of the worlds against the benchmark's weak points, with an **After v3.2** column added once the worlds were rebuilt.
+- **New media**: a close-up GIF of a stop and a sudden turn in each world, and nine obstacle tiles, one per kind of thing the drone has to get past ([gallery](docs/worlds/GALLERY_V3_PREVIEW.md)).
+
+### Changed
+- **Rush hour is busier:** 9 moving things in the Open Hall, 8 in the Factory, 5 in the Office and 8 in the Car Park, up from 6, 5, 4 and 5.
+- **Webots checks W1–W8 re-run on all twelve worlds** ([summary](results/bench_v3/validation_v3.2/SUMMARY.md)). W2 now also checks that a paused walker is still. W3's agreement with the ray cast is unchanged in kind: 0.0060–0.0239 m per world, people excluded as before.
+- **`scripts/media/capture_preview.py` runs on Windows**, finding Webots through `dns.launcher`. Frames come from a `Camera` node through `saveImage`, which is the only path that renders on this machine.
+- **Documents:** the benchmark table marks G2 covered and G10 partly covered and gives the Car Park as 18 × 20 m; the research plan, `docs/README.md` and `benchworlds/README.md` carry the v3.2 counts, the 48 world tests and W8.
+- `scripts/run_w8.py` and `scripts/report_w3_classes.py` take `--out` and `--validation`, so a new run cannot overwrite an older record.
+
+### Fixed
+- **`scripts/freeze.py`** pointed at `10_EVIDENCE`, a directory removed in `0c30a49`, so the frozen-path guard could not run. It now reads `evidence/` and reports 319 recorded, 0 changed.
+- **`dns/generator.py`** wrote all twelve scenarios and then raised `NameError` on an undefined `DATA`. The regenerated report is byte-identical.
+- **`config/scenarios/generator_config.yaml`** is marked `-text`, so the checkout stops rewriting the one hashed input `reproduce.py --fast` reads. The committed bytes never changed; only the working copy did.
+- **W3's per-class report** compared the exempt class against a pose label, so nothing was ever excluded and the Car Park's hard tier read 0.0582 m. Comparing the class gives 0.0239 m, and the figure is now reported next to the raw mean rather than in place of it.
+
 ## [Unreleased] — 2026-12-05 — README rebuilt around diagrams; team named; Phase 1 archived
 
 ### Added
