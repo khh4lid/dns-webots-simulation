@@ -1,0 +1,58 @@
+{
+ "set": "v2",
+ "pin": {
+  "name": "lidar_processing-1.0.0",
+  "version": "1.0.0",
+  "files": 20,
+  "sha256sums": "7847ed8e8512a561c65e21c4d8a86d68d5ae0fc3f5e7589b00edd4a93578c22d"
+ },
+ "runs": 60,
+ "frames": 2624,
+ "corrected_frames": 1,
+ "changes": [
+  {
+   "run": "L00_B_reactive_v00",
+   "step": 38,
+   "sectors": [
+    10
+   ],
+   "before_m": [
+    0.053567
+   ],
+   "after_m": [
+    0.0
+   ],
+   "after_valid": [
+    false
+   ]
+  }
+ ],
+ "anomaly_truth": {
+  "her_method_60_bearings_m": 3.9303,
+  "geometric_scan_subrays_m": 4.04,
+  "sector_centre_ray_m": 4.3837,
+  "recorded_m": 0.053567,
+  "t_s": 7.599999999999994,
+  "her_reported_m": 3.9303
+ },
+ "latency_us": {
+  "mean": 7.646,
+  "p50": 6.8,
+  "p95": 9.4,
+  "max": 73.7
+ },
+ "her_numbers": {
+  "runs": 60,
+  "frames": 2624,
+  "corrected_frames": 1,
+  "latency_us": {
+   "mean": 4.206,
+   "p95": 6.3
+  }
+ },
+ "machine": {
+  "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+  "python": "3.15.2",
+  "numpy": "2.3.5"
+ }
+}

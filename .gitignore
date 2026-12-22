@@ -56,6 +56,11 @@ planar.py
 ppo.py
 handoff.py
 
+# Those are bare names, so they match at any depth. Tao Wan's delivered package
+# has a sensor/handoff.py of her own, which is hers and is committed with the
+# rest of it, pinned by lidar_processing/SHA256SUMS.
+!lidar_processing/**/handoff.py
+
 # Local backups and snapshots
 *_BASELINE_SNAPSHOT_*/
 *.bak

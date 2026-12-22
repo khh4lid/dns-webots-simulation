@@ -17,6 +17,62 @@
     {
       "rule": "personal_abs_path",
       "severity": "low",
+      "where": "evidence/RELEASE_STATE.md",
+      "match": "D:\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "evidence/RELEASE_STATE.md",
+      "match": "D:\\Program",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "lidar_processing/v1.0.0/05_EXPERIMENTS/EXPERIMENTS_HY.md",
+      "match": "C:\\Users\\1",
+      "note": "a teammate's file, committed as delivered and never edited; the path is the author's own"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "lidar_processing/v1.0.0/05_EXPERIMENTS/EXPERIMENTS_HY.md",
+      "match": "D:\\Program",
+      "note": "a teammate's file, committed as delivered and never edited; the path is the author's own"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "lidar_processing/v1.0.0/05_EXPERIMENTS/EXPERIMENTS_HY.md",
+      "match": "C:\\Users\\1",
+      "note": "a teammate's file, committed as delivered and never edited; the path is the author's own"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "lidar_processing/v1.0.0/05_EXPERIMENTS/EXPERIMENTS_HY.md",
+      "match": "C:\\Users\\1",
+      "note": "a teammate's file, committed as delivered and never edited; the path is the author's own"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "lidar_processing/v1.0.0/05_EXPERIMENTS/EXPERIMENTS_HY.md",
+      "match": "C:\\Users\\1",
+      "note": "a teammate's file, committed as delivered and never edited; the path is the author's own"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "lidar_processing/v1.0.0/README_START_HERE.md",
+      "match": "C:\\Users\\1",
+      "note": "a teammate's file, committed as delivered and never edited; the path is the author's own"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
       "where": "results/bench_v3/validation_v3.2/factory.json",
       "match": "D:\\\\Download",
       "note": "generated log, not documentation"
@@ -579,6 +635,62 @@
       "severity": "low",
       "where": "results/security_scan.json",
       "match": "D:\\\\Program",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "D:\\\\Download",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "D:\\\\Program",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "D:\\\\Program",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
+      "note": "generated log, not documentation"
+    },
+    {
+      "rule": "personal_abs_path",
+      "severity": "low",
+      "where": "results/security_scan.json",
+      "match": "C:\\\\Users\\\\1",
       "note": "generated log, not documentation"
     },
     {

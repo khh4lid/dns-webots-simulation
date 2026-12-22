@@ -236,7 +236,24 @@ result logs: a drive path, no user name anywhere.
 | Branch | Role |
 |---|---|
 | `main` | the published state |
-| `feature/v3.2-movers-lidar` | PR 1: the v3.2 movers, the checks and the documents |
+| `feature/v3.2-movers-lidar` | PR 1, merged: the v3.2 movers, the checks and the documents |
+| `feature/lidar-processing-v1` | PR 2: Tao Wan's LiDAR processing v1.0.0 |
+
+### A teammate's code, in for the first time
+
+Tao Wan's LiDAR processing **v1.0.0** of 9 December 2026 is in
+[`lidar_processing/`](../lidar_processing/README.md): her 20 files exactly
+as delivered, with `SHA256SUMS` over every one, loaded through an adapter of ours that
+refuses to run if any of them changed. It is opt-in, so Phase 1 reproduces untouched.
+
+Measured here: 1 frame changed of 2,624 in the archive —
+her number — and 35 frames of 1,676 on the v3.2 recordings,
+costing 2 of 1,497
+walker sightings. The safety count is 47:
+20 frames where the drone really was inside 0.18 m with no
+collision flag passed (D-39), and
+27 where a false near
+reading cost the sector a real surface between 0.2 m and 2 m.
 
 ### Not committed, and why
 
@@ -248,13 +265,11 @@ result logs: a drive path, no user name anywhere.
 
 ## Next action
 
-1. PR 2: Tao Wan's LiDAR processing v1.0.0, added unmodified and pinned by
-   SHA-256.
-2. PR 3: the evaluation harness reading the v3.2 manifests, so Spencer and
+1. PR 3: the evaluation harness reading the v3.2 manifests, so Spencer and
    Ariana can run on the same worlds; then a start page for each of them.
-3. Still open from Phase 1: gate D2 (the strict deterministic reset) and gate
+2. Still open from Phase 1: gate D2 (the strict deterministic reset) and gate
    D4 (the supervisor's call on L04).
-4. Phase 1's own list below is done: the four names were supplied, `gh` is
+3. Phase 1's own list below is done: the four names were supplied, `gh` is
    installed and signed in, and the branch, tags and releases are pushed.
 
 ### Phase 1's own list, kept for the record

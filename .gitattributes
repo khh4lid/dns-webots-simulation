@@ -221,3 +221,10 @@ worlds/dns_empty.wbt -text
 # from parsed content, not from file bytes, so line endings cannot reach them.
 # --------------------------------------------------------------------------
 config/scenarios/generator_config.yaml -text
+
+# A teammate's delivered package is committed exactly as delivered. Her files
+# are LF and SHA256SUMS is computed over those bytes, so the `* text=auto` rule
+# above must not rewrite them on checkout -- it would break the pin on any
+# fresh clone on Windows, which is the Phase 1 lesson of
+# config/scenarios/generator_config.yaml.
+lidar_processing/** -text
