@@ -3,6 +3,16 @@
 **Your code stays in your repository.** This page is what the environment now
 offers it, and how to run it without changing anything of yours.
 
+### PPO update · Spencer
+
+I've trained the PPO variants and run local checks with Khaled's Webots
+worlds and Tao Wan's LiDAR processing. The next step is to check the policy
+adapter and episode resets with Khaled before running the shared evaluation.
+
+The policy code stays in the external PPO package. The
+[checkpoint handoff](#4-what-to-send-back) covers the model files, hashes
+and training settings.
+
 ## 1. What is ready for you
 
 Four Webots worlds matched to the benchmark's four scenes, in three versions
